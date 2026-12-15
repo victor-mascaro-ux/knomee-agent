@@ -79,7 +79,7 @@ guides/how-the-agent-works.md  ← architecture, MCP decision, build plan, gloss
 One time, in this repo on GitHub:
 
 1. **Settings → Pages**.
-2. **Source:** *Deploy from a branch*. **Branch:** `main`, folder **`/docs`**. **Save**.
+2. **Source:** *Deploy from a branch*. **Branch:** `main`, folder **`/docs`** (or `/ (root)`: the root page forwards to the demo). **Save**.
 3. Wait 1-2 minutes. The link appears at the top of that page:
    `https://victor-mascaro-ux.github.io/knomee-agent/`
 
