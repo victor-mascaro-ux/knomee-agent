@@ -133,9 +133,12 @@ window.KA = window.KA || {};
   }
 
   function paint(html, cls, url) {
-    closeCompose(true);
+    /* An open email draft stays docked across HubSpot pages, like HubSpot's own */
+    const draft = composeEl;
+    if (draft) draft.remove();
     app.className = "crm-app " + cls;
     app.innerHTML = html;
+    if (draft) { const hs = app.querySelector(".hs"); if (hs) hs.appendChild(draft); }
     app.firstElementChild && app.firstElementChild.classList.add("page-in");
     addr.textContent = url;
     setTabs();
@@ -434,12 +437,15 @@ window.KA = window.KA || {};
       <footer><button type="button" class="hs-send" disabled>Send</button><span class="hs-btn sec">Templates</span><span class="grow"></span><span class="muted">Track opens</span></footer>`;
     app.querySelector(".hs").appendChild(composeEl);
     const body = composeEl.querySelector(".cbody"), send = composeEl.querySelector(".hs-send");
-    composeEl.querySelector(".x").addEventListener("click", () => closeCompose());
+    const el = composeEl;
+    /* While the story waits on this draft, ✕ minimizes it instead of discarding it */
+    el.querySelector(".x").addEventListener("click", (e) => { e.stopPropagation(); if (send.classList.contains("cue")) el.classList.add("min"); else closeCompose(); });
+    el.querySelector("header").addEventListener("click", () => el.classList.remove("min"));
     const text = draft.body;
     const typed = new Promise((res) => {
       let i = 0;
       const tick = () => {
-        if (!composeEl || !body.isConnected) return res();
+        if (composeEl !== el) return res();
         i = Math.min(text.length, i + 6 + Math.floor(Math.random() * 6));
         body.innerHTML = esc(text.slice(0, i)) + (i < text.length ? '<i class="caret"></i>' : "");
         body.scrollTop = body.scrollHeight;

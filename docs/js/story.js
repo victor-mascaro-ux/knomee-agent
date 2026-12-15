@@ -42,6 +42,7 @@ window.KA = window.KA || {};
     $("#clock .t").innerHTML = '<span class="d">' + d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + ' · </span>' + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   };
 
+  const SKIP = "Time skips ahead.";
   /* Time-lapse to the next moment */
   function lapse(to, ms) {
     const from = S.now.getTime(), end = to.getTime();
@@ -55,7 +56,7 @@ window.KA = window.KA || {};
         S.now = new Date(Math.floor((from + (end - from) * e) / 6e4) * 6e4);
         clock();
         if (x < 1) requestAnimationFrame(f);
-        else { S.now = new Date(end); clock(); $("#clock").classList.remove("ff"); $(".os").classList.remove("lapse"); S.lapsing = false; guide.refresh(); res(); }
+        else { S.now = new Date(end); clock(); $("#clock").classList.remove("ff"); $(".os").classList.remove("lapse"); S.lapsing = false; if (S.nowOver === SKIP) S.nowOver = null; guide.refresh(); res(); }
       };
       requestAnimationFrame(f);
     });
@@ -102,10 +103,11 @@ window.KA = window.KA || {};
       schedule(); guide.refresh();
     });
   }
-  /* Resolve after a reading pause (autoplay) or on Next */
-  function hold(delay) {
+  /* Resolve after a reading pause (autoplay) or on Next. `now` says what just happened. */
+  function hold(delay, now) {
+    if (now) S.nowOver = now;
     return new Promise((res) => {
-      pend = { delay, fire: () => { clearTimeout(pend && pend.timer); pend = null; nextBtn().classList.remove("ready"); guide.refresh(); res(); } };
+      pend = { delay, hold: true, fire: () => { clearTimeout(pend && pend.timer); pend = null; nextBtn().classList.remove("ready"); guide.refresh(); res(); } };
       nextBtn().classList.add("ready");
       schedule(); guide.refresh();
     });
@@ -134,7 +136,7 @@ window.KA = window.KA || {};
   /* ---------------- The beats --------------------------------------- */
   const BEATS = [
     {
-      id: "setup", name: "Setup", now: "You're Alex, an advisor, setting up Knomee.",
+      id: "setup", name: "Setup", now: "You're Alex, an advisor, setting up Knomee.", instant: true,
       async run() {
         await lapse(at(10, 30, 7, 25), 700);
         await say(`<p>Good morning, Alex. I'm set up for Acme Advisors.</p>
@@ -209,7 +211,7 @@ window.KA = window.KA || {};
         S.count.logged += b.dataset.k === "book" ? 2 : 1;
         C.moveDeal("bell", "Meeting");
         W.addTo(m, `<div class="cal-chip">${I("calendar", { size: 15 })}<b>Thu, Dec 3 · 12:30 PM</b><span>Marcus & Jamie Bell</span></div>`);
-        await hold(3800);
+        await hold(3800, b.dataset.k === "book" ? "Bells booked for Thursday. Jamie invited." : "Bells booked for Thursday.");
       },
     },
     {
@@ -286,7 +288,7 @@ window.KA = window.KA || {};
         if (S.settings.writeBack === "auto") {
           await say(`<p>Logged your Bell meeting in HubSpot: 1 note, 3 tasks.</p>` + preview, { reads: ["notes", "hubspot"] });
           log();
-          await hold(5000);
+          await hold(5000, "Bell notes logged in HubSpot.");
           return;
         }
         const m = await say(`<p>Your notes from the Bell meeting, ready for HubSpot:</p>` + preview + btns([{ k: "log", label: "Log to HubSpot", pri: true }, { k: "always", label: "Always log these" }]), { reads: ["notes", "hubspot"] });
@@ -326,7 +328,7 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "bell-signed", name: "The Bells sign", now: "The Bells signed.",
+      id: "bell-signed", name: "The Bells sign", now: "The Bells signed.", instant: true,
       async run() {
         if (C.view.page !== "board") { C.board(); await sleep(900); }
         live("crm");
@@ -342,7 +344,7 @@ window.KA = window.KA || {};
         await C.sfCreate("bell", [{ t: "Roll over 2 old 401(k)s (about $900K)", from: "HubSpot task" }, { t: "One-page plan: college + retirement", from: "HubSpot task" }, { t: "Jamie: finish Knomee", from: "HubSpot task" }]);
         S.count.households++;
         W.addTo(m, btns([{ act: "sf", arg: "bell", label: "Open Bell Household" }]));
-        await hold(5200);
+        await hold(5200, "Bell household set up in Salesforce.");
       },
     },
     {
@@ -406,7 +408,7 @@ window.KA = window.KA || {};
     }
     S.count.households++;
     W.addTo(m, btns([{ act: "sf", arg: hh, label: "Open " + (hh === "okafor" ? "Okafor" : "Raman") + " Household" }]));
-    await hold(3800);
+    await hold(3800, (hh === "okafor" ? "Okafor" : "Raman") + " household set up in Salesforce.");
   }
 
   /* ---------------- Step line: what's happening; hover opens it into a box with the next step */
@@ -415,15 +417,15 @@ window.KA = window.KA || {};
     let timer = 0;
     const where = (el) => el.closest('.win[data-app="chat"]') ? (S.platform === "ms" ? "Teams" : "Slack") : el.closest(".sf") ? "Salesforce" : "HubSpot";
     const touch = () => !matchMedia("(hover: hover)").matches;
-    const nextKey = () => touch() ? `Tap <svg class="ki" viewBox="0 0 16 16" aria-label="Next"><path d="M3 2.8v10.4L10.5 8z" fill="currentColor"/><rect x="11.4" y="3" width="2" height="10" rx=".8" fill="currentColor"/></svg>` : `Press <kbd>→</kbd>`;
+    const nextKey = () => (touch() ? `Tap <svg class="ki" viewBox="0 0 16 16" aria-label="Next"><path d="M3 2.8v10.4L10.5 8z" fill="currentColor"/><rect x="11.4" y="3" width="2" height="10" rx=".8" fill="currentColor"/></svg>` : `Press <kbd>→</kbd>`) + " to skip ahead";
     function text() {
-      const beat = BEATS[S.beat] || BEATS[0];
+      const beat = BEATS[S.beat] || BEATS[0], now = S.nowOver || beat.now;
       if (S.done) return ["That's the story.", `<b>Restart</b>, or try ${S.platform === "ms" ? "Slack" : "Teams"}`];
-      if (S.lapsing) return ["Time skips ahead.", "Just watch"];
-      if (S.auto) return [beat.now, "Just watch"];
-      if (pend && pend.el) return [beat.now, pend.hint ? `${esc(pend.hint)} in ${where(pend.el)}` : `Click <b>${esc(pend.el.textContent.trim())}</b> in ${where(pend.el)}`];
-      if (pend) return [beat.now, nextKey()];
-      return [beat.now, "Just watch"];
+      if (S.lapsing) return [SKIP, "Just watch"];
+      if (S.auto) return [now, "Just watch"];
+      if (pend && pend.el) return [now, pend.hint ? `${esc(pend.hint)} in ${where(pend.el)}` : `Click <b>${esc(pend.el.textContent.trim())}</b> in ${where(pend.el)}`];
+      if (pend) return [now, nextKey()];
+      return [now, "Just watch"];
     }
     function paint() {
       const [now, nx] = text(), l = line();
@@ -445,7 +447,8 @@ window.KA = window.KA || {};
   /* ---------------- Runner ------------------------------------------ */
   async function run() {
     for (let i = 0; i < BEATS.length; i++) {
-      S.beat = i; S.moment = BEATS[i].id; guide.refresh();
+      /* Until a beat's clock jump lands, say so rather than give its news away */
+      S.beat = i; S.moment = BEATS[i].id; S.nowOver = BEATS[i].instant ? null : SKIP; guide.refresh();
       $(".os-prog span").style.width = (i / (BEATS.length - 1)) * 100 + "%";
       KA.fb.renderPins && KA.fb.renderPins();
       try { await BEATS[i].run(); } catch (e) { console.error(e); }

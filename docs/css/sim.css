@@ -18,7 +18,7 @@ svg.i { flex: none; }
 
 /* 1. Desktop ------------------------------------------------------ */
 .os { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 30px minmax(0, 1fr); background: #241534; background-image: radial-gradient(circle at 80% 10%, rgba(118, 57, 161, .55), transparent 55%), radial-gradient(circle at 22% 8%, rgba(118, 57, 161, .5), transparent 50%), radial-gradient(circle at 10% 90%, rgba(8, 99, 117, .45), transparent 50%); }
-.os-bar { display: flex; align-items: center; gap: 14px; padding: 0 12px 0 14px; background: transparent; color: #f1eaf7; font-size: 12.5px; font-weight: 500; z-index: 400; position: relative; }
+.os-bar { display: flex; align-items: center; gap: 14px; padding: 0 12px 0 14px; background: transparent; color: #f1eaf7; font-size: 12.5px; font-weight: 500; z-index: 402; position: relative; }
 .os-bar .kmark { width: 15px; height: 15px; color: #fff; }
 .os-bar .os-name { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; letter-spacing: .1px; }
 .os-bar .os-tag { padding: 1px 7px; border-radius: 6px; background: var(--k-lime, #affc41); color: #000; font-size: 11px; font-weight: 600; }
@@ -682,6 +682,9 @@ body.commenting .comment-banner { display: block; }
 
 /* Email composer, docked bottom-right like HubSpot's */
 .hs-compose { position: absolute; right: 16px; bottom: 0; z-index: 30; width: min(500px, calc(100% - 32px)); max-height: calc(100% - 56px); display: flex; flex-direction: column; border-radius: 6px 6px 0 0; background: #fff; box-shadow: 0 -4px 30px rgba(33, 51, 67, .28); animation: comp-in .35s cubic-bezier(.2, .8, .2, 1) both; }
+.hs-compose.min .cf, .hs-compose.min .kn-badge, .hs-compose.min .cbody, .hs-compose.min footer { display: none; }
+.hs-compose.min header { cursor: pointer; }
+.hs-compose.min { animation: none; }
 .hs-compose.out { animation: comp-out .26s ease forwards; }
 @keyframes comp-in { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes comp-out { to { transform: translateY(40px); opacity: 0; } }
