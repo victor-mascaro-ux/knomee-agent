@@ -339,13 +339,13 @@ KA.DATA = {
 
 /* Insight types an advisor can prioritise (used in setup, settings, brief and feedback). */
 KA.INSIGHTS = [
-  { id: "ready", label: "Who's ready to call", short: "Ready to call", icon: "📞", desc: "Prospects with high readiness (KQ) whom you haven't spoken to yet" },
-  { id: "convert", label: "Time to convert", short: "Time to convert", icon: "⏱️", desc: "How fast prospects become clients, and what speeds it up" },
-  { id: "household", label: "Household comparison", short: "Households", icon: "🏠", desc: "Where partners agree/disagree, and which household groups convert best" },
-  { id: "cold", label: "Prospects going cold", short: "Going cold", icon: "🧊", desc: "Ready prospects with no touch in 14+ days, and promises not yet kept" },
-  { id: "events", label: "Life events & money in motion", short: "Life events", icon: "🔔", desc: "Business sales, inheritances, job changes, new babies" },
-  { id: "meeting", label: "Meeting prep briefs", short: "Meeting prep", icon: "🗓️", desc: "What matters to them, in their words, before every meeting" },
-  { id: "handoff", label: "Prospect → client handoff", short: "Handoff", icon: "🤝", desc: "Carries Knomee + HubSpot context into Salesforce when a deal closes" },
-  { id: "activation", label: "Unfinished Adventures + what to send", short: "Activation", icon: "✉️", desc: "Who stopped mid-Adventure and which toolkit content to send" },
-  { id: "pipeline", label: "Pipeline & growth forecast", short: "Pipeline", icon: "📈", desc: "Expected new assets and conversions this quarter" },
+  { id: "ready", label: "Who's ready to call", short: "Ready to call", icon: "target", desc: "Prospects with high readiness (KQ) whom you haven't spoken to yet" },
+  { id: "convert", label: "Time to convert", short: "Time to convert", icon: "clock", desc: "How fast prospects become clients, and what speeds it up" },
+  { id: "household", label: "Household comparison", short: "Households", icon: "house", desc: "Where partners agree/disagree, and which household groups convert best" },
+  { id: "cold", label: "Prospects going cold", short: "Going cold", icon: "warn", desc: "Ready prospects with no touch in 14+ days, and promises not yet kept" },
+  { id: "events", label: "Life events & money in motion", short: "Life events", icon: "bell", desc: "Business sales, inheritances, job changes, new babies" },
+  { id: "meeting", label: "Meeting prep briefs", short: "Meeting prep", icon: "calendar", desc: "What matters to them, in their words, before every meeting" },
+  { id: "handoff", label: "Prospect → client handoff", short: "Handoff", icon: "bolt", desc: "Carries Knomee + HubSpot context into Salesforce when a deal closes" },
+  { id: "activation", label: "Unfinished Adventures + what to send", short: "Activation", icon: "mail", desc: "Who stopped mid-Adventure and which toolkit content to send" },
+  { id: "pipeline", label: "Pipeline & growth forecast", short: "Pipeline", icon: "chart", desc: "Expected new assets and conversions this quarter" },
 ];

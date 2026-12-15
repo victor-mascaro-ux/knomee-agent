@@ -61,10 +61,10 @@ window.KA = window.KA || {};
     verdictHTML(id) {
       const v = LS.get("ka_verdicts", {})[id] || {};
       const opt = (val, label) => `<button type="button" data-verdict="${val}" aria-pressed="${v.verdict === val}">${label}</button>`;
-      return `<div class="verdict" data-vid="${esc(id)}">
-        <div class="q">Would this moment help you grow your practice? <span class="saved" data-vsaved>${v.verdict ? "✓ Saved" : ""}</span></div>
-        <div class="opts">${opt("must", "🔥 Must-have")}${opt("nice", "👍 Nice to have")}${opt("no", "🤷 Not for me")}</div>
-        <form class="why"><input placeholder="Why? What would make it better? (optional)" value="${esc(v.note || "")}" aria-label="Why"><button class="btn sm" type="submit">Save note</button></form>
+      return `<div class="verdict${v.verdict ? " has-v" : ""}" data-vid="${esc(id)}">
+        <div class="q">Would this help you grow? <span class="saved" data-vsaved>${v.verdict ? KA.icon("check", { size: 12 }) + " Saved" : ""}</span></div>
+        <div class="opts">${opt("must", "Must-have")}${opt("nice", "Nice to have")}${opt("no", "Not for me")}</div>
+        <form class="why"><input placeholder="Why? (optional)" value="${esc(v.note || "")}" aria-label="Why"><button class="btn sm" type="submit">Save note</button></form>
       </div>`;
     },
     bindVerdict(el) {
@@ -74,9 +74,10 @@ window.KA = window.KA || {};
       const store = (patch) => { const all = LS.get("ka_verdicts", {}); all[id] = Object.assign(all[id] || {}, patch); LS.set("ka_verdicts", all); return all[id]; };
       box.querySelectorAll("[data-verdict]").forEach((b) => b.addEventListener("click", () => fb.ensureName(() => {
         box.querySelectorAll("[data-verdict]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+        box.classList.add("has-v");
         const v = store({ verdict: b.dataset.verdict });
-        fb.send("verdict", { verdict: b.textContent.replace(/^\S+\s/, ""), note: v.note || "" });
-        box.querySelector("[data-vsaved]").textContent = "✓ Saved";
+        fb.send("verdict", { verdict: { must: "Must-have", nice: "Nice to have", no: "Not for me" }[b.dataset.verdict], note: v.note || "" });
+        box.querySelector("[data-vsaved]").innerHTML = KA.icon("check", { size: 12 }) + " Saved";
         KA.app.renderRail();
       })));
       box.querySelector("form").addEventListener("submit", (e) => {
@@ -86,7 +87,7 @@ window.KA = window.KA || {};
           const v = store({ note });
           const label = { must: "Must-have", nice: "Nice to have", no: "Not for me" }[v.verdict] || "";
           fb.send("verdict", { verdict: label, note });
-          box.querySelector("[data-vsaved]").textContent = "✓ Note saved";
+          box.querySelector("[data-vsaved]").innerHTML = KA.icon("check", { size: 12 }) + " Note saved";
         });
       });
     },
@@ -174,8 +175,8 @@ window.KA = window.KA || {};
       const list = fb.comments();
       const name = (id) => (KA.MOMENTS.find((m) => m.id === id) || {}).nav || id;
       d.querySelector(".content").innerHTML = `
-        <p class="note">${KA.CONFIG.sheetUrl ? "✅ Connected: comments, ratings and answers are sent to the team's Google Sheet." : "⚠️ Google Sheet not connected yet. Feedback is saved in this browser only (see guides/feedback-setup.md)."}</p>
-        ${list.length ? list.slice().reverse().map((c) => `<div class="c-item" data-go="${esc(c.moment)}"><div class="meta"><b>${esc(c.name)}</b> · ${esc(name(c.moment))} · ${esc(new Date(c.ts).toLocaleString())}</div>${esc(c.text)}</div>`).join("") : `<p class="muted">No comments yet. Click <b>💬 Comment</b> (or press C), then click anywhere on the page.</p>`}
+        <p class="note">${KA.CONFIG.sheetUrl ? KA.icon("check", { size: 12 }) + " Connected: comments, ratings and answers are sent to the team's Google Sheet." : KA.icon("warn", { size: 14 }) + " Google Sheet not connected yet. Feedback is saved in this browser only (see guides/feedback-setup.md)."}</p>
+        ${list.length ? list.slice().reverse().map((c) => `<div class="c-item" data-go="${esc(c.moment)}"><div class="meta"><b>${esc(c.name)}</b> · ${esc(name(c.moment))} · ${esc(new Date(c.ts).toLocaleString())}</div>${esc(c.text)}</div>`).join("") : `<p class="muted">No comments yet. Click <b>Comment</b> (or press C), then click anywhere on the page.</p>`}
         <p style="margin-top:14px"><button class="btn sm" data-act="export">Download all my feedback (CSV)</button></p>`;
       d.querySelectorAll("[data-go]").forEach((x) => x.addEventListener("click", () => { KA.app.go(x.dataset.go); d.classList.remove("open"); }));
       d.classList.add("open");

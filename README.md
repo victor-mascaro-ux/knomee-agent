@@ -60,7 +60,11 @@ Keyboard: **C** comment mode · **← →** previous/next moment · **Esc** clos
 ```
 docs/                  ← the website (GitHub Pages serves this folder)
   index.html
-  css/app.css          ← all styling
+  css/knomee-tokens.css ← Knomee design system tokens (colours, type, radius, motion)
+  css/app.css          ← layout and components, built on those tokens
+  css/motion.css       ← animations and micro-interactions
+  fonts/               ← Poppins, self-hosted (SIL Open Font License, see fonts/OFL.txt)
+  js/icons.js          ← line icons and the knomee mark (inline SVG, no emoji)
   js/config.js         ← Google Sheet URL, demo persona, live-AI switch
   js/data.js           ← fictional prospects, households, closed deals
   js/engine.js         ← the "brain": rules for ready, cold, compare, pipeline…
@@ -95,6 +99,7 @@ No build step, no installs. Edit a file on GitHub (✏️ pencil), commit, done.
 - **Change people or numbers:** `docs/js/data.js` (keep it fictional)
 - **Change what the chat can answer:** `docs/js/chat.js` (the `INTENTS` list)
 - **Connect the feedback Sheet:** `docs/js/config.js` → `sheetUrl`
+- **Change colours or type:** `docs/css/knomee-tokens.css` (values come from the Knomee design system)
 
 ## Next steps
 

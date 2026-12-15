@@ -21,12 +21,15 @@ window.KA = window.KA || {};
   const SRC = { knomee: "Knomee", hubspot: "HubSpot", salesforce: "Salesforce", calendar: "Calendar", enrich: "Profile data" };
   S.chip = (src, text) => `<span class="chip ${src}">${esc(text || SRC[src])}</span>`;
   S.legend = (srcs) => `<div class="legend">${srcs.map((s) => S.chip(s)).join("")}</div>`;
-  S.kq = (n, provisional) => `<span class="kq" title="Knomee Quotient: readiness to work with an advisor (0–100)">${provisional ? "~" : ""}${n}</span>`;
+  S.kq = (n, provisional) => `<span class="kq t${S.tier(n)}" title="Knomee Quotient: readiness to work with an advisor (0–100)">${provisional ? "~" : ""}${n}</span>`;
+
+  /* KQ tiers, as in the design system: 1 = ready now (at or above the advisor's bar), 2 = considering, 3 = nurture */
+  S.tier = (n) => (n >= ((KA.state && KA.state.settings && KA.state.settings.threshold) || 80) ? 1 : n >= 60 ? 2 : 3);
 
   S.label = (text) => `<div class="surface-label">${esc(text)} · simulated</div>`;
 
   S.avatar = (who) => {
-    if (who === "agent") return `<div class="av av-agent logo" style="width:32px;height:32px;font-size:16px">k</div>`;
+    if (who === "agent") return `<div class="av av-agent kav" style="--s:32px">${KA.icon("kmark")}</div>`;
     const initial = esc((KA.CONFIG.advisor.first || "J")[0]);
     return `<div class="av" style="width:32px;height:32px;border-radius:50%;background:#d9e3f5;color:#284b8f;display:grid;place-items:center;font-weight:700">${initial}</div>`;
   };
@@ -55,7 +58,7 @@ window.KA = window.KA || {};
     const ms = S.platform() === "ms";
     const list = ms
       ? `<h4>Chat</h4>
-         <div class="item sel"><div class="av logo sm" style="border-radius:50%">k</div>Knomee Agent</div>
+         <div class="item sel"><div class="av kav" style="--s:24px">${KA.icon("kmark")}</div>Knomee Agent</div>
          <div class="item"><div class="av" style="background:#e0d7f5;color:#4a33b0">OP</div>Operations team</div>
          <div class="item"><div class="av" style="background:#d7ebf5;color:#1a5a7a">MK</div>Marketing</div>
          <div class="item"><div class="av" style="background:#f5e3d7;color:#7a3f1a">AS</div>Associate advisors</div>`
@@ -63,7 +66,7 @@ window.KA = window.KA || {};
          <div class="sect">Channels</div>
          <div class="item"># general</div><div class="item"># new-business</div><div class="item"># client-service</div>
          <div class="sect">Apps</div>
-         <div class="item sel"><span class="logo sm">k</span>Knomee Agent</div>`;
+         <div class="item sel"><span class="kav" style="--s:22px;border-radius:5px">${KA.icon("kmark")}</span>Knomee Agent</div>`;
     return `${S.label(S.names().chat)}
       <div class="surface"><div class="chat${tall ? " tall" : ""}${auto ? " auto" : ""}">
         <div class="apps"><i></i><i class="on"></i><i></i><i></i><i></i></div>
@@ -88,7 +91,7 @@ window.KA = window.KA || {};
         <div class="folders">${folders}</div>
         <div class="read">
           <div class="subj">${subject}</div>
-          <div class="from"><div class="logo">k</div><div><b>Knomee Agent</b> <span class="muted">&lt;agent@knomee.com&gt;</span><div class="meta">To: ${esc(to || KA.CONFIG.advisor.full)} · ${esc(time)}</div></div></div>
+          <div class="from"><div class="kav" style="--s:36px">${KA.icon("kmark")}</div><div><b>Knomee Agent</b> <span class="muted">&lt;agent@knomee.com&gt;</span><div class="meta">To: ${esc(to || KA.CONFIG.advisor.full)} · ${esc(time)}</div></div></div>
           <div class="letter">${body}</div>
         </div>
       </div></div>`;

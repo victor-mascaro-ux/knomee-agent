@@ -1,0 +1,83 @@
+/* =================================================================
+   Knomee design system tokens used by this prototype.
+   Values are copied from the Knomee Design System (tokens/colors.css,
+   tokens/typography.css, tokens/layout.css). Only the tokens this demo
+   needs are here. If the design system changes, update them here.
+   Poppins is self-hosted (fonts/, SIL Open Font License, see OFL.txt).
+   ================================================================= */
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/poppins-400.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: italic; font-weight: 400; font-display: swap; src: url("../fonts/poppins-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/poppins-500.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/poppins-600.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/poppins-700.woff2") format("woff2"); }
+
+:root {
+  /* Brand purple */
+  --k-plum: #240446;          /* primary brand: top bar, titles, primary buttons */
+  --k-plum-ink: #1a0433;
+  --k-plum-hover: #34105e;
+  --k-grape: #7639a1;         /* interactive purple */
+  --k-grape-bar: #7538b2;     /* 6px accent bar on feature cards */
+  --k-grape-light: #e9d9f4;
+  --k-orchid: #a56ccc;
+  --k-plum-050: rgba(36, 4, 70, .05);
+  --k-plum-wash: #f7f2fc;
+
+  /* Teal: readiness */
+  --k-teal: #3dbdaa;
+  --k-teal-light: #e6f7f5;
+  --k-mint: #c0ffe7;
+  --k-ocean: #086375;         /* KQ tier 1: ready now */
+  --k-steel: #6ba1ac;         /* KQ tier 2 */
+  --k-lilac: #b98ddc;         /* KQ tier 3: nurture */
+  --k-bolt: #9b51e0;          /* the convert action */
+
+  /* Signals */
+  --k-tangerine: #ff9525;
+  --k-lime: #affc41;          /* "new" */
+  --k-amber: #f59e0b;
+  --k-amber-ink: #b45309;
+  --k-green: #009966;
+  --k-green-lime: #84cc16;
+
+  /* Neutrals */
+  --k-ink: #1a1a1a;
+  --k-ink-soft: #333333;
+  --k-body: #364153;
+  --k-muted: #6a7282;
+  --k-slate: #757575;
+  --k-ash: #afafaf;
+  --k-stone: #cccccc;
+  --k-pearl: #eeeeee;
+  --k-line: #e8e8e8;
+  --k-cloud: #fafafa;
+  --k-cloud-cool: #f8fafa;
+  --k-white: #ffffff;
+
+  /* Type */
+  --font-ui: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --text-xs: 11px; --text-sm: 12px; --text-base: 13px; --text-md: 14px; --text-lg: 15px; --text-xl: 16px;
+  --text-2xl: 18px; --text-3xl: 20px; --text-4xl: 24px; --text-5xl: 32px; --text-6xl: 40px;
+
+  /* Radius */
+  --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-xl: 12px; --radius-2xl: 14px; --radius-pill: 999px;
+
+  /* Elevation and glows */
+  --elev-1: 0 4px 12px rgba(16, 24, 40, .10);
+  --elev-2: 0 6px 18px rgba(16, 24, 40, .08);
+  --elev-3: 0 8px 22px rgba(16, 24, 40, .09);
+  --elev-4: 0 4px 24px rgba(0, 0, 0, .25);
+  --glow-brand: 0 6px 18px rgba(36, 4, 70, .28);
+  --glow-bolt: 0 4px 12px rgba(155, 81, 224, .40);
+  --ring-focus: 0 0 0 3px rgba(36, 4, 70, .12);
+
+  /* Motion */
+  --dur-fast: .14s; --dur-base: .16s; --dur-mid: .18s; --dur-slow: .20s; --dur-enter: .40s; --dur-bar: .70s;
+  --ease-standard: cubic-bezier(.4, 0, .2, 1);
+  --ease-pop: cubic-bezier(.22, .81, .28, 1.05);
+  --stagger: .06s;
+
+  /* Fixed metrics */
+  --topbar-h: 64px;
+  --brand-logo-h: 19.5px;
+}

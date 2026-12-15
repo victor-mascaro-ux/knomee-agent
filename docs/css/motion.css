@@ -4,13 +4,15 @@
    reduced motion (see the rule at the end of app.css and below).
    ================================================================= */
 :root {
-  --ease-out: cubic-bezier(.2, .8, .2, 1);
-  --ease-spring: cubic-bezier(.2, 1.25, .35, 1);
-  --t-fast: .15s; --t: .25s; --t-slow: .45s;
+  /* Timings follow the Knomee design system: short, easing out.
+     0.14-0.20s for state, 0.40s for entrances, 0.70s for bars. */
+  --ease-out: ease;
+  --ease-spring: var(--ease-pop);
+  --t-fast: var(--dur-fast); --t: var(--dur-mid); --t-slow: var(--dur-enter);
 }
 
 /* Keyframes --------------------------------------------------------- */
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes msg-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
@@ -19,15 +21,16 @@
 @keyframes scale-in { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes drop { 0% { opacity: 0; transform: translate(-4px, -48px); } 70% { opacity: 1; transform: translate(-4px, -20px); } 100% { transform: translate(-4px, -24px); } }
 @keyframes bounce { 0%, 80%, 100% { transform: translateY(0); opacity: .45; } 40% { transform: translateY(-5px); opacity: 1; } }
-@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(90, 63, 209, .45); } 100% { box-shadow: 0 0 0 14px rgba(90, 63, 209, 0); } }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(8, 99, 117, .45); } 100% { box-shadow: 0 0 0 14px rgba(8, 99, 117, 0); } }
 @keyframes slide-down { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
-@keyframes shimmer { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes beckon { 0%, 100% { box-shadow: 0 0 0 0 rgba(175, 252, 65, .7); } 50% { box-shadow: 0 0 0 6px rgba(175, 252, 65, 0); } }
+@keyframes spin-in { from { opacity: 0; transform: rotate(-90deg) scale(.6); } to { opacity: .06; transform: none; } }
 @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
 
 /* Page enter: each block of a moment rises in, one after another ---- */
-.moment.enter > * { animation: rise var(--t-slow) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+.moment.enter > * { animation: rise var(--t-slow) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
 .moment.enter .msgs > .msg { animation-delay: calc(220ms + var(--j, 0) * 110ms); }
-.moment.enter .panel, .moment.enter .steps > *, .moment.enter .arch .col {
+.moment.enter .panel, .moment.enter .steps > *, .moment.enter .how-step {
   animation: rise var(--t-slow) var(--ease-out) backwards; animation-delay: calc(120ms + var(--j, 0) * 60ms);
 }
 #stage.swap .surface { animation: fade .35s var(--ease-out) backwards; }
@@ -40,18 +43,19 @@
 .moment[data-moment="alert"] .msgs > .msg:first-child .card { animation: ring 1.4s ease-out .9s 2; }
 
 /* Charts grow from the baseline; numbers fade in after -------------- */
-.bar, .mini-bar { transform-origin: left center; animation: grow .8s var(--ease-out) backwards; animation-delay: calc(250ms + var(--j, 0) * 80ms); }
+.bar, .mini-bar { transform-origin: left center; animation: grow var(--dur-bar) var(--ease-standard) backwards; animation-delay: calc(250ms + var(--j, 0) * 60ms); }
 .bar-val { animation: fade .4s ease backwards; animation-delay: .7s; }
 .kq { transition: transform var(--t-fast) var(--ease-out); }
-.kq.counting { color: var(--brand); }
+.kq.counting { filter: saturate(1.3); }
 
 /* Buttons: hover lift, press squish -------------------------------- */
 .btn, .act, .seg button, .suggest button, .verdict .opts button, .composer .send, .rail-toggle {
   transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast), box-shadow var(--t), transform var(--t-fast) var(--ease-out);
 }
 .btn:hover, .act:hover, .suggest button:hover, .verdict .opts button:hover { transform: translateY(-1px); }
-.btn.primary:hover, .act.primary:hover { box-shadow: 0 4px 14px rgba(90, 63, 209, .28); }
-.btn:active, .act:active, .seg button:active, .suggest button:active, .verdict .opts button:active, .composer .send:active, .rail-toggle:active { transform: scale(.96); }
+.btn.primary:hover { box-shadow: var(--glow-brand); }
+.act.primary:hover { box-shadow: var(--elev-1); }
+.btn:active, .act:active, .seg button:active, .suggest button:active, .verdict .opts button:active, .composer .send:active, .rail-toggle:active { transform: translateY(1px) scale(.985); box-shadow: none; }
 .btn .arr { display: inline-block; transition: transform var(--t) var(--ease-out); }
 .btn:hover .arr { transform: translateX(3px); }
 .verdict .opts button[aria-pressed="true"] { animation: pop .35s var(--ease-spring); }
@@ -60,17 +64,17 @@
 /* Form controls ---------------------------------------------------- */
 input, select, textarea { transition: border-color var(--t-fast), box-shadow var(--t-fast); }
 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:focus {
-  outline: none; border-color: var(--brand-2); box-shadow: 0 0 0 3px rgba(124, 99, 234, .22);
+  outline: none; border-color: var(--k-plum); box-shadow: var(--ring-focus);
 }
 .switch span { transition: background-color var(--t) var(--ease-out); }
 .switch span::after { transition: transform var(--t) var(--ease-spring), width var(--t-fast); }
 .switch:active span::after { width: 20px; }
-.switch input:checked + span::after { transform: translateX(16px); }
-.switch:active input:checked + span::after { transform: translateX(12px); }
+.switch input:checked + span::after { transform: translateX(18px); }
+.switch:active input:checked + span::after { transform: translateX(14px); }
 .pick label, .scale label, .radio-cards label, .c-item, .prio-item, .conn > *, .step {
   transition: border-color var(--t-fast), background-color var(--t-fast), transform var(--t) var(--ease-out), box-shadow var(--t);
 }
-.pick label:hover, .scale label:hover, .radio-cards label:hover, .c-item:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.pick label:hover, .scale label:hover, .radio-cards label:hover, .c-item:hover, .conn > *:hover { transform: translateY(-2px); box-shadow: var(--elev-2); border-color: var(--k-stone); }
 .scale label:has(input:checked) { animation: pop .3s var(--ease-spring); }
 .step.done .num { animation: pop-in .4s var(--ease-spring); }
 #thr-count.bump, .count.bump { animation: pop .35s var(--ease-spring); }
@@ -88,7 +92,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):focus, sele
 /* Overlays ---------------------------------------------------------- */
 .toast { transition: opacity var(--t), transform .35s var(--ease-spring); }
 .modal-back.open { animation: fade .2s ease backwards; }
-.modal-back.open .modal { animation: scale-in .28s var(--ease-spring) backwards; }
+.modal-back.open .modal { animation: scale-in var(--dur-slow) var(--ease-pop) backwards; }
 .modal-back.closing { animation: fade .16s ease reverse forwards; }
 .modal-back.closing .modal { animation: scale-in .16s ease reverse forwards; }
 .drawer { transition: transform .32s var(--ease-out); }
@@ -99,14 +103,23 @@ body.commenting .comment-banner { animation: slide-down .25s var(--ease-out) bac
 .pop { animation: scale-in .22s var(--ease-out) backwards; transform-origin: top left; }
 
 /* Welcome ------------------------------------------------------------ */
-.hero { background-size: 200% 200%; animation: shimmer 14s ease-in-out infinite; }
-.hero > * { animation: rise .6s var(--ease-out) backwards; }
+.hero > * { animation: rise var(--t-slow) var(--ease-out) backwards; }
+.hero > .hero-mark { animation: spin-in 1.2s var(--ease-pop) backwards; }
 .hero > :nth-child(2) { animation-delay: .08s; }
 .hero > :nth-child(3) { animation-delay: .16s; }
 .hero > :nth-child(4) { animation-delay: .26s; }
 
 /* Salesforce record fills in after the handoff is approved ---------- */
 .reveal > * > * { animation: rise .45s var(--ease-out) backwards; animation-delay: calc(var(--j, 0) * 90ms); }
+
+/* Discovery: hints beckon, reveals unfold ---------------------------- */
+.m-hint-ic { animation: beckon 2.2s ease-in-out 1s 3; }
+details.why[open] .why-step, details.sec[open] > :not(summary), details.qa[open] > p { animation: rise .32s var(--ease-out) backwards; animation-delay: calc(var(--j, 0) * var(--stagger)); }
+details.why > summary svg { transition: transform var(--t) var(--ease-pop); }
+details.why[open] > summary svg { transform: rotate(180deg); }
+.how-detail.swap { animation: rise .3s var(--ease-out); }
+.wq .wrap-q.on { animation: rise .32s var(--ease-out); }
+.how-step[aria-pressed="true"] .how-ic { animation: pop .35s var(--ease-pop); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

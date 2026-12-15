@@ -33,15 +33,15 @@ window.KA = window.KA || {};
     let group = null, html = "";
     KA.MOMENTS.forEach((m) => {
       if (m.group && m.group !== group) { group = m.group; html += `<h2>${esc(group)}</h2>`; }
-      html += `<a href="#/${m.id}" title="${esc(m.nav)}" ${KA.state.moment === m.id ? 'aria-current="page"' : ""}><span class="t">${esc(m.t)}</span><span class="lbl">${esc(m.nav)}</span><span class="done">${KA.fb.rated(m.id) ? "✓" : ""}</span><span class="ic" aria-hidden="true">${m.icon || "•"}</span></a>`;
+      html += `<a href="#/${m.id}" title="${esc(m.nav)}" ${KA.state.moment === m.id ? 'aria-current="page"' : ""}><span class="t">${esc(m.t)}</span><span class="lbl">${esc(m.nav)}</span><span class="done">${KA.fb.rated(m.id) ? KA.icon("check", { size: 12 }) : ""}</span><span class="ic" aria-hidden="true">${KA.icon(m.icon || "dots", { size: 18 })}</span></a>`;
     });
-    html += `<div class="rail-foot">Tips: <kbd>C</kbd> comment · <kbd>←</kbd> <kbd>→</kbd> move between moments.<br><br>Everything here is fictional demo data.</div>`;
+    html += `<div class="rail-foot"><kbd>C</kbd> comment · <kbd>←</kbd><kbd>→</kbd> move<br>Fictional data</div>`;
     $("#rail").innerHTML = html;
   };
 
   app.renderMe = () => {
     const me = KA.fb.me();
-    $("#btn-me").innerHTML = me.name ? `👤 <span class="lbl">${esc(me.name)}</span>` : `👤 <span class="lbl">Add your name</span>`;
+    $("#btn-me").innerHTML = me.name ? `${KA.icon("user")} <span class="lbl">${esc(me.name)}</span>` : `${KA.icon("user")} <span class="lbl">Add your name</span>`;
     const n = KA.fb.comments().length, c = $("#btn-comments .count");
     if (n > (+c.textContent || 0)) KA.motion.bump(c);
     c.textContent = n;
@@ -64,7 +64,7 @@ window.KA = window.KA || {};
     const stage = $("#stage");
     stage.innerHTML = `<section class="moment" data-moment="${m.id}">${m.render()}
       ${m.rate ? KA.fb.verdictHTML(m.id) : ""}
-      ${m.id === "welcome" ? "" : `<div class="m-nav">${prev ? `<a class="btn" href="#/${prev.id}">← ${esc(prev.nav)}</a>` : "<span></span>"}${next ? `<a class="btn primary" href="#/${next.id}">${esc(next.nav)} <span class="arr">→</span></a>` : ""}</div>`}</section>`;
+      ${m.id === "welcome" ? "" : `<div class="m-nav">${prev ? `<a class="btn" href="#/${prev.id}">← ${esc(prev.nav)}</a>` : "<span></span>"}${next ? `<a class="btn primary" href="#/${next.id}">${esc(next.nav)} <span class="arr">${KA.icon("arrowRight", { size: 15 })}</span></a>` : ""}</div>`}</section>`;
     const el = stage.firstElementChild;
     m.after && m.after(el);
     KA.fb.bindVerdict(el);
@@ -110,8 +110,8 @@ window.KA = window.KA || {};
   /* ---------- Drafts: the agent drafts, the advisor sends ----------- */
   app.openDraft = (pid) => {
     const d = KA.drafts.build(pid), mail = KA.ui.names().mail;
-    app.modal(`<h3>✉️ Draft for ${esc(d.to)}</h3>
-      <div class="guard">🛡️ <span>Written by your Knomee agent from Knomee + CRM data. <b>Nothing is sent automatically.</b> Edit it, then send it from your own ${esc(mail)}.</span></div>
+    app.modal(`<h3>${KA.icon("mail", { size: 18 })} Draft for ${esc(d.to)}</h3>
+      <div class="guard">${KA.icon("lock")} <span>Written by your Knomee agent from Knomee + CRM data. <b>Nothing is sent automatically.</b> Edit it, then send it from your own ${esc(mail)}.</span></div>
       <div class="field" style="margin-top:12px"><label>Subject</label><input value="${esc(d.subject)}" aria-label="Subject"></div>
       <textarea class="draft-box" aria-label="Email body">${esc(d.body)}</textarea>
       <div class="foot"><button class="btn" data-close>Discard</button><button class="btn" data-copy>Copy</button><button class="btn primary" data-save>Save to my ${esc(mail)} drafts</button></div>`, (root) => {
@@ -128,15 +128,15 @@ window.KA = window.KA || {};
       if (comp) return KA.chat.ask(comp.dataset.composer, arg);
       app.go("ask"); setTimeout(() => KA.chat.ask("ask-msgs", arg), 300);
     },
-    log: (arg, btn) => { btn.classList.add("done"); btn.textContent = "✓ " + btn.textContent.replace(/^✓ /, ""); app.toast(arg || "Done"); },
+    log: (arg, btn) => { btn.classList.add("done"); btn.innerHTML = KA.icon("check", { size: 12 }) + " " + esc(btn.textContent.trim()); app.toast(arg || "Done"); },
     toast: (arg) => app.toast(arg),
     goto: (arg) => app.go(arg),
     "setup-step": (arg, btn) => {
       KA.state.setupDone[arg] = true;
       const step = btn.closest(".step");
-      step.classList.add("done"); step.querySelector(".num").textContent = "✓";
+      step.classList.add("done"); step.querySelector(".num").innerHTML = KA.icon("check", { size: 12 });
       btn.classList.remove("primary"); btn.classList.add("on");
-      btn.textContent = arg === "app" ? "Added ✓" : "Connected ✓";
+      btn.innerHTML = (arg === "app" ? "Added " : "Connected ") + KA.icon("check", { size: 12 });
       app.toast(arg === "app" ? `Knomee Agent added for the whole firm (simulated)` : "HubSpot and Salesforce connected with a normal sign-in (simulated)");
     },
     "handoff-sync": () => { KA.state.handoffSynced = true; app.rerender(); KA.motion.reveal(document.querySelector("#stage .crm-sf")); app.toast("Synced to Salesforce: household, Knomee context, 4 tasks"); KA.fb.send("action", { action: "handoff-approved" }); },
