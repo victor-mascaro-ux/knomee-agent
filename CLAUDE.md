@@ -17,4 +17,6 @@ The demo is a simulation of the product in use, not a presentation about it.
 - `docs/css/product.css` is copied from the Knomee prototype; re-copy it rather than edit it.
 - The Knomee cards follow the Knomee prototype's profile pages: HubSpot (prospects) uses the
   prospect view (Knomee Quotient, Top Action, Key Highlights, Goals, Life Events; purple),
-  Salesforce (clients) uses the client view (check-in, Knomee Relationship, goal tags; ocean).
+  Salesforce (clients) uses the household view after the prototype's Watson Family page (each
+  member's check-in and Knomee Relationship, household Top Action, Key Highlights side by side,
+  shared goals with tags, Similarities / Differences / Sensitive Topics; ocean).

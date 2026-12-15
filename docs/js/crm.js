@@ -333,25 +333,61 @@ window.KA = window.KA || {};
     </div></section>`;
   }
 
-  /* The client view of a household the agent has just set up in Salesforce */
-  const CLIENT = {
-    bell: { mood: "Great", kr: { Intent: 94, Clarity: 88, Reliance: 92, "Knomee Activity": 100, "Household KR": 50 }, top: "Lead with the rollover, then one picture: college and retirement funded together.", tags: [null, "Updated"] },
-    okafor: { mood: "Good", kr: { Intent: 82, Clarity: 80, Reliance: 76, "Knomee Activity": 82, "Household KR": 70 }, top: "Lead with the lake-house timeline, with retirement left untouched.", tags: ["Updated"] },
-    raman: { mood: "Good", kr: { Intent: 90, Clarity: 84, Reliance: 84, "Knomee Activity": 90, "Household KR": 100 }, top: "Protection first for Dev, then Priya's work-optional plan.", tags: ["Sensitive", "New"] },
+  /* The household view (after Knomee's family page): each member's check-in
+     and Knomee Relationship, one household Top Action, highlights and goals
+     by member, and where partners agree, differ, and what is sensitive. */
+  const HOUSEHOLD = {
+    bell: {
+      top: "Lead with the rollover, then one picture: college and retirement funded together.",
+      mood: { marcus: "Great" }, kr: { marcus: [94, 88, 92, 100, 50] },
+      tags: { "Consolidate 4 old accounts into one plan": "Updated" },
+      pending: [{ n: "Jamie Bell", note: "Knomee 3/5, in progress" }],
+      sensitive: ["College vs. retirement", "Frame it as sequencing, not sacrifice."],
+    },
+    okafor: {
+      top: "Lead with the lake-house timeline, with retirement left untouched.",
+      mood: { aisha: "Good" }, kr: { aisha: [82, 80, 76, 82, 70] },
+      tags: { "Buy a lake house in Door County": "Updated" },
+      sensitive: ["The practice and her time", "Keep her two days off in every scenario."],
+    },
+    raman: {
+      top: "Protection first for Dev, then Priya's work-optional plan, as one household plan.",
+      mood: { priya: "Good", dev: "Neutral" }, kr: { priya: [90, 84, 84, 90, 100], dev: [70, 66, 78, 88, 100] },
+      tags: { "Protect the family if something happens to me": "Sensitive", "Make work optional by 45": "New" },
+      similar: ["Both want the kids' education fully funded", "Both put time with family first"],
+      differ: ["Work optional: Priya within 5 years, Dev not before 60", "Comfort with risk: Priya 4/5, Dev 2/5"],
+      sensitive: ["Dev's company concentration", "Lead with protection; no pressure on the sale timing."],
+    },
   };
-  const FACE = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#affc41"/><circle cx="8.6" cy="10" r="1.3" fill="#0f4a3a"/><circle cx="15.4" cy="10" r="1.3" fill="#0f4a3a"/><path d="M7.6 14.2c1.1 1.6 2.6 2.4 4.4 2.4s3.3-.8 4.4-2.4" fill="none" stroke="#0f4a3a" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+  const face = (mood) => `<svg class="kn-face" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="${mood === "Neutral" ? "#ffd84d" : "#affc41"}"/><circle cx="8.6" cy="10" r="1.3" fill="#0f4a3a"/><circle cx="15.4" cy="10" r="1.3" fill="#0f4a3a"/>${mood === "Neutral" ? '<path d="M8 15.4h8" stroke="#0f4a3a" stroke-width="1.6" stroke-linecap="round"/>' : '<path d="M7.6 14.2c1.1 1.6 2.6 2.4 4.4 2.4s3.3-.8 4.4-2.4" fill="none" stroke="#0f4a3a" stroke-width="1.6" stroke-linecap="round"/>'}</svg>`;
+  const av = (name) => `<span class="kn-av" title="${esc(name)}">${initials(name)}</span>`;
   function sfKnCard(r) {
-    const c = r.client, rows = Object.entries(c.kr), kr = Math.round(rows.reduce((a, [, v]) => a + v, 0) / rows.length);
+    const h = HOUSEHOLD[r.hh] || {}, people = r.people;
+    const krOf = (pid) => { const v = (h.kr || {})[pid]; return v ? Math.round(v.reduce((a, x) => a + x, 0) / v.length) : null; };
+    const mems = people.map((p) => { const kr = krOf(p.id), mood = (h.mood || {})[p.id] || "Good";
+      return `<div class="kn-mem">${av(p.name)}<div><b>${esc(p.name)}</b><small>${face(mood)}${esc(mood)} · ${kr ? C_TIER(kr) : ""}</small></div>${kr ? `<span class="kn-kr"><b data-count="${kr}">${kr}</b><small>KR</small></span>` : ""}</div>`; })
+      .concat((h.pending || []).map((m) => `<div class="kn-mem pending">${av(m.n)}<div><b>${esc(m.n)}</b><small>${esc(m.note)}</small></div></div>`)).join("");
+    const byMember = (key) => people.map((p) => (PROFILE[p.id] || {})[key] ? `<div class="kn-who">${av(p.name)}<span>${esc(PROFILE[p.id][key])}</span></div>` : "").join("");
+    const hl = [["Core Values", "values"], ["Joy &amp; Motivation", "motivation"], ["Biggest Concern", "worry"]].map(([t, k]) => { const rows = byMember(k); return rows ? `<dt>${t}</dt><dd>${rows}</dd>` : ""; }).join("");
+    const goals = [];
+    people.forEach((p) => (p.knomee.goals || []).slice(0, 2).forEach((g, i) => {
+      const had = goals.find((x) => x.t === g.t);
+      if (had) had.who.push(p.name); else goals.push({ t: g.t, who: [p.name], stage: ((PROFILE[p.id] || {}).stages || [])[i] || 2 });
+    }));
+    const goalRows = goals.slice(0, 4).map((g) => { const tag = (h.tags || {})[g.t];
+      return `<li><span class="kn-avs">${g.who.map(av).join("")}</span><span class="g">${tag ? `<em class="kn-tag ${tag.toLowerCase()}">${tag}</em>` : ""}${esc(g.t)}</span>${stageBars(g.stage)}</li>`; }).join("");
+    const list = (title, items, cls) => items && items.length ? `<div class="kn-sec"><h5>${title}</h5><ul class="kn-list ${cls}">${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "";
     const parts = [
-      `<div class="kn-check">${FACE}<div><b>${esc(c.mood)}</b><small>Last check-in: ${fShort(r.since)}</small></div></div>`,
-      `<div class="kn-q"><small>Knomee Relationship</small><div><b><span data-count="${kr}">${kr}</span></b><span>${C_TIER(kr)}</span></div></div>`,
-      breakdown(rows),
-      `<div class="kn-sec kn-top"><h5>Top Action</h5><p>${esc(c.top)}</p></div>`,
-      highlights(r.hl),
-      goalList(r.goals, r.stages, c.tags),
+      `<div class="kn-mems">${mems}</div>`,
+      `<div class="kn-sec kn-top"><h5>Top Action</h5><p>${esc(h.top || "")}</p></div>`,
+      hl ? `<div class="kn-sec"><h5>Key Highlights</h5><dl class="kn-hl">${hl}</dl></div>` : "",
+      `<div class="kn-sec"><h5>Goals</h5><ul class="kn-goals">${goalRows}</ul></div>`,
+      list("Similarities", h.similar, "sim"),
+      list("Differences", h.differ, "dif"),
+      h.sensitive ? `<div class="kn-sec"><h5>Sensitive Topics</h5><p class="kn-sens"><b>${esc(h.sensitive[0])}</b>${esc(h.sensitive[1])}</p></div>` : "",
       `<p class="kn-from">From HubSpot: ${r.carried} notes, emails and meetings</p>`,
-    ];
-    return `<div class="sf-card sf-kn" style="--i:6">${kmHead("Client")}<div class="kn-body">${parts.map((h, i) => h.replace(/^<(\w+) class="/, `<$1 style="--i:${7 + i * 1.6}" class="`)).join("")}</div></div>`;
+    ].filter(Boolean);
+    return `<div class="sf-card sf-kn" style="--i:6">${kmHead("Household")}<div class="kn-body">${parts.map((x, i) => x.replace(/^<(\w+) class="/, `<$1 style="--i:${7 + i * 1.6}" class="`)).join("")}</div></div>`;
   }
 
   function open(pid) {
@@ -501,7 +537,7 @@ window.KA = window.KA || {};
     const r = SF.rec[hh];
     view.app = "sf"; view.page = "sf-rec"; view.hh = hh;
     paint(sfRecHTML(r), "is-sf" + (filling ? " filling" : ""), "acme.lightning.force.com/lightning/r/Household/" + hh + "/view");
-    if (filling) setTimeout(() => countUp(app.querySelector(".sf-kn [data-count]")), 1500);
+    if (filling) setTimeout(() => app.querySelectorAll(".sf-kn [data-count]").forEach(countUp), 1500);
   }
 
   /* The agent sets up a household from Knomee + HubSpot. Returns when the record has filled. */
@@ -515,7 +551,7 @@ window.KA = window.KA || {};
       name: lead.name.split(" ").slice(-1)[0] + " Household", members, aum: d.amount, since: now(), source: lead.crm.source,
       deal: d.name, days: Math.round((now() - d.created) / DAY), kq: lead.knomee.kq, niche: lead.knomee.niche, joy: lead.knomee.joy,
       words: lead.knomee.concern, goals: lead.knomee.goals.slice(0, 2), avoid: lead.knomee.avoid, carried, tasks,
-      hl: PROFILE[lead.id] || {}, stages: (PROFILE[lead.id] || {}).stages, client: CLIENT[hh],
+      hh, people: m,
     };
     SF.list.unshift({ id: hh, name: SF.rec[hh].name, status: "Onboarding", aum: d.amount, since: fShort(now()) + ", 2026", owner: ADVISOR() });
     return new Promise((res) => {
