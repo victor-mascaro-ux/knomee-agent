@@ -16,6 +16,7 @@
     <header class="os-bar">
       <span class="os-name"><svg class="kmark" viewBox="0 0 23 23" aria-hidden="true"><use href="#kmark"/></svg>Knomee agent</span>
       <span class="os-tag">Demo data</span>
+      <button type="button" id="btn-guide" aria-expanded="false" aria-controls="guide" title="Next step (?)"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.6v14.8M7.4 17.4h5.2"/><path d="M10 4.4h5.3l1.9 2-1.9 2H10M10 10.2H4.7l-1.9 2 1.9 2H10"/></g></svg><span class="hide-sm">Next step</span></button>
       <span class="grow"></span>
       <div class="os-seg" role="group" aria-label="Work chat">
         <button type="button" data-platform="ms" aria-pressed="true">Teams</button>
@@ -32,6 +33,7 @@
       <span class="os-clock" id="clock"><span class="live"></span><span class="t"></span></span>
     </header>
     <div class="os-prog" aria-hidden="true"><span></span></div>
+    <div class="os-guide" id="guide" role="status" aria-live="polite"></div>
 
     <main class="desk" id="desk">
       <section class="win" data-app="crm" aria-label="CRM"></section>

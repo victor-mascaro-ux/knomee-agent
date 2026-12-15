@@ -3,8 +3,9 @@
    Nothing explains itself. The product does the work in the advisor's
    CRM and chat, and the CRM's own numbers show the result.
 
-   Controls (menu bar): Teams/Slack, comment, feedback, restart,
-   autoplay, next. Keyboard: → next, Space autoplay, C comment.
+   Controls (menu bar): next step (a small "you are here" tip),
+   Teams/Slack, comment, feedback, restart, autoplay, next.
+   Keyboard: → next, Space autoplay, C comment, ? next step.
    ------------------------------------------------------------------ */
 window.KA = window.KA || {};
 
@@ -46,6 +47,7 @@ window.KA = window.KA || {};
     const from = S.now.getTime(), end = to.getTime();
     ms = ms || Math.min(2600, 900 + ((end - from) / 36e5) * 22);
     $("#clock").classList.add("ff"); $(".os").classList.add("lapse");
+    S.lapsing = true; guide.refresh();
     return new Promise((res) => {
       const t0 = performance.now();
       const f = (t) => {
@@ -53,7 +55,7 @@ window.KA = window.KA || {};
         S.now = new Date(Math.floor((from + (end - from) * e) / 6e4) * 6e4);
         clock();
         if (x < 1) requestAnimationFrame(f);
-        else { S.now = new Date(end); clock(); $("#clock").classList.remove("ff"); $(".os").classList.remove("lapse"); res(); }
+        else { S.now = new Date(end); clock(); $("#clock").classList.remove("ff"); $(".os").classList.remove("lapse"); S.lapsing = false; guide.refresh(); res(); }
       };
       requestAnimationFrame(f);
     });
@@ -82,10 +84,10 @@ window.KA = window.KA || {};
         if (!b || (opt.scope && !scope.contains(b)) || b.disabled) return;
         cleanup(); res(b);
       };
-      const cleanup = () => { el.classList.remove("cue"); scope.removeEventListener("click", onClick); if (pend) clearTimeout(pend.timer); pend = null; nextBtn().classList.remove("ready"); };
+      const cleanup = () => { el.classList.remove("cue"); scope.removeEventListener("click", onClick); if (pend) clearTimeout(pend.timer); pend = null; nextBtn().classList.remove("ready"); guide.refresh(); };
       scope.addEventListener("click", onClick);
       pend = {
-        delay,
+        delay, el, hint: opt.hint || (opt.scope ? "Pick one" : ""),
         fire: async () => {
           if (!pend) return;
           clearTimeout(pend.timer);
@@ -97,15 +99,15 @@ window.KA = window.KA || {};
         },
       };
       nextBtn().classList.add("ready");
-      schedule();
+      schedule(); guide.refresh();
     });
   }
   /* Resolve after a reading pause (autoplay) or on Next */
   function hold(delay) {
     return new Promise((res) => {
-      pend = { delay, fire: () => { clearTimeout(pend && pend.timer); pend = null; nextBtn().classList.remove("ready"); res(); } };
+      pend = { delay, fire: () => { clearTimeout(pend && pend.timer); pend = null; nextBtn().classList.remove("ready"); guide.refresh(); res(); } };
       nextBtn().classList.add("ready");
-      schedule();
+      schedule(); guide.refresh();
     });
   }
 
@@ -132,7 +134,7 @@ window.KA = window.KA || {};
   /* ---------------- The beats --------------------------------------- */
   const BEATS = [
     {
-      id: "setup", name: "Setup",
+      id: "setup", name: "Setup", now: "You're Alex, an advisor, setting up Knomee.",
       async run() {
         await lapse(at(10, 30, 7, 25), 700);
         await say(`<p>Good morning, Alex. I'm set up for Acme Advisors.</p>
@@ -149,6 +151,7 @@ window.KA = window.KA || {};
         }));
         const save = m.querySelector('[data-k="save"]');
         await arm(save, 4200, {
+          hint: "Pick 3, then Save",
           before: async () => {
             if (order.length) return;
             for (const id of ["ready", "household", "convert"]) { m.querySelector(`[data-pick="${id}"]`).click(); await sleep(380); }
@@ -171,7 +174,7 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "marcus-ready", name: "Marcus finishes Knomee",
+      id: "marcus-ready", name: "Marcus finishes Knomee", now: "Marcus just finished Knomee.",
       async run() {
         await sleep(500);
         await lapse(at(10, 30, 8, 55));
@@ -190,7 +193,7 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "marcus-reply", name: "Marcus replies",
+      id: "marcus-reply", name: "Marcus replies", now: "Marcus replied.",
       async run() {
         await sleep(900);
         await lapse(at(10, 30, 11, 40));
@@ -210,7 +213,7 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "aisha-cold", name: "Aisha going cold",
+      id: "aisha-cold", name: "Aisha going cold", now: "Aisha is going cold.",
       async run() {
         await lapse(at(11, 1, 9, 5));
         live("crm"); C.board();
@@ -224,7 +227,7 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "hannah-nudge", name: "Hannah's unfinished Adventure",
+      id: "hannah-nudge", name: "Hannah's unfinished Adventure", now: "Hannah stopped Knomee halfway.",
       async run() {
         await lapse(at(11, 2, 15, 0));
         const m = await say(`<p><b>Hannah Kim</b> stopped Knomee at “Future You” 9 days ago. ${U.kq(64, true)}</p>${btns([{ k: "draft", label: "Preview nudge", pri: true }, { act: "open", arg: "hannah", label: "Open in HubSpot" }])}`, { reads: ["knomee", "hubspot"], rate: "hannah-nudge" });
@@ -235,7 +238,7 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "hannah-done", name: "Hannah finishes",
+      id: "hannah-done", name: "Hannah finishes", now: "Hannah finished and booked.",
       async run() {
         await lapse(at(11, 3, 9, 15));
         live("crm");
@@ -249,7 +252,7 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "marcus-brief", name: "Brief before the Bell meeting",
+      id: "marcus-brief", name: "Brief before the Bell meeting", now: "Bell meeting in 30 minutes.",
       async run() {
         await lapse(at(11, 3, 12, 0));
         C.open("marcus");
@@ -266,7 +269,7 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "marcus-notes", name: "Meeting notes logged",
+      id: "marcus-notes", name: "Meeting notes logged", now: "Bell meeting done.",
       async run() {
         await lapse(at(11, 3, 13, 40));
         const note = "Wants it handled end to end. Rollover first. Jamie's priority: the kids' college. Next: one-page plan, then proposal.";
@@ -295,7 +298,7 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "raman-compare", name: "Raman household comparison",
+      id: "raman-compare", name: "Raman household comparison", now: "Ramans at 11: Priya vs. Dev.",
       async run() {
         await lapse(at(11, 4, 10, 0));
         live("crm"); C.board();
@@ -309,7 +312,7 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "week-two", name: "The pipeline moves",
+      id: "week-two", name: "The pipeline moves", now: "A week goes by.",
       async run() {
         if (C.view.page !== "board") { C.board(); await sleep(900); }
         await lapse(at(11, 4, 14, 0));
@@ -323,7 +326,7 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "bell-signed", name: "The Bells sign",
+      id: "bell-signed", name: "The Bells sign", now: "The Bells signed.",
       async run() {
         if (C.view.page !== "board") { C.board(); await sleep(900); }
         live("crm");
@@ -343,15 +346,15 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "okafor-signed", name: "Aisha signs",
+      id: "okafor-signed", name: "Aisha signs", now: "Aisha signed.",
       async run() { await signed("okafor", at(11, 10, 10, 20), "Aisha Okafor signed.", [{ t: "Lake-house plan: down payment timeline", from: "HubSpot task" }]); },
     },
     {
-      id: "raman-signed", name: "The Ramans sign",
+      id: "raman-signed", name: "The Ramans sign", now: "The Ramans signed.",
       async run() { await signed("raman", at(11, 11, 9, 40), "The Ramans signed.", [{ t: "Insurance review before the acquisition closes", from: "HubSpot task" }, { t: "Plan for the acquisition proceeds", from: "Knomee" }]); },
     },
     {
-      id: "recap", name: "Weekly recap",
+      id: "recap", name: "Weekly recap", now: "Two weeks, done.",
       async run() {
         await lapse(at(11, 11, 16, 0));
         live("crm"); C.board();
@@ -406,6 +409,47 @@ window.KA = window.KA || {};
     await hold(3800);
   }
 
+  /* ---------------- Next step: a small "you are here" tip ---------- */
+  const guide = (() => {
+    const tip = () => $("#guide"), btn = () => $("#btn-guide");
+    let timer = 0;
+    const where = (el) => el.closest('.win[data-app="chat"]') ? (S.platform === "ms" ? "Teams" : "Slack") : el.closest(".sf") ? "Salesforce" : "HubSpot";
+    const touch = () => !matchMedia("(hover: hover)").matches;
+    const nextKey = () => touch() ? `Tap <svg class="ki" viewBox="0 0 16 16" aria-label="Next"><path d="M3 2.8v10.4L10.5 8z" fill="currentColor"/><rect x="11.4" y="3" width="2" height="10" rx=".8" fill="currentColor"/></svg>` : `Press <kbd>→</kbd>`;
+    function text() {
+      const beat = BEATS[S.beat] || BEATS[0];
+      if (S.done) return ["That's the story.", `<b>Restart</b>, or try ${S.platform === "ms" ? "Slack" : "Teams"}`];
+      if (S.lapsing) return ["Time skips ahead.", "Just watch"];
+      if (S.auto) return [beat.now, "Just watch"];
+      if (pend && pend.el) return [beat.now, pend.hint ? `${esc(pend.hint)} in ${where(pend.el)}` : `Click <b>${esc(pend.el.textContent.trim())}</b> in ${where(pend.el)}`];
+      if (pend) return [beat.now, nextKey()];
+      return [beat.now, "Just watch"];
+    }
+    function paint() {
+      const [now, nx] = text();
+      tip().innerHTML = `<span class="now">${esc(now)}</span><span class="nx"><span>${nx}</span></span>`;
+    }
+    function place() {
+      const b = btn().getBoundingClientRect(), t = tip();
+      const left = Math.max(8, Math.min(b.left, innerWidth - t.offsetWidth - 8));
+      t.style.left = left + "px"; t.style.top = b.bottom + 8 + "px";
+      t.style.setProperty("--ax", Math.round(b.left + b.width / 2 - left) + "px");
+    }
+    function show() {
+      paint(); tip().classList.add("show"); place();
+      btn().setAttribute("aria-expanded", "true");
+      if (pend && pend.el && !S.auto) pend.el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      clearTimeout(timer); timer = setTimeout(hide, 6000);
+    }
+    function hide() { clearTimeout(timer); tip().classList.remove("show"); btn().setAttribute("aria-expanded", "false"); }
+    const open = () => tip().classList.contains("show");
+    return {
+      toggle: () => (open() ? hide() : show()),
+      hide,
+      refresh: () => { if (open()) { paint(); place(); } },
+    };
+  })();
+
   /* ---------------- Runner ------------------------------------------ */
   async function run() {
     for (let i = 0; i < BEATS.length; i++) {
@@ -415,6 +459,7 @@ window.KA = window.KA || {};
       try { await BEATS[i].run(); } catch (e) { console.error(e); }
     }
     $(".os-prog span").style.width = "100%";
+    S.done = true; guide.refresh();
     nextBtn().disabled = true;
     $("#btn-restart").classList.add("ready");
     if (S.auto && !KA.feedback.sent()) setTimeout(() => KA.feedback.open(), 1500);
@@ -426,6 +471,7 @@ window.KA = window.KA || {};
     S.platform = p; LS.set("ka_platform", p);
     document.querySelectorAll("[data-platform]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.platform === p));
     W.rerender();
+    guide.refresh();
   }
   function setAuto(on) {
     S.auto = on; LS.set("ka_auto", on);
@@ -435,6 +481,7 @@ window.KA = window.KA || {};
     b.title = on ? "Pause autoplay (Space)" : "Autoplay (Space)";
     $("#clock").classList.toggle("paused", !on);
     if (on) schedule(); else if (pend) clearTimeout(pend.timer);
+    guide.refresh();
   }
 
   function boot() {
@@ -449,6 +496,8 @@ window.KA = window.KA || {};
     $("#btn-next").addEventListener("click", () => pend && pend.fire());
     $("#btn-restart").addEventListener("click", () => location.reload());
     $("#btn-feedback").addEventListener("click", () => KA.feedback.open());
+    $("#btn-guide").addEventListener("click", (e) => { e.stopPropagation(); guide.toggle(); });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#guide, #btn-guide")) guide.hide(); });
     $("#btn-comment").addEventListener("click", () => KA.fb.toggleMode());
     $("#btn-comments").addEventListener("click", () => KA.fb.openDrawer());
     $("#drawer [data-x]").addEventListener("click", () => $("#drawer").classList.remove("open"));
@@ -468,7 +517,8 @@ window.KA = window.KA || {};
       if (e.key === "ArrowRight" || e.key === "n") { e.preventDefault(); pend && pend.fire(); }
       else if (e.key === " ") { e.preventDefault(); setAuto(!S.auto); }
       else if (e.key === "c" || e.key === "C") KA.fb.toggleMode();
-      else if (e.key === "Escape") { KA.fb.toggleMode(false); KA.closeModal(); desk.classList.remove("max-crm", "max-chat"); $("#drawer").classList.remove("open"); }
+      else if (e.key === "?") guide.toggle();
+      else if (e.key === "Escape") { guide.hide(); KA.fb.toggleMode(false); KA.closeModal(); desk.classList.remove("max-crm", "max-chat"); $("#drawer").classList.remove("open"); }
     });
     KA.fb.renderMe();
     KA.fb.send("start", {});

@@ -28,9 +28,10 @@ and HubSpot's own numbers show the result.
 | Wed Dec 9 → Fri | The Bells, Aisha and the Ramans sign. Each household is set up in Salesforce |
 | Fri 4:00 | Recap: 3 new clients, $5.1M, 27 days to close against 52 last quarter |
 
-**Controls** (top bar): Teams / Slack · Comment · Feedback · restart · autoplay · next.
+**Controls** (top bar): Next step · Teams / Slack · Comment · Feedback · restart · autoplay · next.
+**Next step** shows a small tip: what's happening and what to click.
 The step the story is waiting for pulses; click it yourself or press **→**.
-Keyboard: **→** next · **Space** autoplay on/off · **C** comment · **Esc** close.
+Keyboard: **→** next · **Space** autoplay on/off · **C** comment · **?** next step · **Esc** close.
 Maximize a window with its green dot or by double-clicking its title bar.
 
 Free text works too: type into the chat ("Who should I call next?", "Compare the Marinos").

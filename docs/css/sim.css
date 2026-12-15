@@ -17,8 +17,8 @@ body.sim { margin: 0; padding: 0; overflow: hidden; background: #1b1424; font-fa
 svg.i { flex: none; }
 
 /* 1. Desktop ------------------------------------------------------ */
-.os { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 30px minmax(0, 1fr); background: #241534; background-image: radial-gradient(circle at 80% 10%, rgba(118, 57, 161, .55), transparent 55%), radial-gradient(circle at 10% 90%, rgba(8, 99, 117, .45), transparent 50%); }
-.os-bar { display: flex; align-items: center; gap: 14px; padding: 0 12px 0 14px; background: rgba(12, 6, 20, .72); color: #f1eaf7; font-size: 12.5px; font-weight: 500; backdrop-filter: blur(10px); z-index: 400; position: relative; }
+.os { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 30px minmax(0, 1fr); background: #241534; background-image: radial-gradient(circle at 80% 10%, rgba(118, 57, 161, .55), transparent 55%), radial-gradient(circle at 22% 8%, rgba(118, 57, 161, .5), transparent 50%), radial-gradient(circle at 10% 90%, rgba(8, 99, 117, .45), transparent 50%); }
+.os-bar { display: flex; align-items: center; gap: 14px; padding: 0 12px 0 14px; background: transparent; color: #f1eaf7; font-size: 12.5px; font-weight: 500; z-index: 400; position: relative; }
 .os-bar .kmark { width: 15px; height: 15px; color: #fff; }
 .os-bar .os-name { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; letter-spacing: .1px; }
 .os-bar .os-tag { padding: 1px 7px; border-radius: 6px; background: var(--k-lime, #affc41); color: #000; font-size: 11px; font-weight: 600; }
@@ -37,6 +37,18 @@ svg.i { flex: none; }
 .os-seg button { height: 20px; }
 .os-seg button[aria-pressed="true"] { background: #fff; color: var(--k-plum, #240446); }
 .os-bar svg { width: 15px; height: 15px; }
+/* Next step: a small, quiet tip under its button */
+.os-bar #btn-guide { color: rgba(241, 234, 247, .78); }
+.os-bar #btn-guide[aria-expanded="true"] { background: rgba(255, 255, 255, .14); color: #fff; }
+.os-guide { position: fixed; top: 38px; left: 0; z-index: 450; display: grid; gap: 2px; max-width: 240px; padding: 8px 11px 9px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 9px; background: rgba(20, 10, 32, .94); color: #f1eaf7; font: 500 12px/1.45 Poppins, -apple-system, sans-serif; box-shadow: 0 10px 28px rgba(0, 0, 0, .3); backdrop-filter: blur(10px); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .16s ease, transform .16s ease, visibility 0s .16s; pointer-events: none; }
+.os-guide.show { opacity: 1; visibility: visible; transform: none; transition: opacity .16s ease, transform .16s ease; pointer-events: auto; }
+.os-guide::before { content: ""; position: absolute; top: -5px; left: calc(var(--ax, 20px) - 4px); width: 8px; height: 8px; background: inherit; border-left: 1px solid rgba(255, 255, 255, .08); border-top: 1px solid rgba(255, 255, 255, .08); transform: rotate(45deg); }
+.os-guide .now { color: rgba(241, 234, 247, .66); }
+.os-guide .nx { display: flex; align-items: center; gap: 6px; color: #fff; }
+.os-guide .nx::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--k-lime, #affc41); }
+.os-guide .nx b { font-weight: 600; }
+.os-guide kbd { padding: 0 5px; border-radius: 4px; background: rgba(255, 255, 255, .16); font: 600 11px/16px Poppins, -apple-system, sans-serif; }
+.os-guide .ki { width: 12px; height: 12px; }
 .os-bar #btn-next.ready { background: var(--k-lime, #affc41); color: #000; animation: next-glow 1.6s ease-in-out infinite; }
 .os-bar #btn-next:disabled { opacity: .35; cursor: default; }
 .os-bar #btn-restart.ready { background: rgba(255, 255, 255, .22); }
@@ -780,6 +792,7 @@ body.commenting .comment-banner { display: block; }
   .os-bar .os-seg { margin-right: auto; }
   .os-clock .live { display: none; }
   .os-clock { min-width: 0; white-space: nowrap; font-size: 12px; }
+  .os-clock, .os-bar .os-seg { flex: none; }
   .os-clock .d { display: none; }
   .btab .t { max-width: 90px; }
   .crm-bar .addr { display: none; }
@@ -791,3 +804,7 @@ body.commenting .comment-banner { display: block; }
 @media (prefers-reduced-motion: reduce) { .sim *, .sim *::before, .sim *::after { animation-duration: .001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; } }
 /* The Knomee mark is a filled glyph: never stroke it inside the chat frame */
 .os svg.i[viewBox="0 0 23 23"] { stroke: none; }
+@media (max-width: 480px) {
+  .os-bar { gap: 4px; padding: 0 6px; }
+  .os-bar button { padding: 0 5px; }
+}
