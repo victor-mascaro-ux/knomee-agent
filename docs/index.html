@@ -20,7 +20,7 @@
       <button type="button" id="btn-restart" title="Restart"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 0 2-4.7"/><path d="M3.5 3.5v3.6h3.6"/></g></svg></button>
       <button type="button" id="btn-play" aria-pressed="true" title="Autoplay (Space)"></button>
       <button type="button" id="btn-next" title="Next (→)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.8v10.4L10.5 8z" fill="currentColor"/><rect x="11.4" y="3" width="2" height="10" rx=".8" fill="currentColor"/></svg></button>
-      <span class="os-step" id="step" tabindex="0" aria-describedby="guide"><span class="t"></span></span>
+      <span class="os-step" id="step" tabindex="0"><span class="box"><span class="now"></span><span class="nx"></span></span></span>
       <span class="grow"></span>
       <div class="os-seg" role="group" aria-label="Work chat">
         <button type="button" data-platform="ms" aria-pressed="true">Teams</button>
@@ -33,7 +33,6 @@
       <span class="os-clock" id="clock"><span class="live"></span><span class="t"></span></span>
     </header>
     <div class="os-prog" aria-hidden="true"><span></span></div>
-    <div class="os-guide" id="guide" role="tooltip"></div>
 
     <main class="desk" id="desk">
       <section class="win" data-app="crm" aria-label="CRM"></section>

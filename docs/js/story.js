@@ -409,9 +409,9 @@ window.KA = window.KA || {};
     await hold(3800);
   }
 
-  /* ---------------- Step line: what's happening, next step on hover -- */
+  /* ---------------- Step line: what's happening; hover opens it into a box with the next step */
   const guide = (() => {
-    const tip = () => $("#guide"), line = () => $("#step");
+    const line = () => $("#step");
     let timer = 0;
     const where = (el) => el.closest('.win[data-app="chat"]') ? (S.platform === "ms" ? "Teams" : "Slack") : el.closest(".sf") ? "Salesforce" : "HubSpot";
     const touch = () => !matchMedia("(hover: hover)").matches;
@@ -426,36 +426,20 @@ window.KA = window.KA || {};
       return [beat.now, "Just watch"];
     }
     function paint() {
-      const [now, nx] = text();
-      line().querySelector(".t").textContent = now;
-      tip().innerHTML = `<span class="now">${esc(now)}</span><span class="nx"><span>${nx}</span></span>`;
+      const [now, nx] = text(), l = line();
+      l.querySelector(".now").textContent = now;
+      l.querySelector(".nx").innerHTML = `<span>${nx}</span>`;
     }
-    function place() {
-      const b = line().getBoundingClientRect(), t = tip();
-      const left = Math.max(8, Math.min(b.left - 11, innerWidth - t.offsetWidth - 8));
-      t.style.left = left + "px"; t.style.top = b.bottom + 9 + "px";
-      t.style.setProperty("--ax", Math.round(Math.min(b.left + 18, b.left + b.width / 2) - left) + "px");
+    function hide() { clearTimeout(timer); line().classList.remove("open"); }
+    function toggle() {
+      const l = line(); clearTimeout(timer);
+      if (l.classList.toggle("open")) timer = setTimeout(hide, 6000);
     }
-    function show(ms) {
-      paint(); tip().classList.add("show"); place();
-      clearTimeout(timer); if (ms) timer = setTimeout(hide, ms);
-    }
-    function hide() { clearTimeout(timer); tip().classList.remove("show"); }
-    const open = () => tip().classList.contains("show");
     function wire() {
-      const l = line();
-      l.addEventListener("mouseenter", () => show());
-      l.addEventListener("mouseleave", hide);
-      l.addEventListener("focus", () => show());
-      l.addEventListener("blur", hide);
-      l.addEventListener("click", (e) => { e.stopPropagation(); if (touch()) open() ? hide() : show(6000); });
-      document.addEventListener("click", (e) => { if (!e.target.closest("#guide, #step")) hide(); });
+      line().addEventListener("click", (e) => { e.stopPropagation(); if (touch()) toggle(); });
+      document.addEventListener("click", (e) => { if (!e.target.closest("#step")) hide(); });
     }
-    return {
-      wire, hide,
-      toggle: () => (open() ? hide() : show(6000)),
-      refresh: () => { paint(); if (open()) place(); },
-    };
+    return { wire, hide, toggle, refresh: paint };
   })();
 
   /* ---------------- Runner ------------------------------------------ */
