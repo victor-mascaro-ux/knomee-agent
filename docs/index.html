@@ -18,7 +18,7 @@
       <span class="os-tag">Demo data</span>
       <span class="sep"></span>
       <button type="button" id="btn-restart" title="Restart"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 0 2-4.7"/><path d="M3.5 3.5v3.6h3.6"/></g></svg></button>
-      <button type="button" id="btn-play" aria-pressed="true" title="Autoplay (Space)"></button>
+      <button type="button" id="btn-play" aria-pressed="false" title="Autoplay (Space)"></button>
       <button type="button" id="btn-next" title="Next (→)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.8v10.4L10.5 8z" fill="currentColor"/><rect x="11.4" y="3" width="2" height="10" rx=".8" fill="currentColor"/></svg></button>
       <span class="os-step" id="step" tabindex="0"><span class="box"><span class="now"></span><span class="nx"></span></span></span>
       <span class="grow"></span>
@@ -29,7 +29,6 @@
       <span class="sep"></span>
       <button type="button" id="btn-comment" aria-pressed="false" title="Comment anywhere (C)"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 15.2 2.6 17.4V5.6a2.2 2.2 0 0 1 2.2-2.2h10.4a2.2 2.2 0 0 1 2.2 2.2V13a2.2 2.2 0 0 1-2.2 2.2z"/><path d="M10 6.6v5M7.5 9.1h5"/></g></svg><span class="hide-sm">Comment</span></button>
       <button type="button" id="btn-comments" title="All comments"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7.4 5.6h9.6M7.4 10h9.6M7.4 14.4h9.6"/></g><g fill="currentColor"><circle cx="3.6" cy="5.6" r="1.1"/><circle cx="3.6" cy="10" r="1.1"/><circle cx="3.6" cy="14.4" r="1.1"/></g></svg><span class="count" hidden>0</span></button>
-      <button type="button" id="btn-feedback" title="Give feedback"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="m10 2.6 2.3 4.7 5.1.7-3.7 3.6.9 5.1L10 14.3l-4.6 2.4.9-5.1L2.6 8l5.1-.7z"/></svg><span class="hide-sm">Feedback</span></button>
       <span class="os-clock" id="clock"><span class="live"></span><span class="t"></span></span>
     </header>
     <div class="os-prog" aria-hidden="true"><span></span></div>
@@ -61,5 +60,6 @@
   <script src="js/crm.js"></script>
   <script src="js/work.js"></script>
   <script src="js/story.js"></script>
+  <script src="js/tour.js"></script>
 </body>
 </html>

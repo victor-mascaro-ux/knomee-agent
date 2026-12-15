@@ -859,3 +859,128 @@ body.commenting .comment-banner { display: block; }
 @media (max-width: 1200px) {
   .os-bar .hide-sm { display: none; }
 }
+
+/* ---------- First-visit tour ------------------------------------------ */
+.tour { position: fixed; inset: 0; z-index: 980; font-family: Poppins, -apple-system, sans-serif; animation: fade .25s ease; }
+.tour.out { opacity: 0; transition: opacity .2s ease; }
+.tour-catch { position: absolute; inset: 0; }
+.tour-hole { position: fixed; border-radius: 10px; pointer-events: none; box-shadow: 0 0 0 2px rgba(175, 252, 65, .9), 0 0 0 200vmax rgba(12, 5, 24, .7); transition: left .35s cubic-bezier(.22, .81, .28, 1), top .35s cubic-bezier(.22, .81, .28, 1), width .35s cubic-bezier(.22, .81, .28, 1), height .35s cubic-bezier(.22, .81, .28, 1); }
+.tour-tip { position: fixed; width: 250px; padding: 13px 14px 11px; border-radius: 12px; background: #fff; color: #3d3250; box-shadow: 0 18px 50px rgba(10, 2, 24, .45); transition: left .35s cubic-bezier(.22, .81, .28, 1), top .35s cubic-bezier(.22, .81, .28, 1); }
+.tour-tip::before { content: ""; position: absolute; left: calc(var(--ax, 50%) - 6px); width: 12px; height: 12px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+.tour-tip[data-side="below"]::before { top: -5px; }
+.tour-tip[data-side="above"]::before { bottom: -5px; }
+.tour-tip[data-side="left"]::before, .tour-tip[data-side="right"]::before { left: auto; top: 22px; }
+.tour-tip[data-side="left"]::before { right: -5px; }
+.tour-tip[data-side="right"]::before { left: -5px; }
+.tour-tip[data-side="inside"]::before { display: none; }
+.tour-tip .tt { display: block; font-size: 14px; font-weight: 600; color: var(--k-plum, #240446); }
+.tour-tip p { margin: 3px 0 10px; font-size: 12.5px; line-height: 1.45; }
+.tour-tip kbd { display: inline-block; min-width: 16px; padding: 0 4px; border: 1px solid #d9d2e3; border-bottom-width: 2px; border-radius: 4px; font: 600 12px/15px -apple-system, "Segoe UI", system-ui, sans-serif; text-align: center; color: var(--k-plum, #240446); background: #faf8fc; }
+.tour-tip .tf { display: flex; align-items: center; gap: 6px; }
+.tour-tip .dots { flex: 1; display: flex; gap: 4px; }
+.tour-tip .dots i { width: 5px; height: 5px; border-radius: 3px; background: #ddd5e8; transition: width .25s ease, background .25s ease; }
+.tour-tip .dots i.on { width: 14px; background: var(--k-plum, #240446); }
+.tour-tip button { height: 28px; padding: 0 12px; border: 0; border-radius: 7px; font: 500 12.5px Poppins, sans-serif; cursor: pointer; }
+.tour-tip .skip { background: none; color: #7a6f88; }
+.tour-tip .skip:hover { color: var(--k-plum, #240446); }
+.tour-tip .go { background: var(--k-plum, #240446); color: #fff; }
+.tour-tip .go:hover { background: var(--k-plum-hover, #34105e); }
+.tour-tip button:focus-visible { outline: 2px solid #b07ccc; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tour-hole, .tour-tip { transition: none; } }
+
+/* ---------- Feedback: a Teams dialog / Slack modal in the chat window -- */
+.nd-back { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.nd-back.in { animation: fade .18s ease; }
+.nd-back.in .nd { animation: nd-in .22s cubic-bezier(.22, .81, .28, 1); }
+.nd-back.out { opacity: 0; transition: opacity .15s ease; }
+@keyframes nd-in { from { opacity: 0; transform: scale(.97) translateY(6px); } to { opacity: 1; transform: none; } }
+.nd { width: 460px; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.nd header { flex: none; display: flex; align-items: center; gap: 10px; }
+.nd header .kav { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--k-plum, #240446); color: #fff; }
+.nd header h2 { flex: 1; margin: 0; }
+.nd-x { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; }
+.nd-x svg { width: 18px; height: 18px; }
+.nd-body { flex: 1; min-height: 0; overflow: auto; }
+.nd-q { margin: 0 0 12px; }
+.nd-q span { font-weight: 400; opacity: .7; }
+.nd-opts { display: grid; gap: 2px; }
+.nd-o { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-radius: 4px; cursor: pointer; }
+.nd-o input { position: absolute; opacity: 0; pointer-events: none; }
+.nd-o .box, .nd-o .dot { flex: none; width: 16px; height: 16px; display: grid; place-items: center; }
+.nd-o .dot { border-radius: 50%; }
+.nd-o .box::after { content: ""; width: 9px; height: 5px; margin-top: -2px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) scale(0); transition: transform .12s ease; }
+.nd-o input:checked + .box::after { transform: rotate(-45deg) scale(1); }
+.nd-o .dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; transform: scale(0); transition: transform .12s ease; }
+.nd-o input:checked + .dot::after { transform: scale(1); }
+.nd-o span { flex: 1; }
+.nd-o .rank { flex: none; width: 20px; text-align: center; font-size: 12px; }
+.nd-o input:focus-visible + i { outline: 2px solid currentColor; outline-offset: 2px; }
+.nd-l { display: block; margin: 10px 0 4px; font-weight: 600; }
+.nd-l:first-of-type { margin-top: 0; }
+.nd-l span { font-weight: 400; opacity: .7; }
+.nd-in { width: 100%; box-sizing: border-box; height: 32px; padding: 0 10px; font: inherit; }
+.nd-in.bad { box-shadow: inset 0 0 0 1px #c4314b; }
+.nd-ta { height: 96px; padding: 8px 10px; resize: vertical; }
+.nd-scale { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
+.nd-scale button { height: 32px; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.nd-ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; opacity: .7; }
+.nd footer { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.nd-n { margin-right: auto; font-size: 12px; opacity: .7; }
+.nd-b { cursor: pointer; font: inherit; }
+
+/* Teams: Fluent dialog */
+.nd-back.teams { background: rgba(0, 0, 0, .4); font-family: "Segoe UI", -apple-system, system-ui, sans-serif; }
+.teams .nd { border-radius: 8px; background: #fff; color: #242424; font-size: 14px; box-shadow: 0 0 8px rgba(0, 0, 0, .12), 0 32px 64px rgba(0, 0, 0, .14); }
+.teams .nd header { padding: 18px 16px 6px 24px; }
+.teams .nd header h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
+.teams .nd-x { color: #424242; }
+.teams .nd-x:hover { background: #f5f5f5; }
+.teams .nd-body { padding: 10px 24px 4px; }
+.teams .nd-q { font-size: 15px; font-weight: 600; }
+.teams .nd-o:hover { background: #f5f5f5; }
+.teams .nd-o .box { border: 1px solid #616161; border-radius: 2px; }
+.teams .nd-o input:checked + .box { border-color: #5b5fc7; background: #5b5fc7; }
+.teams .nd-o .dot { border: 1px solid #616161; }
+.teams .nd-o input:checked + .dot { border-color: #5b5fc7; }
+.teams .nd-o .dot::after { background: #5b5fc7; }
+.teams .nd-o .rank { color: #5b5fc7; }
+.teams .nd-in { border: 1px solid #d1d1d1; border-bottom-color: #616161; border-radius: 4px; background: #fff; color: #242424; }
+.teams .nd-in:focus { outline: 0; border-bottom: 2px solid #5b5fc7; }
+.teams .nd-scale button { border: 1px solid #d1d1d1; border-radius: 4px; background: #fff; color: #242424; }
+.teams .nd-scale button:hover { background: #f5f5f5; }
+.teams .nd-scale button[aria-checked="true"] { border-color: #5b5fc7; background: #5b5fc7; color: #fff; }
+.teams .nd footer { padding: 20px 24px 22px; }
+.teams .nd-b { min-width: 96px; height: 32px; padding: 0 12px; border: 1px solid #d1d1d1; border-radius: 4px; background: #fff; color: #242424; font-weight: 600; }
+.teams .nd-b:hover { background: #f5f5f5; border-color: #c7c7c7; }
+.teams .nd-b.pri { border-color: #5b5fc7; background: #5b5fc7; color: #fff; }
+.teams .nd-b.pri:hover { background: #4f52b2; }
+
+/* Slack: dark modal */
+.nd-back.slack { background: rgba(0, 0, 0, .55); font-family: Lato, -apple-system, sans-serif; }
+.slack .nd { border-radius: 8px; background: #1a1d21; color: #d1d2d3; font-size: 15px; box-shadow: 0 0 0 1px rgba(232, 232, 232, .13), 0 18px 48px rgba(0, 0, 0, .55); }
+.slack .nd header { padding: 16px 16px 16px 26px; border-bottom: 1px solid rgba(232, 232, 232, .13); }
+.slack .nd header .kav { width: 26px; height: 26px; }
+.slack .nd header h2 { font-size: 22px; font-weight: 900; color: #f8f8f8; }
+.slack .nd-x { color: #ababad; }
+.slack .nd-x:hover { background: rgba(232, 232, 232, .08); color: #f8f8f8; }
+.slack .nd-body { padding: 16px 26px 18px; }
+.slack .nd-ctx { margin: 0 0 8px; font-size: 13px; color: #ababad; }
+.slack .nd-q { font-weight: 700; color: #f8f8f8; }
+.slack .nd-o { padding: 5px 2px; }
+.slack .nd-o .box { border: 1px solid rgba(232, 232, 232, .36); border-radius: 4px; }
+.slack .nd-o input:checked + .box { border-color: #1d9bd1; background: #1d9bd1; }
+.slack .nd-o .dot { border: 1px solid rgba(232, 232, 232, .36); }
+.slack .nd-o input:checked + .dot { border-color: #1d9bd1; }
+.slack .nd-o .dot::after { background: #1d9bd1; }
+.slack .nd-o .rank { color: #1d9bd1; font-weight: 700; }
+.slack .nd-l { color: #f8f8f8; }
+.slack .nd-in { border: 1px solid rgba(232, 232, 232, .36); border-radius: 4px; background: #222529; color: #d1d2d3; }
+.slack .nd-in:focus { outline: 0; border-color: #1d9bd1; box-shadow: 0 0 0 1px #1d9bd1, 0 0 0 5px rgba(29, 155, 209, .3); }
+.slack .nd-scale button { border: 1px solid rgba(232, 232, 232, .36); border-radius: 4px; background: transparent; color: #d1d2d3; }
+.slack .nd-scale button:hover { background: rgba(232, 232, 232, .06); }
+.slack .nd-scale button[aria-checked="true"] { border-color: #1d9bd1; background: #1d9bd1; color: #fff; }
+.slack .nd footer { padding: 16px 26px; border-top: 1px solid rgba(232, 232, 232, .13); }
+.slack .nd-b { min-width: 80px; height: 36px; padding: 0 12px; border: 1px solid rgba(232, 232, 232, .36); border-radius: 4px; background: transparent; color: #d1d2d3; font-weight: 700; }
+.slack .nd-b:hover { background: rgba(232, 232, 232, .06); }
+.slack .nd-b.pri { border-color: #007a5a; background: #007a5a; color: #fff; }
+.slack .nd-b.pri:hover { background: #148567; }

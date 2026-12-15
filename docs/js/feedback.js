@@ -1,6 +1,7 @@
 /* ------------------------------------------------------------------
    Feedback: name asked once, comments pinned anywhere on the desk,
-   thumbs on the agent's messages, a short survey at the end.
+   thumbs on the agent's messages, and a short survey the agent
+   offers at the end (a Teams dialog / Slack modal in the chat window).
    Everything is kept in the browser AND (when KA.CONFIG.sheetUrl is
    set) sent to Google Sheets.
    ------------------------------------------------------------------ */
@@ -157,56 +158,123 @@ window.KA = window.KA || {};
     },
   });
 
-  /* ---------- The survey (one question at a time) -------------------- */
+  /* ---------- The survey: a native dialog in the work chat -------------
+     Teams opens a dialog, Slack a modal, only after the advisor clicks
+     Give feedback in the agent's message. One question per screen. */
   const INSIGHTS = [["ready", "Who's ready to call"], ["convert", "Time to convert"], ["household", "Household comparison"], ["cold", "Going cold"], ["meeting", "Meeting briefs"], ["activation", "Unfinished Adventures"], ["handoff", "Salesforce setup"], ["logging", "Logging to the CRM"]];
   const CHANNELS = ["Microsoft Teams", "Slack", "Inside HubSpot", "Inside Salesforce", "Inside Redtail / Wealthbox", "Outlook / Gmail", "My AI assistant", "Text / mobile"];
+  const ROLES = ["Financial advisor", "Firm leader / operations", "Marketing / growth", "Knomee team", "Other"];
+  const X = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  let dlg = null; // { at, a: answers, from: the Give feedback button }
+  const teams = () => KA.state.platform === "ms";
+  const win = () => $('.win[data-app="chat"]');
+
+  function steps() {
+    const moments = Object.entries((KA.story && KA.story.names) || {}).filter(([id]) => !/setup|week-two/.test(id)).map(([, n]) => n);
+    const list = [];
+    if (!fb.me().name) list.push({ id: "me", q: "Who's answering?" });
+    list.push(
+      { id: "top", q: "Which 3 matter most?", sub: "In order", multi: INSIGHTS, max: 3 },
+      { id: "ch", q: "Where should it show up for you?", multi: CHANNELS.map((c) => [c, c]) },
+      { id: "freq", q: "How often?", one: ["Real-time + daily", "Daily only", "Weekly only", "Only when I ask"] },
+      { id: "best", q: "Which moment mattered most?", one: moments },
+      { id: "likely", q: "Would you use this every week?", scale: true },
+      { id: "missing", q: "What's missing, or what would stop you?", text: "Compliance, Redtail, mobile…" },
+      { id: "pilot", q: "Try it for 4 weeks with real prospects?", one: ["Yes", "Maybe", "No"] },
+    );
+    return list;
+  }
+
+  function field(st) {
+    const a = dlg.a, v = a[st.id];
+    if (st.id === "me") {
+      const me = a.me || {};
+      return `<label class="nd-l" for="nd-name">Name</label><input class="nd-in" id="nd-name" autocomplete="name" value="${esc(me.name || "")}">
+        <label class="nd-l" for="nd-role">Role</label><select class="nd-in" id="nd-role">${ROLES.map((r) => `<option ${me.role === r ? "selected" : ""}>${r}</option>`).join("")}</select>
+        <label class="nd-l" for="nd-firm">Firm <span>(optional)</span></label><input class="nd-in" id="nd-firm" autocomplete="organization" value="${esc(me.firm || "")}">`;
+    }
+    if (st.multi) {
+      const on = v || [];
+      return `<div class="nd-opts">${st.multi.map(([id, l]) => `<label class="nd-o"><input type="checkbox" value="${esc(id)}" ${on.includes(id) ? "checked" : ""}><i class="box"></i><span>${esc(l)}</span>${st.max ? `<b class="rank">${on.includes(id) ? on.indexOf(id) + 1 : ""}</b>` : ""}</label>`).join("")}</div>`;
+    }
+    if (st.one) return `<div class="nd-opts">${st.one.map((o) => `<label class="nd-o"><input type="radio" name="nd-${st.id}" value="${esc(o)}" ${v === o ? "checked" : ""}><i class="dot"></i><span>${esc(o)}</span></label>`).join("")}</div>`;
+    if (st.scale) return `<div class="nd-scale" role="radiogroup" aria-label="${esc(st.q)}">${Array.from({ length: 11 }, (_, i) => `<button type="button" role="radio" aria-checked="${String(v) === String(i)}" data-v="${i}">${i}</button>`).join("")}</div><div class="nd-ends"><span>Not at all</span><span>Definitely</span></div>`;
+    if (st.text) return `<textarea class="nd-in nd-ta" id="nd-text" placeholder="${esc(st.text)}">${esc(v || "")}</textarea>`;
+    return "";
+  }
+
+  function paint() {
+    if (!dlg) return;
+    const host = win(); if (!host) return;
+    const list = steps(), st = list[dlg.at], last = dlg.at === list.length - 1, T = teams();
+    let back = host.querySelector(".nd-back");
+    const fresh = !back;
+    if (fresh) { back = document.createElement("div"); host.appendChild(back); }
+    back.className = "nd-back " + (T ? "teams" : "slack") + (fresh ? " in" : "");
+    back.innerHTML = `<div class="nd" role="dialog" aria-modal="true" aria-labelledby="nd-t">
+      <header><span class="kav">${KA.icon("kmark", { size: 14 })}</span><h2 id="nd-t">Feedback</h2><button type="button" class="nd-x" data-nd="x" aria-label="Close">${X}</button></header>
+      <div class="nd-body">${T ? "" : `<p class="nd-ctx">${dlg.at + 1} of ${list.length}</p>`}<p class="nd-q">${esc(st.q)}${st.sub ? ` <span>${esc(st.sub)}</span>` : ""}</p>${field(st)}</div>
+      <footer>${T ? `<span class="nd-n">${dlg.at + 1} of ${list.length}</span>` : ""}<button type="button" class="nd-b" data-nd="back">${dlg.at ? "Back" : "Cancel"}</button><button type="button" class="nd-b pri" data-nd="${last ? "send" : "next"}">${last ? "Submit" : "Next"}</button></footer>
+    </div>`;
+    const box = back.querySelector(".nd");
+    // keep answers as they change
+    box.querySelectorAll('input[type="checkbox"]').forEach((cb) => cb.addEventListener("change", () => {
+      const on = dlg.a[st.id] = dlg.a[st.id] || [];
+      if (cb.checked) { if (st.max && on.length >= st.max) { cb.checked = false; return; } on.push(cb.value); }
+      else on.splice(on.indexOf(cb.value), 1);
+      if (st.max) box.querySelectorAll(".nd-o").forEach((l) => { const i = on.indexOf(l.querySelector("input").value); l.querySelector(".rank").textContent = i < 0 ? "" : i + 1; });
+    }));
+    box.querySelectorAll('input[type="radio"]').forEach((r) => r.addEventListener("change", () => (dlg.a[st.id] = r.value)));
+    box.querySelectorAll(".nd-scale button").forEach((b) => b.addEventListener("click", () => {
+      dlg.a[st.id] = b.dataset.v;
+      box.querySelectorAll(".nd-scale button").forEach((x) => x.setAttribute("aria-checked", x === b));
+    }));
+    const ta = box.querySelector("#nd-text"); if (ta) ta.addEventListener("input", () => (dlg.a[st.id] = ta.value));
+    box.querySelector("footer").addEventListener("click", (e) => { const b = e.target.closest("[data-nd]"); if (b) act(b.dataset.nd); });
+    box.querySelector(".nd-x").addEventListener("click", close);
+    back.addEventListener("click", (e) => { if (e.target === back) close(); });
+    const first = box.querySelector("input:not([type=checkbox]):not([type=radio]), textarea") || box.querySelector(".nd-b.pri");
+    setTimeout(() => first && first.focus({ preventScroll: true }), fresh ? 220 : 0);
+  }
+
+  function act(k) {
+    const list = steps(), st = list[dlg.at];
+    if (st.id === "me" && k !== "x") {
+      const box = win().querySelector(".nd"), name = box.querySelector("#nd-name");
+      dlg.a.me = { name: name.value.trim(), role: box.querySelector("#nd-role").value, firm: box.querySelector("#nd-firm").value.trim() };
+      if (k === "next" && !dlg.a.me.name) { name.classList.add("bad"); name.focus(); return; }
+    }
+    if (k === "back") { if (!dlg.at) return close(); dlg.at--; return paint(); }
+    if (k === "next") {
+      if (st.id === "me") { fb.setMe(dlg.a.me); fb.send("name", {}); return paint(); } // the name step drops out of the list
+      dlg.at++; return paint();
+    }
+    if (k === "send") submit();
+  }
+
+  function submit() {
+    const a = dlg.a, name = (id) => (INSIGHTS.find(([i]) => i === id) || ["", ""])[1], top = a.top || [];
+    fb.send("wrapup", { top1: name(top[0]), top2: name(top[1]), top3: name(top[2]), channels: (a.ch || []).join(", "), frequency: a.freq || "", best: a.best || "", likely: a.likely || "", missing: a.missing || "", pilot: a.pilot || "" });
+    LS.set("ka_survey_sent", true);
+    const from = dlg.from;
+    close();
+    if (from && KA.work) KA.work.done(from, "Feedback sent");
+    const first = (fb.me().name || "").split(" ")[0];
+    if (KA.work) KA.work.agent(`<p>Thanks${first ? ", " + esc(first) : ""}. Sent to the Knomee team.</p>`);
+    KA.story && KA.story.refresh();
+  }
+
+  function close() {
+    const back = win() && win().querySelector(".nd-back");
+    if (back) { back.classList.add("out"); setTimeout(() => back.remove(), 160); }
+    dlg = null;
+  }
 
   KA.feedback = {
     sent: () => !!LS.get("ka_survey_sent", false),
-    open() {
-      fb.ensureName(() => {
-        const moments = Object.entries((KA.story && KA.story.names) || {}).filter(([id]) => !/setup|week-two/.test(id));
-        KA.modal(`<h3>${KA.icon("kmark", { size: 22 })} Your turn</h3>
-          <form class="wq" id="wq"><div class="wq-progress"><span></span></div>
-            <div class="wrap-q"><b>Which 3 matter most? <span class="muted">In order</span></b><div class="pick">${INSIGHTS.map(([id, l]) => `<label><input type="checkbox" name="top" value="${id}"><span>${esc(l)}</span><span class="rank"></span></label>`).join("")}</div></div>
-            <div class="wrap-q"><b>Where should it show up for you?</b><div class="pick">${CHANNELS.map((c) => `<label><input type="checkbox" name="ch" value="${esc(c)}"><span>${esc(c)}</span></label>`).join("")}</div></div>
-            <div class="wrap-q"><b>How often?</b><div class="radio-cards">${["Real-time + daily", "Daily only", "Weekly only", "Only when I ask"].map((o) => `<label><input type="radio" name="freq" value="${o}"><span>${o}</span></label>`).join("")}</div></div>
-            <div class="wrap-q"><b>Which moment mattered most?</b><div class="radio-cards">${moments.map(([, n]) => `<label><input type="radio" name="best" value="${esc(n)}"><span>${esc(n)}</span></label>`).join("")}</div></div>
-            <div class="wrap-q"><b>Would you use this every week?</b><div class="scale">${Array.from({ length: 11 }, (_, i) => `<label><input type="radio" name="likely" value="${i}">${i}</label>`).join("")}</div><div class="scale-ends"><span>Not at all</span><span>Definitely</span></div></div>
-            <div class="wrap-q"><b>What's missing, or what would stop you?</b><textarea name="missing" placeholder="Compliance, Redtail, mobile…"></textarea></div>
-            <div class="wrap-q"><b>Try it for 4 weeks with real prospects?</b><div class="radio-cards">${["Yes", "Maybe", "No"].map((o) => `<label><input type="radio" name="pilot" value="${o}"><span>${o}</span></label>`).join("")}</div></div>
-            <div class="wq-nav"><button type="button" class="k-btn" data-wq="-1">Back</button><span class="wq-count" aria-live="polite"></span><button type="button" class="k-btn pri" data-wq="1">Next</button><button class="k-btn pri" type="submit" data-wq-send>Send</button></div>
-          </form>`, (box) => {
-          const f = box.querySelector("#wq"), order = [];
-          const qs = [...f.querySelectorAll(".wrap-q")];
-          let at = 0;
-          const show = (i) => {
-            at = Math.max(0, Math.min(qs.length - 1, i));
-            qs.forEach((q, n) => q.classList.toggle("on", n === at));
-            f.querySelector(".wq-progress span").style.width = ((at + 1) / qs.length) * 100 + "%";
-            f.querySelector(".wq-count").textContent = at + 1 + " of " + qs.length;
-            f.querySelector('[data-wq="-1"]').style.visibility = at ? "" : "hidden";
-            f.querySelector('[data-wq="1"]').hidden = at === qs.length - 1;
-            f.querySelector("[data-wq-send]").hidden = at !== qs.length - 1;
-          };
-          f.querySelectorAll("[data-wq]").forEach((b) => b.addEventListener("click", () => show(at + +b.dataset.wq)));
-          qs.forEach((q, n) => q.querySelectorAll('input[type="radio"]').forEach((inp) => inp.addEventListener("change", () => { if (n === at && n < qs.length - 1) setTimeout(() => show(n + 1), 380); })));
-          f.querySelectorAll('input[name="top"]').forEach((cb) => cb.addEventListener("change", () => {
-            if (cb.checked) { if (order.length >= 3) { cb.checked = false; return; } order.push(cb.value); }
-            else order.splice(order.indexOf(cb.value), 1);
-            f.querySelectorAll('input[name="top"]').forEach((x) => (x.closest("label").querySelector(".rank").textContent = order.includes(x.value) ? order.indexOf(x.value) + 1 : ""));
-          }));
-          f.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const fd = new FormData(f), name = (id) => (INSIGHTS.find(([i]) => i === id) || ["", ""])[1];
-            fb.send("wrapup", { top1: name(order[0]), top2: name(order[1]), top3: name(order[2]), channels: fd.getAll("ch").join(", "), frequency: fd.get("freq") || "", best: fd.get("best") || "", likely: fd.get("likely") || "", missing: fd.get("missing") || "", pilot: fd.get("pilot") || "" });
-            LS.set("ka_survey_sent", true);
-            box.innerHTML = `<div class="thanks">${KA.icon("kmark", { size: 40 })}<h3>Thank you${fb.me().name ? ", " + esc(fb.me().name.split(" ")[0]) : ""}</h3><p>Sent to the Knomee team.</p><div class="foot" style="justify-content:center"><button class="k-btn" data-close>Close</button></div></div>`;
-            box.querySelector("[data-close]").addEventListener("click", KA.closeModal);
-          });
-          show(0);
-        });
-      });
-    },
+    open(from) { if (dlg) return; dlg = { at: 0, a: {}, from }; paint(); },
+    close() { if (dlg) close(); },
+    repaint() { if (dlg) { const b = win().querySelector(".nd-back"); if (b) b.remove(); paint(); } },
   };
 })();

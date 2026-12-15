@@ -28,7 +28,9 @@ and HubSpot's own numbers show the result.
 | Wed Dec 9 → Fri | The Bells, Aisha and the Ramans sign. Each household is set up in Salesforce |
 | Fri 4:00 | Recap: 3 new clients, $5.1M, 27 days to close against 52 last quarter |
 
-**Controls** (top bar): restart · autoplay · next · a one-line status (what's happening; hover it for your next step) · Teams / Slack · Comment · Feedback.
+**Controls** (top bar): restart · autoplay · next · a one-line status (what's happening; hover it for your next step) · Teams / Slack · Comment · the simulated date.
+
+The demo starts paused. On a first visit a short tour points out the controls (add `?tour` to the address to see it again).
 The step the story is waiting for pulses; click it yourself or press **→**.
 Keyboard: **→** next · **Space** autoplay on/off · **C** comment · **?** next step · **Esc** close.
 Maximize a window with its green dot or by double-clicking its title bar.
@@ -41,7 +43,8 @@ Free text works too: type into the chat ("Who should I call next?", "Compare the
 - **Comment anywhere:** **Comment** (or **C**), then click. Name is asked once.
 - **Questions typed in the chat** are recorded, including the ones it can't answer yet.
 - **Settings changes** (in the setup chat and the agent's Settings tab).
-- **Survey** at the end: top 3, channel, frequency, the moment that mattered, pilot interest.
+- **Survey** at the end: the agent's recap has a **Give feedback** button that opens a Teams dialog or
+  Slack modal in the chat window (top 3, channel, frequency, the moment that mattered, pilot interest).
 
 Everything goes to a **Google Sheet** once it's connected:
 see [guides/feedback-setup.md](guides/feedback-setup.md). Until then, feedback stays in
@@ -50,10 +53,10 @@ each visitor's browser and can be downloaded as a CSV from the comments panel.
 ## Running a session with an advisor (about 20 minutes)
 
 1. Send the link. Ask them to share their screen and think out loud.
-2. Turn autoplay off (**Space**) and let them click each pulsing step.
+2. Let them click each pulsing step (autoplay is off until they press **Space** or ▶).
 3. At each step ask: *"Would this change what you do today?"*
 4. Let them type their own question to the agent.
-5. The survey opens at the end (2 minutes).
+5. At the end they click **Give feedback** in the chat (2 minutes).
 
 ## Folder map
 

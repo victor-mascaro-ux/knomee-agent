@@ -17,7 +17,7 @@ window.KA = window.KA || {};
     platform: LS.get("ka_platform", "ms"),
     settings: Object.assign({}, KA.DEFAULT_SETTINGS, { threshold: 70, writeBack: "ask", handoff: "ask", priorities: ["ready", "convert", "household", "cold", "meeting", "activation", "handoff"], off: [] }),
     now: new Date(2026, 10, 30, 7, 18),
-    auto: LS.get("ka_auto", true),
+    auto: false, // never autoplay on load: Space or ▶ turns it on
     moment: "start",
     count: { drafts: 0, logged: 0, households: 0, briefs: 0 },
   });
@@ -377,9 +377,8 @@ window.KA = window.KA || {};
           <div class="did">${[[n.drafts, "emails drafted"], [n.logged, "notes, tasks and meetings logged"], [n.households, "households set up in Salesforce"], [n.briefs, "meeting briefs"]].map(([k, l]) => `<span><b>${k}</b> ${l}</span>`).join("")}</div>
           ${facts(rows.map(([a, b]) => [a, b]))}` + btns([{ k: "fb", label: "Give feedback", pri: true }])), { reads: ["hubspot", "salesforce", "knomee"], rate: "recap" });
         const b = m.querySelector('[data-k="fb"]');
-        b.addEventListener("click", () => KA.feedback.open());
-        await arm(b, 7000);
-        b.classList.remove("cue");
+        b.addEventListener("click", () => KA.feedback.open(b));
+        S.fbBtn = b;
       },
     },
   ];
@@ -420,6 +419,7 @@ window.KA = window.KA || {};
     const nextKey = () => (touch() ? `Tap <svg class="ki" viewBox="0 0 16 16" aria-label="Next"><path d="M3 2.8v10.4L10.5 8z" fill="currentColor"/><rect x="11.4" y="3" width="2" height="10" rx=".8" fill="currentColor"/></svg>` : `Press <kbd>→</kbd>`) + " to skip ahead";
     function text() {
       const beat = BEATS[S.beat] || BEATS[0], now = S.nowOver || beat.now;
+      if (S.done && S.fbBtn && !KA.feedback.sent()) return ["That's the story.", `Click <b>Give feedback</b> in ${S.platform === "ms" ? "Teams" : "Slack"}`];
       if (S.done) return ["That's the story.", `<b>Restart</b>, or try ${S.platform === "ms" ? "Slack" : "Teams"}`];
       if (S.lapsing) return [SKIP, "Just watch"];
       if (S.auto) return [now, "Just watch"];
@@ -457,19 +457,20 @@ window.KA = window.KA || {};
     S.done = true; guide.refresh();
     nextBtn().disabled = true;
     $("#btn-restart").classList.add("ready");
-    if (S.auto && !KA.feedback.sent()) setTimeout(() => KA.feedback.open(), 1500);
+    if (S.fbBtn && !KA.feedback.sent()) S.fbBtn.classList.add("cue");
   }
-  KA.story = { names: Object.fromEntries(BEATS.map((b) => [b.id, b.name])), next: () => pend && pend.fire() };
+  KA.story = { names: Object.fromEntries(BEATS.map((b) => [b.id, b.name])), next: () => pend && pend.fire(), refresh: () => guide.refresh() };
 
   /* ---------------- Controls ---------------------------------------- */
   function setPlatform(p) {
     S.platform = p; LS.set("ka_platform", p);
     document.querySelectorAll("[data-platform]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.platform === p));
     W.rerender();
+    KA.feedback.repaint();
     guide.refresh();
   }
   function setAuto(on) {
-    S.auto = on; LS.set("ka_auto", on);
+    S.auto = on;
     const b = $("#btn-play");
     b.setAttribute("aria-pressed", on);
     b.innerHTML = on ? `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor"/></svg>` : `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>`;
@@ -490,7 +491,6 @@ window.KA = window.KA || {};
     $("#btn-play").addEventListener("click", () => setAuto(!S.auto));
     $("#btn-next").addEventListener("click", () => pend && pend.fire());
     $("#btn-restart").addEventListener("click", () => location.reload());
-    $("#btn-feedback").addEventListener("click", () => KA.feedback.open());
     guide.wire();
     $("#btn-comment").addEventListener("click", () => KA.fb.toggleMode());
     $("#btn-comments").addEventListener("click", () => KA.fb.openDrawer());
@@ -506,13 +506,14 @@ window.KA = window.KA || {};
     desk.addEventListener("dblclick", (e) => { const bar = e.target.closest(".crm-bar, .sk-top"); if (bar && !e.target.closest("button")) max(bar.classList.contains("crm-bar") ? "crm" : "chat"); });
 
     document.addEventListener("keydown", (e) => {
+      if (e.target.closest(".nd")) { if (e.key === "Escape") KA.feedback.close(); return; }
       if (e.target.closest("input, textarea, select, [contenteditable]")) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "ArrowRight" || e.key === "n") { e.preventDefault(); pend && pend.fire(); }
       else if (e.key === " ") { e.preventDefault(); setAuto(!S.auto); }
       else if (e.key === "c" || e.key === "C") KA.fb.toggleMode();
       else if (e.key === "?") guide.toggle();
-      else if (e.key === "Escape") { guide.hide(); KA.fb.toggleMode(false); KA.closeModal(); desk.classList.remove("max-crm", "max-chat"); $("#drawer").classList.remove("open"); }
+      else if (e.key === "Escape") { guide.hide(); KA.fb.toggleMode(false); KA.closeModal(); KA.feedback.close(); desk.classList.remove("max-crm", "max-chat"); $("#drawer").classList.remove("open"); }
     });
     KA.fb.renderMe();
     KA.fb.send("start", {});
