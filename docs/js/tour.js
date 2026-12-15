@@ -12,9 +12,9 @@ window.KA = window.KA || {};
   const chat = () => (KA.state && KA.state.platform === "google" ? "Slack" : "Teams");
 
   const STEPS = [
-    { at: "#btn-restart, #btn-play, #btn-next, #step", t: "Play the story", d: () => "<kbd>→</kbd> one step at a time, ▶ to autoplay. Hover the line for what to do next." },
+    { at: "#btn-restart, #btn-play, #btn-next, #step", t: "Play the story", d: () => 'Click <kbd class="ic"><svg viewBox="0 0 16 16" aria-label="Next"><path d="M3 2.8v10.4L10.5 8z" fill="currentColor"/><rect x="11.4" y="3" width="2" height="10" rx=".8" fill="currentColor"/></svg></kbd> or press <kbd>→</kbd> for each step, <kbd class="ic"><svg viewBox="0 0 16 16" aria-label="Play"><path d="M4 2.6v10.8L12.6 8z" fill="currentColor"/></svg></kbd> to autoplay. Hover the line for what to do next.' },
     { at: ".os-seg", t: "Teams or Slack", d: () => "Same story, in your work chat." },
-    { at: "#btn-comment, #btn-comments", t: "Comment anywhere", d: () => "Pin a note on anything. Press <kbd>C</kbd>." },
+    { at: "#btn-comment, #btn-comments", t: "Comment anywhere", d: () => "Click it (or press <kbd>C</kbd>), then click anything to pin a note." },
     { at: "#clock", t: "Two weeks, sped up", d: () => "Mon, Nov 30 to Fri, Dec 11." },
     { at: '.win[data-app="chat"]', t: "Feedback", d: () => `Knomee asks for it at the end, here in ${chat()}.` },
   ];
@@ -28,11 +28,11 @@ window.KA = window.KA || {};
     if (!els) return;
     const steps = list(), st = steps[i]; if (!st) return end();
     const rs = targets(st).map((e) => e.getBoundingClientRect());
-    const pad = 6, vw = innerWidth, vh = innerHeight;
-    const r = {
-      l: Math.max(4, Math.min(...rs.map((x) => x.left)) - pad), t: Math.max(4, Math.min(...rs.map((x) => x.top)) - pad),
-      r: Math.min(vw - 4, Math.max(...rs.map((x) => x.right)) + pad), b: Math.min(vh - 4, Math.max(...rs.map((x) => x.bottom)) + pad),
-    };
+    const vw = innerWidth, vh = innerHeight;
+    const L = Math.min(...rs.map((x) => x.left)), T = Math.min(...rs.map((x) => x.top)), R = Math.max(...rs.map((x) => x.right)), B = Math.max(...rs.map((x) => x.bottom));
+    // same padding on opposite sides, so the frame stays centred on what it shows even at the screen's edge
+    const px = Math.max(0, Math.min(6, L - 2, vw - 2 - R)), py = Math.max(0, Math.min(6, T - 2, vh - 2 - B));
+    const r = { l: L - px, t: T - py, r: R + px, b: B + py };
     Object.assign(els.hole.style, { left: r.l + "px", top: r.t + "px", width: r.r - r.l + "px", height: r.b - r.t + "px" });
 
     const tip = els.tip, w = tip.offsetWidth, h = tip.offsetHeight, cx = (r.l + r.r) / 2;

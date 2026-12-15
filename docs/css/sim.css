@@ -40,7 +40,7 @@ svg.i { flex: none; }
 /* Step line: what's happening now; the next step shows on hover */
 .os-bar .os-name, .os-bar .os-tag, .os-bar button, .os-bar .os-seg, .os-bar .sep, .os-clock { flex: none; white-space: nowrap; }
 .os-step { position: relative; flex: 0 1 340px; min-width: 0; height: 22px; cursor: default; outline: none; }
-.os-step .box { position: absolute; top: 0; left: 0; z-index: 460; display: grid; gap: 3px; width: 100%; padding: 2px 8px; border: 1px solid transparent; border-radius: 8px; color: rgba(241, 234, 247, .82); line-height: 16px; transition: background-color .16s ease, box-shadow .16s ease, border-color .16s ease, color .16s ease; }
+.os-step .box { position: absolute; top: 0; left: 0; z-index: 460; display: grid; gap: 3px; width: 100%; padding: 3px 8px 1px; border: 1px solid transparent; border-radius: 8px; color: rgba(241, 234, 247, .82); line-height: 16px; transition: background-color .16s ease, box-shadow .16s ease, border-color .16s ease, color .16s ease; }
 .os-step .now { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .os-step .nx { display: none; align-items: center; gap: 6px; padding-bottom: 4px; color: #fff; }
 .os-step .nx::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--k-lime, #affc41); }
@@ -876,6 +876,8 @@ body.commenting .comment-banner { display: block; }
 .tour-tip .tt { display: block; font-size: 14px; font-weight: 600; color: var(--k-plum, #240446); }
 .tour-tip p { margin: 3px 0 10px; font-size: 12.5px; line-height: 1.45; }
 .tour-tip kbd { display: inline-block; min-width: 16px; padding: 0 4px; border: 1px solid #d9d2e3; border-bottom-width: 2px; border-radius: 4px; font: 600 12px/15px -apple-system, "Segoe UI", system-ui, sans-serif; text-align: center; color: var(--k-plum, #240446); background: #faf8fc; }
+.tour-tip kbd.ic { padding: 0 3px; vertical-align: -3px; }
+.tour-tip kbd.ic svg { display: block; width: 11px; height: 15px; }
 .tour-tip .tf { display: flex; align-items: center; gap: 6px; }
 .tour-tip .dots { flex: 1; display: flex; gap: 4px; }
 .tour-tip .dots i { width: 5px; height: 5px; border-radius: 3px; background: #ddd5e8; transition: width .25s ease, background .25s ease; }
