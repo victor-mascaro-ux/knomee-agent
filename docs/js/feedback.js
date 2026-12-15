@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   Feedback: name asked once, comments pinned anywhere on the desk,
+   Feedback: comments pinned anywhere on the desk (name remembered),
    thumbs on the agent's messages, and a short survey the agent
    offers at the end (a Teams dialog / Slack modal in the chat window).
    Everything is kept in the browser AND (when KA.CONFIG.sheetUrl is
@@ -25,28 +25,6 @@ window.KA = window.KA || {};
     renderMe() {
       const n = fb.comments().length, c = $("#btn-comments .count");
       if (c) { c.textContent = n; c.hidden = !n; }
-    },
-
-    /* Ask for a name once, then run cb */
-    ensureName(cb) {
-      if (fb.me().name) return cb && cb();
-      const me = fb.me();
-      KA.modal(`<h3>Who's giving feedback?</h3><p class="note">Asked once, so the team can follow up.</p>
-        <form id="name-form" style="margin-top:12px">
-          <div class="field"><label for="n-name">Your name</label><input id="n-name" required autocomplete="name" value="${esc(me.name || "")}"></div>
-          <div class="grid2"><div class="field"><label for="n-role">Role</label><select id="n-role">${["Financial advisor", "Firm leader / operations", "Marketing / growth", "Knomee team", "Other"].map((r) => `<option ${me.role === r ? "selected" : ""}>${r}</option>`).join("")}</select></div>
-          <div class="field"><label for="n-firm">Firm (optional)</label><input id="n-firm" autocomplete="organization" value="${esc(me.firm || "")}"></div></div>
-          <div class="foot"><button type="button" class="k-btn" data-close>Cancel</button><button class="k-btn pri" type="submit">Continue</button></div>
-        </form>`, (box) => {
-        box.querySelector("#n-name").focus();
-        box.querySelector("#name-form").addEventListener("submit", (e) => {
-          e.preventDefault();
-          fb.setMe({ name: box.querySelector("#n-name").value.trim(), role: box.querySelector("#n-role").value, firm: box.querySelector("#n-firm").value.trim() });
-          KA.closeModal();
-          fb.send("name", {});
-          cb && cb();
-        });
-      });
     },
 
     /* Send one row of feedback */
@@ -100,6 +78,7 @@ window.KA = window.KA || {};
           ${comment.target ? `<div class="meta" style="margin-top:6px">On: “${esc(comment.target)}”</div>` : ""}<div class="row2"><button class="k-btn sm" data-x>Close</button></div>`;
       } else {
         pop.innerHTML = `<div class="meta">Comment${target ? ` on “${esc(target.slice(0, 50))}${target.length > 50 ? "…" : ""}”` : ""}</div>
+          <label class="who"><span>Name</span><input data-name autocomplete="name" placeholder="Your name" value="${esc(fb.me().name || "")}"></label>
           <textarea aria-label="Your comment" placeholder="What do you think?"></textarea>
           <div class="row2"><button class="k-btn sm" data-x>Cancel</button><button class="k-btn sm pri" data-save>Comment</button></div>`;
       }
@@ -107,20 +86,22 @@ window.KA = window.KA || {};
       pop.querySelector("[data-x]").addEventListener("click", () => pop.remove());
       const ta = pop.querySelector("textarea");
       if (!ta) return;
-      ta.focus();
+      const nm = pop.querySelector("[data-name]");
+      (nm.value ? ta : nm).focus();
+      nm.addEventListener("input", () => nm.classList.remove("bad"));
       const save = () => {
-        const text = ta.value.trim();
+        const name = nm.value.trim(), text = ta.value.trim();
+        if (!name) { nm.classList.add("bad"); return nm.focus(); }
         if (!text) return ta.focus();
-        fb.ensureName(() => {
-          const me = fb.me();
-          const c = { id: Date.now(), moment: KA.state.moment, x, y, target, text, name: me.name, ts: new Date().toISOString(), platform: KA.state.platform };
-          LS.set("ka_comments", [...fb.comments(), c]);
-          fb.send("comment", { comment: text, target, position: Math.round(x) + "%, " + Math.round(y) + "%" });
-          pop.remove(); fb.renderPins(); fb.renderMe(); KA.toast("Comment saved");
-        });
+        // remembered in this browser for next time; edit it here whenever
+        if (name !== fb.me().name) { fb.setMe(Object.assign({}, fb.me(), { name })); fb.send("name", {}); }
+        const c = { id: Date.now(), moment: KA.state.moment, x, y, target, text, name, ts: new Date().toISOString(), platform: KA.state.platform };
+        LS.set("ka_comments", [...fb.comments(), c]);
+        fb.send("comment", { comment: text, target, position: Math.round(x) + "%, " + Math.round(y) + "%" });
+        pop.remove(); fb.renderPins(); fb.renderMe(); KA.toast("Comment saved");
       };
       pop.querySelector("[data-save]").addEventListener("click", save);
-      ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save(); });
+      [ta, nm].forEach((el) => el.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save(); }));
     },
 
     renderPins() {
@@ -173,7 +154,7 @@ window.KA = window.KA || {};
   function steps() {
     const moments = Object.entries((KA.story && KA.story.names) || {}).filter(([id]) => !/setup|week-two/.test(id)).map(([, n]) => n);
     const list = [];
-    if (!fb.me().name) list.push({ id: "me", q: "Who's answering?" });
+    if (!fb.me().name || !fb.me().role) list.push({ id: "me", q: "Who's answering?" });
     list.push(
       { id: "top", q: "Which 3 matter most?", sub: "In order", multi: INSIGHTS, max: 3 },
       { id: "ch", q: "Where should it show up for you?", multi: CHANNELS.map((c) => [c, c]) },
@@ -247,7 +228,7 @@ window.KA = window.KA || {};
     }
     if (k === "back") { if (!dlg.at) return close(); dlg.at--; return paint(); }
     if (k === "next") {
-      if (st.id === "me") { fb.setMe(dlg.a.me); fb.send("name", {}); return paint(); } // the name step drops out of the list
+      if (st.id === "me") { fb.setMe(dlg.a.me); fb.send("name", {}); return paint(); } // the "me" step drops out of the list
       dlg.at++; return paint();
     }
     if (k === "send") submit();
@@ -273,7 +254,7 @@ window.KA = window.KA || {};
 
   KA.feedback = {
     sent: () => !!LS.get("ka_survey_sent", false),
-    open(from) { if (dlg) return; dlg = { at: 0, a: {}, from }; paint(); },
+    open(from) { if (dlg) return; dlg = { at: 0, a: { me: fb.me() }, from }; paint(); },
     close() { if (dlg) close(); },
     repaint() { if (dlg) { const b = win().querySelector(".nd-back"); if (b) b.remove(); paint(); } },
   };

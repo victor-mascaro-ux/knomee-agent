@@ -457,7 +457,10 @@ window.KA = window.KA || {};
     S.done = true; guide.refresh();
     nextBtn().disabled = true;
     $("#btn-restart").classList.add("ready");
-    if (S.fbBtn && !KA.feedback.sent()) S.fbBtn.classList.add("cue");
+    if (S.fbBtn && !KA.feedback.sent()) {
+      S.fbBtn.classList.add("cue");
+      setTimeout(() => KA.tour && KA.tour.point(S.fbBtn, "Feedback", "Click <b>Give feedback</b>. Two minutes.", "ka_toured_fb"), 900);
+    }
   }
   KA.story = { names: Object.fromEntries(BEATS.map((b) => [b.id, b.name])), next: () => pend && pend.fire(), refresh: () => guide.refresh() };
 

@@ -22,4 +22,5 @@ The demo is a simulation of the product in use, not a presentation about it.
   shared goals with tags, Similarities / Differences / Sensitive Topics; ocean).
 - Feedback lives where it would in real life: the agent offers it in chat and it opens as a
   Teams dialog / Slack modal only after a click. No feedback button in the demo's top bar.
-- The demo never autoplays on load. First visit shows a short tour (`docs/js/tour.js`).
+- The demo never autoplays on load. First visit shows a short tour of the controls (`docs/js/tour.js`);
+  feedback is pointed out only when the story ends, not in the opening tour.

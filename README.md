@@ -30,7 +30,8 @@ and HubSpot's own numbers show the result.
 
 **Controls** (top bar): restart · autoplay · next · a one-line status (what's happening; hover it for your next step) · Teams / Slack · Comment · the simulated date.
 
-The demo starts paused. On a first visit a short tour points out the controls (add `?tour` to the address to see it again).
+The demo starts paused. On a first visit a short tour points out the controls, and when the story ends a tip points at
+**Give feedback** (add `?tour` to the address to see both again).
 The step the story is waiting for pulses; click it yourself or press **→**.
 Keyboard: **→** next · **Space** autoplay on/off · **C** comment · **?** next step · **Esc** close.
 Maximize a window with its green dot or by double-clicking its title bar.
