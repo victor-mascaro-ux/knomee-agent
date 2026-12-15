@@ -33,7 +33,7 @@ window.KA = window.KA || {};
     let group = null, html = "";
     KA.MOMENTS.forEach((m) => {
       if (m.group && m.group !== group) { group = m.group; html += `<h2>${esc(group)}</h2>`; }
-      html += `<a href="#/${m.id}" ${KA.state.moment === m.id ? 'aria-current="page"' : ""}><span class="t">${esc(m.t)}</span><span>${esc(m.nav)}</span><span class="done">${KA.fb.rated(m.id) ? "✓" : ""}</span></a>`;
+      html += `<a href="#/${m.id}" title="${esc(m.nav)}" ${KA.state.moment === m.id ? 'aria-current="page"' : ""}><span class="t">${esc(m.t)}</span><span class="lbl">${esc(m.nav)}</span><span class="done">${KA.fb.rated(m.id) ? "✓" : ""}</span><span class="ic" aria-hidden="true">${m.icon || "•"}</span></a>`;
     });
     html += `<div class="rail-foot">Tips: <kbd>C</kbd> comment · <kbd>←</kbd> <kbd>→</kbd> move between moments.<br><br>Everything here is fictional demo data.</div>`;
     $("#rail").innerHTML = html;
@@ -42,8 +42,9 @@ window.KA = window.KA || {};
   app.renderMe = () => {
     const me = KA.fb.me();
     $("#btn-me").innerHTML = me.name ? `👤 <span class="lbl">${esc(me.name)}</span>` : `👤 <span class="lbl">Add your name</span>`;
-    const n = KA.fb.comments().length;
-    $("#btn-comments .count").textContent = n;
+    const n = KA.fb.comments().length, c = $("#btn-comments .count");
+    if (n > (+c.textContent || 0)) KA.motion.bump(c);
+    c.textContent = n;
     $("#btn-comments .count").style.display = n ? "" : "none";
   };
 
@@ -63,12 +64,13 @@ window.KA = window.KA || {};
     const stage = $("#stage");
     stage.innerHTML = `<section class="moment" data-moment="${m.id}">${m.render()}
       ${m.rate ? KA.fb.verdictHTML(m.id) : ""}
-      <div class="m-nav">${prev ? `<a class="btn" href="#/${prev.id}">← ${esc(prev.nav)}</a>` : "<span></span>"}${next ? `<a class="btn primary" href="#/${next.id}">${esc(next.nav)} →</a>` : ""}</div></section>`;
+      ${m.id === "welcome" ? "" : `<div class="m-nav">${prev ? `<a class="btn" href="#/${prev.id}">← ${esc(prev.nav)}</a>` : "<span></span>"}${next ? `<a class="btn primary" href="#/${next.id}">${esc(next.nav)} <span class="arr">→</span></a>` : ""}</div>`}</section>`;
     const el = stage.firstElementChild;
     m.after && m.after(el);
     KA.fb.bindVerdict(el);
     KA.fb.renderPins();
     app.renderRail();
+    if (changed) KA.motion.enter(el);
     document.title = (m.nav === "Welcome" ? "" : m.nav + " · ") + "Knomee Agent prototype";
     if (changed && !keepScroll) window.scrollTo(0, 0); else window.scrollTo(0, y);
   };
@@ -83,12 +85,27 @@ window.KA = window.KA || {};
   };
   app.modal = (html, after) => {
     const back = $("#modal");
+    clearTimeout(app._modalT); back.classList.remove("closing");
     back.querySelector(".modal").innerHTML = html;
     back.classList.add("open");
     back.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", app.closeModal));
     after && after(back);
   };
-  app.closeModal = () => $("#modal").classList.remove("open");
+  app.closeModal = () => {
+    const back = $("#modal");
+    if (!back.classList.contains("open") || back.classList.contains("closing")) return;
+    back.classList.add("closing");
+    app._modalT = setTimeout(() => back.classList.remove("open", "closing"), 160);
+  };
+
+  /* ---------- Collapsible left menu --------------------------------- */
+  app.setRail = (collapsed) => {
+    document.body.classList.toggle("rail-collapsed", collapsed);
+    const b = $("#btn-rail");
+    b.setAttribute("aria-expanded", String(!collapsed));
+    b.title = (collapsed ? "Show menu" : "Collapse menu") + " ([)";
+    LS.set("ka_rail", collapsed ? "collapsed" : "open");
+  };
 
   /* ---------- Drafts: the agent drafts, the advisor sends ----------- */
   app.openDraft = (pid) => {
@@ -122,7 +139,7 @@ window.KA = window.KA || {};
       btn.textContent = arg === "app" ? "Added ✓" : "Connected ✓";
       app.toast(arg === "app" ? `Knomee Agent added for the whole firm (simulated)` : "HubSpot and Salesforce connected with a normal sign-in (simulated)");
     },
-    "handoff-sync": () => { KA.state.handoffSynced = true; app.rerender(); app.toast("Synced to Salesforce: household, Knomee context, 4 tasks"); KA.fb.send("action", { action: "handoff-approved" }); },
+    "handoff-sync": () => { KA.state.handoffSynced = true; app.rerender(); KA.motion.reveal(document.querySelector("#stage .crm-sf")); app.toast("Synced to Salesforce: household, Knomee context, 4 tasks"); KA.fb.send("action", { action: "handoff-approved" }); },
     "handoff-view": (arg) => { KA.state.handoffView = arg; app.rerender(); },
     "prio-up": (arg) => move(arg, -1),
     "prio-down": (arg) => move(arg, 1),
@@ -135,7 +152,9 @@ window.KA = window.KA || {};
     const p = KA.state.settings.priorities, i = p.indexOf(id), j = i + dir;
     if (j < 0 || j >= p.length) return;
     [p[i], p[j]] = [p[j], p[i]];
+    const before = KA.motion.snap(".prio-item[data-id]");
     app.saveSettings(true); app.rerender();
+    KA.motion.flip(before, ".prio-item[data-id]");
   }
 
   /* ---------- Boot ---------------------------------------------------- */
@@ -143,6 +162,8 @@ window.KA = window.KA || {};
     document.querySelector(".brand .pill").textContent = KA.CONFIG.label;
     app.applyPlatform();
     app.renderMe();
+    app.setRail(LS.get("ka_rail", "open") === "collapsed");
+    $("#btn-rail").addEventListener("click", () => app.setRail(!document.body.classList.contains("rail-collapsed")));
 
     document.addEventListener("click", (e) => {
       const b = e.target.closest("[data-act]");
@@ -154,7 +175,7 @@ window.KA = window.KA || {};
 
     document.querySelectorAll("[data-platform]").forEach((b) => b.addEventListener("click", () => {
       KA.state.platform = b.dataset.platform; LS.set("ka_platform", KA.state.platform);
-      app.applyPlatform(); app.rerender();
+      app.applyPlatform(); app.rerender(); KA.motion.swap();
       KA.fb.send("action", { action: "platform", detail: KA.state.platform });
     }));
     $("#btn-comment").addEventListener("click", () => KA.fb.toggleMode());
@@ -168,6 +189,7 @@ window.KA = window.KA || {};
       if (e.key === "Escape") { KA.fb.toggleMode(false); app.closeModal(); $("#drawer").classList.remove("open"); return; }
       if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "c" || e.key === "C") { e.preventDefault(); KA.fb.toggleMode(); }
+      if (e.key === "[") { e.preventDefault(); app.setRail(!document.body.classList.contains("rail-collapsed")); }
       const i = KA.MOMENTS.findIndex((m) => m.id === KA.state.moment);
       if (e.key === "ArrowRight" && KA.MOMENTS[i + 1]) app.go(KA.MOMENTS[i + 1].id);
       if (e.key === "ArrowLeft" && KA.MOMENTS[i - 1]) app.go(KA.MOMENTS[i - 1].id);

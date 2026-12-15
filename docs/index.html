@@ -8,9 +8,11 @@
   <meta name="robots" content="noindex">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235a3fd1'/%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='700' font-size='20' fill='white' text-anchor='middle'%3Ek%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/motion.css">
 </head>
 <body class="p-ms">
   <header class="topbar">
+    <button type="button" class="rail-toggle" id="btn-rail" aria-controls="rail" aria-expanded="true" title="Collapse menu ([)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M7.5 3.5v13"/></svg><span class="sr">Toggle menu</span></button>
     <div class="brand"><span class="logo">k</span><span class="name">Knomee Agent</span><span class="pill">Prototype</span></div>
     <div class="seg" role="group" aria-label="Which tools does the advisor use?">
       <button type="button" data-platform="ms" aria-pressed="true">Microsoft 365</button>
@@ -48,6 +50,7 @@
   <script src="js/chat.js"></script>
   <script src="js/moments.js"></script>
   <script src="js/feedback.js"></script>
+  <script src="js/motion.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

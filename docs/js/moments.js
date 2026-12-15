@@ -31,36 +31,19 @@ window.KA = window.KA || {};
   KA.MOMENTS = [
     /* ================================================================ */
     {
-      id: "welcome", nav: "Welcome", t: "Start", group: "Start",
+      id: "welcome", icon: "👋", nav: "Welcome", t: "Start", group: "Start",
       render() {
         const me = KA.fb.me();
         return `<div class="hero">
-            <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><span class="logo lg" style="background:#fff;color:#5a3fd1">k</span><b style="font-size:16px">Knomee Agent · prototype</b></div>
-            <h1>No new dashboard. Knomee comes to you, inside the tools you already use.</h1>
-            <p>Your Knomee agent joins what prospects tell Knomee (what matters, why now, how ready they are) with what's in your CRM, then gives you the right insight at the right moment in Teams or Slack, email, HubSpot and Salesforce.</p>
-            <div class="three"><div><b>More</b>Know who's ready to call today, and who's slipping</div><div><b>Better</b>Spot the prospects and household groups that convert best</div><div><b>Faster</b>Walk into every meeting knowing what matters to them</div></div>
-          </div>
-          <div class="welcome-grid">
-            <div class="panel"><h3>How this 10-minute demo works</h3>
-              <ol class="how-list">
-                <li><div><b>Follow one advisor's day.</b> Each step in the left menu is a moment when the agent shows up. Everything is fictional.</div></li>
-                <li><div><b>Switch tools</b> with the toggle at the top: Microsoft (Teams + Outlook) or Google + Slack.</div></li>
-                <li><div><b>Rate each moment:</b> must-have, nice to have, or not for you.</div></li>
-                <li><div><b>Comment anywhere:</b> click <b>💬 Comment</b> (or press <b>C</b>), then click on the thing you want to talk about.</div></li>
-                <li><div><b>Ask the agent</b> your own questions. If it can't answer yet, we learn what to build next.</div></li>
-              </ol>
-            </div>
-            <div class="panel"><h3>${me.name ? "Welcome back, " + esc(me.name.split(" ")[0]) + "!" : "Before you start"}</h3>
-              <p class="desc">We'll ask your name once, so your ratings and comments are signed. Everything you rate, comment or type is shared with the Knomee product team.</p>
-              <form id="welcome-form">
-                <div class="field"><label for="w-name">Your name</label><input id="w-name" required value="${esc(me.name || "")}" autocomplete="name"></div>
-                <div class="grid2">
-                  <div class="field"><label for="w-role">Your role</label><select id="w-role">${["Financial advisor", "Firm leader / operations", "Marketing / growth", "Knomee team", "Other"].map((r) => `<option ${me.role === r ? "selected" : ""}>${r}</option>`).join("")}</select></div>
-                  <div class="field"><label for="w-firm">Firm <span class="muted">(optional)</span></label><input id="w-firm" value="${esc(me.firm || "")}" autocomplete="organization"></div>
-                </div>
-                <button class="btn primary" type="submit">Start the tour →</button>
-              </form>
-            </div>
+            <h1>No new dashboard. Knomee comes to you.</h1>
+            <p>The right insight at the right moment, inside the tools advisors already use.</p>
+            <form id="welcome-form" class="start-card">
+              <div class="field"><label for="w-name">Your name</label><input id="w-name" required value="${esc(me.name || "")}" autocomplete="name"></div>
+              <div class="field"><label for="w-role">Role</label><select id="w-role">${["Financial advisor", "Firm leader / operations", "Marketing / growth", "Knomee team", "Other"].map((r) => `<option ${me.role === r ? "selected" : ""}>${r}</option>`).join("")}</select></div>
+              <div class="field"><label for="w-firm">Firm <span class="muted">(optional)</span></label><input id="w-firm" value="${esc(me.firm || "")}" autocomplete="organization"></div>
+              <button class="btn primary" type="submit">Start <span class="arr">→</span></button>
+            </form>
+            <p class="fine">About 10 minutes · fictional data · rate and comment as you go. Your feedback goes to the Knomee team.</p>
           </div>`;
       },
       after(el) {
@@ -75,7 +58,7 @@ window.KA = window.KA || {};
 
     /* ================================================================ */
     {
-      id: "setup", nav: "2-minute setup", t: "Day 0", group: "A day with your agent", rate: true,
+      id: "setup", icon: "🧭", nav: "2-minute setup", t: "Day 0", group: "A day with your agent", rate: true,
       title: "Plug and play: three clicks for the firm, three questions for the advisor",
       render() {
         const done = KA.state.setupDone || {};
@@ -102,7 +85,7 @@ window.KA = window.KA || {};
 
     /* ================================================================ */
     {
-      id: "brief", nav: "Morning brief", t: "7:30 AM", rate: true,
+      id: "brief", icon: "☀️", nav: "Morning brief", t: "7:30 AM", rate: true,
       title: "A morning brief that follows <i>your</i> priorities",
       render() {
         const pr = E.activePriorities().slice(0, 4);
@@ -125,7 +108,7 @@ window.KA = window.KA || {};
 
     /* ================================================================ */
     {
-      id: "alert", nav: "Ready-now alert", t: "8:55 AM", rate: true,
+      id: "alert", icon: "🔥", nav: "Ready-now alert", t: "8:55 AM", rate: true,
       title: "The right moment: a referral just finished Knomee",
       render() {
         const p = E.person("marcus"), k = p.knomee, c = p.crm;
@@ -163,7 +146,7 @@ window.KA = window.KA || {};
 
     /* ================================================================ */
     {
-      id: "prep", nav: "Meeting prep", t: "10:00 AM", rate: true,
+      id: "prep", icon: "🗓️", nav: "Meeting prep", t: "10:00 AM", rate: true,
       title: "30 minutes before the meeting: a household brief",
       render() {
         const cal = N().cal;
@@ -183,7 +166,7 @@ window.KA = window.KA || {};
 
     /* ================================================================ */
     {
-      id: "handoff", nav: "Prospect → client handoff", t: "1:15 PM", rate: true,
+      id: "handoff", icon: "🤝", nav: "Prospect → client handoff", t: "1:15 PM", rate: true,
       title: "Where context used to break: HubSpot → Salesforce",
       render() {
         const wb = set().writeBack;
@@ -247,7 +230,7 @@ window.KA = window.KA || {};
 
     /* ================================================================ */
     {
-      id: "nudges", nav: "Nudges", t: "3:00 PM", rate: true,
+      id: "nudges", icon: "✉️", nav: "Nudges", t: "3:00 PM", rate: true,
       title: "Opportunities to act: who's slipping, and what to send",
       render() {
         const ben = E.person("ben");
@@ -269,13 +252,13 @@ window.KA = window.KA || {};
 
     /* ================================================================ */
     {
-      id: "weekly", nav: "Weekly growth recap", t: "Fri 4:00 PM", rate: true,
+      id: "weekly", icon: "📈", nav: "Weekly growth recap", t: "Fri 4:00 PM", rate: true,
       title: "Friday recap: time to convert, and which households convert best",
       render() {
         const st = E.stats(), pl = E.pipeline();
         const tiles = [["1", "new client this week", "Whitfield household · $3.2M"], [st.withK.days + " days", "median time to convert with Knomee", "vs " + st.without.days + " without"], [E.money(pl.expected), "expected new assets this quarter", pl.households.length + " households in pipeline"]];
         const body = `<p>Happy Friday ${esc(KA.CONFIG.advisor.first)}. Here's your week in growth.</p>
-          <div class="grid2" style="grid-template-columns:repeat(3,1fr)">${tiles.map(([a, b, c]) => `<div class="blk" style="margin:0"><div style="font-size:22px;font-weight:800">${esc(a)}</div><div class="small">${esc(b)}</div><div class="small muted">${esc(c)}</div></div>`).join("")}</div>
+          <div class="grid2" style="grid-template-columns:repeat(3,1fr)">${tiles.map(([a, b, c]) => `<div class="blk" style="margin:0"><div style="font-size:22px;font-weight:800" data-count>${esc(a)}</div><div class="small">${esc(b)}</div><div class="small muted">${esc(c)}</div></div>`).join("")}</div>
           <h3>⏱️ Time to convert</h3><div class="blk"><p>Prospects who finish Knomee before your first meeting become clients <b>${st.faster}% faster</b>.</p>${B.convertBars()}</div>
           <h3>🏠 Household groups: who converts best</h3><div class="blk">${B.groups()}
             <div class="callout" style="margin-top:10px">💡 <b>Marketing takeaway:</b> ${esc(st.niches[0].niche)} and ${esc(st.niches[1].niche)} households convert best and fastest. Point your next LinkedIn campaign at them. Cash Flow Stressed prospects need nurturing first.</div></div>
@@ -294,7 +277,7 @@ window.KA = window.KA || {};
 
     /* ================================================================ */
     {
-      id: "ask", nav: "Ask anything", t: "Anytime", rate: true,
+      id: "ask", icon: "💬", nav: "Ask anything", t: "Anytime", rate: true,
       title: "Ask the agent, in plain English",
       render() {
         const intro = U.msg("agent", `<p>Hi ${esc(KA.CONFIG.advisor.first)}! Ask me about your prospects, households, conversion, or tell me how to behave (“stop real-time alerts”, “only call KQ 80+”). If I can't answer yet, your question goes straight to the Knomee team.</p>`, "Now");
@@ -313,13 +296,13 @@ window.KA = window.KA || {};
 
     /* ================================================================ */
     {
-      id: "settings", nav: "Settings", t: "Customize", group: "Make it yours", rate: true,
+      id: "settings", icon: "🎛️", nav: "Settings", t: "Customize", group: "Make it yours", rate: true,
       title: "Settings: what matters, when, and how much the agent can do",
       render() {
         const s = set();
         const prio = s.priorities.map((id, i) => {
           const it = KA.INSIGHTS.find((x) => x.id === id), off = s.off.includes(id);
-          return `<div class="prio-item ${off ? "off" : ""}"><span class="n">${off ? "–" : s.priorities.filter((x) => !s.off.includes(x)).indexOf(id) + 1}</span><span>${it.icon}</span>
+          return `<div class="prio-item ${off ? "off" : ""}" data-id="${id}"><span class="n">${off ? "–" : s.priorities.filter((x) => !s.off.includes(x)).indexOf(id) + 1}</span><span>${it.icon}</span>
             <span class="lbl"><b>${esc(it.label)}</b><span>${esc(it.desc)}</span></span>
             <span class="mv"><button data-act="prio-up" data-arg="${id}" aria-label="Move ${esc(it.short)} up" ${i === 0 ? "disabled" : ""}>▲</button><button data-act="prio-down" data-arg="${id}" aria-label="Move ${esc(it.short)} down" ${i === s.priorities.length - 1 ? "disabled" : ""}>▼</button></span>
             <label class="switch"><input type="checkbox" data-set="toggle-insight" data-arg="${id}" ${off ? "" : "checked"} aria-label="Show ${esc(it.short)}"><span></span></label></div>`;
@@ -358,7 +341,7 @@ window.KA = window.KA || {};
           inp.addEventListener(ev, () => {
             const s = set(), k = inp.dataset.set;
             if (k === "toggle-insight") { const id = inp.dataset.arg; s.off = inp.checked ? s.off.filter((x) => x !== id) : [...s.off, id]; }
-            else if (k === "threshold") { s.threshold = +inp.value; el.querySelector("#thr-val").textContent = s.threshold; const n = E.readyToCall().length; el.querySelector("#thr-count").textContent = n + " household" + (n === 1 ? "" : "s") + " qualify right now"; KA.app.saveSettings(true); clearTimeout(KA._thr); KA._thr = setTimeout(() => KA.app.rerender(), 500); return; }
+            else if (k === "threshold") { s.threshold = +inp.value; el.querySelector("#thr-val").textContent = s.threshold; const n = E.readyToCall().length; el.querySelector("#thr-count").textContent = n + " household" + (n === 1 ? "" : "s") + " qualify right now"; KA.motion.bump(el.querySelector("#thr-count")); KA.app.saveSettings(true); clearTimeout(KA._thr); KA._thr = setTimeout(() => KA.app.rerender(), 500); return; }
             else if (inp.type === "checkbox") s[k] = inp.checked;
             else s[k] = inp.value;
             KA.app.saveSettings(true); KA.app.rerender(); KA.app.toast("Saved");
@@ -369,7 +352,7 @@ window.KA = window.KA || {};
 
     /* ================================================================ */
     {
-      id: "how", nav: "How it works", t: "Behind", group: "For the Knomee team",
+      id: "how", icon: "🧩", nav: "How it works", t: "Behind", group: "For the Knomee team",
       title: "How the agent works, and what it takes to build",
       render() {
         return head(this, `The architecture behind every moment, who does what, and the MCP question. The full version is in <a href="https://github.com/victor-mascaro-ux/knomee-agent/blob/main/guides/how-the-agent-works.md" target="_blank" rel="noopener">the guide on GitHub</a>.`) +
@@ -408,7 +391,7 @@ window.KA = window.KA || {};
 
     /* ================================================================ */
     {
-      id: "wrap", nav: "Your feedback", t: "Finish", group: "Finish",
+      id: "wrap", icon: "⭐", nav: "Your feedback", t: "Finish", group: "Finish",
       title: "Last step: what would make this worth it for you?",
       render() {
         if (KA.state.wrapDone) return head(this, "") + `<div class="panel" style="text-align:center;padding:40px"><div style="font-size:40px">🙏</div><h3>Thank you${KA.fb.me().name ? ", " + esc(KA.fb.me().name.split(" ")[0]) : ""}!</h3><p class="desc">Your answers went to the Knomee team. Feel free to keep exploring and commenting.</p><button class="btn" data-act="wrap-again">Edit my answers</button></div>`;
