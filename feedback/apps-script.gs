@@ -5,8 +5,8 @@
  * run `setupSheet` once, then deploy as a Web app.
  * Step-by-step guide: guides/feedback-setup.md
  *
- * Every rating, comment, question and wrap-up answer from the demo arrives
- * here as one row, in its own tab.
+ * Every thumbs up/down, comment, question, settings change and survey answer
+ * from the demo arrives here as one row, in its own tab.
  */
 
 // Tab name + the columns it gets ([field sent by the demo, column header]).
@@ -17,7 +17,7 @@ const TABS = {
   },
   verdict: {
     name: "Ratings",
-    cols: [["localTime", "When"], ["name", "Name"], ["role", "Role"], ["firm", "Firm"], ["moment", "Moment"], ["verdict", "Verdict"], ["note", "Why"], ["platform", "Tools"], ["session", "Session"]],
+    cols: [["localTime", "When"], ["name", "Name"], ["role", "Role"], ["firm", "Firm"], ["moment", "Moment"], ["item", "Message"], ["verdict", "Verdict"], ["note", "Why"], ["platform", "Tools"], ["session", "Session"]],
   },
   comment: {
     name: "Comments",
@@ -33,14 +33,15 @@ const TABS = {
   },
   setup: {
     name: "Preferences",
-    cols: [["localTime", "When"], ["name", "Name"], ["role", "Role"], ["type", "From"], ["goal", "Goal"], ["top3", "Top 3 (setup chat)"], ["priorities", "Priority order (settings)"], ["off", "Switched off"], ["threshold", "KQ bar"], ["realtime", "Real-time"], ["delivery", "Delivery (setup chat)"], ["briefTime", "Brief time"], ["weekly", "Weekly recap"], ["writeBack", "CRM writing"], ["firmPlaybook", "Firm playbook"], ["session", "Session"]],
+    cols: [["localTime", "When"], ["name", "Name"], ["role", "Role"], ["type", "From"], ["goal", "Goal"], ["top3", "Top 3 (setup chat)"], ["change", "Change"], ["priorities", "Priority order"], ["off", "Switched off"], ["threshold", "KQ bar"], ["realtime", "Real-time"], ["delivery", "Delivery (setup chat)"], ["briefTime", "Brief time"], ["weekly", "Weekly recap"], ["writeBack", "Log to HubSpot"], ["handoff", "Salesforce setup"], ["firmPlaybook", "Firm playbook"], ["session", "Session"]],
   },
   action: {
     name: "Clicks",
     cols: [["localTime", "When"], ["name", "Name"], ["moment", "Moment"], ["action", "Action"], ["detail", "Detail"], ["platform", "Tools"], ["session", "Session"]],
   },
 };
-TABS.settings = TABS.setup; // settings-page changes go to the same "Preferences" tab
+TABS.settings = TABS.setup; // settings changes go to the same "Preferences" tab
+TABS.name = TABS.start;     // the name a person types once also lands in "People"
 
 /** Run this once from the editor: creates every tab with its headers. */
 function setupSheet() {

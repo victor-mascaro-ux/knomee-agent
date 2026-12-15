@@ -6,7 +6,7 @@ window.KA = window.KA || {};
 
 (function () {
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const SRC = { knomee: "Knomee", hubspot: "HubSpot", salesforce: "Salesforce", calendar: "Calendar", enrich: "Profile data", rules: "Your rules" };
+  const SRC = { knomee: "Knomee", hubspot: "HubSpot", salesforce: "Salesforce", calendar: "Calendar", notes: "Meeting notes", enrich: "Profile data", rules: "Your rules" };
 
   const U = (KA.ui = {
     esc,

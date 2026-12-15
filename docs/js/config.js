@@ -16,9 +16,9 @@ KA.CONFIG = {
   liveAiEndpoint: "",
 
   // 3) DEMO PERSONA (fictional)
-  advisor: { first: "Jordan", full: "Jordan Lee, CFP®" },
-  firm: "Cedar & Pine Wealth",
+  advisor: { first: "Alex", full: "Alex Advisor, CFP®" },
+  firm: "Acme Advisors",
 
   // Shown in the top bar so nobody mistakes this for a real product.
-  label: "Prototype · fictional demo data",
+  label: "Demo data",
 };

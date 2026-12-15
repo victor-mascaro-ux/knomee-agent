@@ -1,78 +1,77 @@
 # Knomee Agent · prototype
 
-A clickable prototype of a **Knomee agent**: an assistant that lives inside the tools
-advisors already use (Teams or Slack, Outlook or Gmail, HubSpot and Salesforce) and
-surfaces the best insight at the right moment, so advisors convert **more, better**
-prospects, **faster**.
+A simulation of the **Knomee agent** at work. It lives in the tools an advisor already
+uses, their CRM (HubSpot for prospects, Salesforce for clients) and their work chat
+(Teams or Slack), and joins what Knomee learns with what the CRM knows.
 
 **▶ Live demo:** https://victor-mascaro-ux.github.io/knomee-agent/
-(after GitHub Pages is turned on, see [Publishing](#publishing))
 
-> All people, firms and numbers in the demo are **fictional**. Every app screen
-> (Teams, Slack, Outlook, Gmail, HubSpot, Salesforce) is a simulation.
+> All people, firms and numbers are **fictional**. HubSpot, Salesforce, Teams and
+> Slack are simulated.
 
-## What's in the demo
+## The story
 
-A day in the life of a fictional advisor, Jordan, at a fictional firm:
+Two weeks of a fictional advisor, Alex, at Acme Advisors, played forward on a clock.
+CRM on the left, chat on the right. Nothing explains itself: the product does the work
+and HubSpot's own numbers show the result.
 
-| # | Moment | What it shows |
-|---|---|---|
-| 1 | **2-minute setup** | The advisor picks their goal, top 3 insights and how often to hear from the agent, in a chat |
-| 2 | **Morning brief** (7:30) | One email, ordered by the advisor's priorities: who to call, today's meetings, who's going cold |
-| 3 | **Ready-now alert** (8:55) | A prospect just finished their Knomee Adventure with KQ 91. Call today |
-| 4 | **Meeting prep** (10:00) | Brief for a couple: where they agree, where they don't, what to ask |
-| 5 | **Prospect → client handoff** (1:15) | Deal won in HubSpot → household, Knomee context and tasks in Salesforce. "Where context breaks", fixed |
-| 6 | **Nudges** (3:00) | Going cold, stalled Adventure, nurture, each with a ready-to-edit draft |
-| 7 | **Weekly growth recap** (Fri) | Conversion with vs without Knomee, best niches and sources, pipeline |
-| 8 | **Ask anything** | Chat with the agent ("Who should I call today?", "Compare Priya and Dev") |
-| 9 | **Settings** | Everything the advisor can turn on, off and reorder, with a live preview |
-| 10 | **How it works** | Architecture, who does what, and the MCP question (for the Knomee team) |
-| 11 | **Your feedback** | Short wrap-up survey |
+| When | What happens |
+|---|---|
+| Mon 7:25 | The agent is connected. Alex picks what to flag first and how it logs to HubSpot |
+| Mon 8:55 | Marcus Bell finishes Knomee (KQ 91). The intro email writes itself in HubSpot. Sent |
+| Mon 11:40 | Marcus replies. Meeting booked, Jamie invited to Knomee. The deal moves |
+| Tue 9:05 | Aisha Okafor is going cold. The promised analysis is drafted. Sent |
+| Wed 3:00 | Hannah Kim stopped mid-Adventure. A nudge goes out. Thursday she finishes and books |
+| Thu 12:00 | Brief before the Bell meeting: open with, offer, avoid |
+| Thu 1:40 | Meeting notes become a HubSpot note and 3 tasks |
+| Fri 10:00 | The Ramans: where Priya and Dev agree, and where they don't |
+| Wed Dec 9 → Fri | The Bells, Aisha and the Ramans sign. Each household is set up in Salesforce |
+| Fri 4:00 | Recap: 3 new clients, $5.1M, 27 days to close against 52 last quarter |
 
-Use the **Microsoft / Google + Slack** switch at the top to see both tool sets.
+**Controls** (top bar): Teams / Slack · Comment · Feedback · restart · autoplay · next.
+The step the story is waiting for pulses; click it yourself or press **→**.
+Keyboard: **→** next · **Space** autoplay on/off · **C** comment · **Esc** close.
+Maximize a window with its green dot or by double-clicking its title bar.
+
+Free text works too: type into the chat ("Who should I call next?", "Compare the Marinos").
 
 ## Feedback built in
 
-- **Rate each moment:** Must-have / Nice to have / Not for me, with an optional note.
-- **Comment anywhere:** click **💬 Comment** (or press **C**), then click on the page. Name is asked once.
-- **Questions typed in the chat are recorded**, including the ones the prototype can't answer yet (great for learning what advisors want).
-- **Wrap-up survey:** top 3 insights, channel, frequency, likelihood to use, pilot interest.
+- **Thumbs up / down** on the agent's messages.
+- **Comment anywhere:** **Comment** (or **C**), then click. Name is asked once.
+- **Questions typed in the chat** are recorded, including the ones it can't answer yet.
+- **Settings changes** (in the setup chat and the agent's Settings tab).
+- **Survey** at the end: top 3, channel, frequency, the moment that mattered, pilot interest.
 
-Everything goes to a **Google Sheet** once it's connected (10 minutes, no coding):
+Everything goes to a **Google Sheet** once it's connected:
 see [guides/feedback-setup.md](guides/feedback-setup.md). Until then, feedback stays in
-each visitor's browser and can be downloaded as a CSV from the Comments panel.
+each visitor's browser and can be downloaded as a CSV from the comments panel.
 
 ## Running a session with an advisor (about 20 minutes)
 
 1. Send the link. Ask them to share their screen and think out loud.
-2. **Welcome:** they type their name once (it's attached to every comment).
-3. **Setup (2 min):** let them answer in their own words. Their choices reorder the whole demo.
-4. **Walk the day** with ← → keys or the left menu. At each moment ask:
-   *"Would this change what you do today?"* and have them rate it.
-5. **Ask anything:** "What would you ask it?" Unanswered questions are gold; they're logged.
-6. **Settings:** "What would you turn off first?"
-7. **Wrap-up survey** at the end (2 min).
-
-Keyboard: **C** comment mode · **← →** previous/next moment · **Esc** close.
+2. Turn autoplay off (**Space**) and let them click each pulsing step.
+3. At each step ask: *"Would this change what you do today?"*
+4. Let them type their own question to the agent.
+5. The survey opens at the end (2 minutes).
 
 ## Folder map
 
 ```
-docs/                  ← the website (GitHub Pages serves this folder)
-  index.html
-  css/knomee-tokens.css ← Knomee design system tokens (colours, type, radius, motion)
-  css/app.css          ← layout and components, built on those tokens
-  css/motion.css       ← animations and micro-interactions
-  fonts/               ← Poppins, self-hosted (SIL Open Font License, see fonts/OFL.txt)
-  js/icons.js          ← line icons and the knomee mark (inline SVG, no emoji)
-  js/config.js         ← Google Sheet URL, demo persona, live-AI switch
-  js/data.js           ← fictional prospects, households, closed deals
-  js/engine.js         ← the "brain": rules for ready, cold, compare, pipeline…
-  js/surfaces.js       ← simulated Teams/Slack, Outlook/Gmail, HubSpot, Salesforce
-  js/chat.js           ← scripted chat answers and the setup conversation
-  js/moments.js        ← every moment (text and layout)
-  js/feedback.js       ← ratings, comments, sending to Google Sheets
-  js/app.js            ← navigation, settings, actions
+docs/                    ← the website (GitHub Pages serves this folder)
+  index.html             ← the desk: menu bar, CRM window, chat window
+  css/knomee-tokens.css  ← Knomee design system tokens + Poppins
+  css/product.css        ← copied from the Knomee prototype (chat frame, windows, notifications)
+  css/sim.css            ← everything else: layout, HubSpot, Salesforce, the Knomee card
+  fonts/                 ← Poppins and Lato, self-hosted (SIL Open Font License)
+  js/config.js           ← Google Sheet URL, demo persona
+  js/data.js             ← fictional prospects, households, closed deals
+  js/engine.js           ← the rules: ready, cold, compare, pipeline…
+  js/chat.js             ← answers to free-text questions, and email drafts
+  js/crm.js              ← simulated HubSpot (board, record, composer) and Salesforce
+  js/work.js             ← simulated Teams / Slack with the Knomee app
+  js/story.js            ← the two weeks, beat by beat, and the controls
+  js/feedback.js         ← comments, thumbs, survey, sending to Google Sheets
 feedback/apps-script.gs        ← paste into Google Sheets (collector)
 guides/feedback-setup.md       ← how to connect the Sheet
 guides/how-the-agent-works.md  ← architecture, MCP decision, build plan, glossary
@@ -95,7 +94,7 @@ The demo also works offline: download the repo and open `docs/index.html` in a b
 
 No build step, no installs. Edit a file on GitHub (✏️ pencil), commit, done.
 
-- **Change wording of a moment:** `docs/js/moments.js`
+- **Change the story (order, timing, what the agent says):** `docs/js/story.js`
 - **Change people or numbers:** `docs/js/data.js` (keep it fictional)
 - **Change what the chat can answer:** `docs/js/chat.js` (the `INTENTS` list)
 - **Connect the feedback Sheet:** `docs/js/config.js` → `sheetUrl`
@@ -106,7 +105,7 @@ No build step, no installs. Edit a file on GitHub (✏️ pencil), commit, done.
 1. Connect the feedback Sheet and run 5-8 sessions (team + a few advisors).
 2. Review the Sheet: which moments are *must-have*, which insights make the top 3, what people asked that the prototype couldn't answer.
 3. Decide the open questions in [guides/how-the-agent-works.md](guides/how-the-agent-works.md#11-open-decisions-for-the-team) (first channel, first CRMs, CRM writing default, pricing, MCP scope).
-4. Build phase 1: a real morning brief by email for a small pilot.
+4. Build phase 1: a real agent in one chat tool and one CRM for a small pilot.
 
 ## Important
 

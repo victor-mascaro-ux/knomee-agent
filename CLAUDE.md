@@ -1,0 +1,17 @@
+# knomee-agent: working notes
+
+## Design rule: show, don't tell
+
+The demo is a simulation of the product in use, not a presentation about it.
+
+- No explanatory text, guide panels, hints, "why" boxes or rationale on screen.
+- The agent's messages stay short and product-like (one or two lines plus a card).
+- The point is made by what visibly happens in the tools: a deal card moves, an
+  email writes itself, Salesforce fills in, HubSpot's numbers change.
+- The agent lives only in the advisor's CRM and work chat. No Knomee dashboard.
+
+## Facts to keep
+
+- Fictional data only. This repo is public: no real people, clients, internal links or keys.
+- No build step: plain HTML/CSS/JS in `docs/`, served by GitHub Pages.
+- `docs/css/product.css` is copied from the Knomee prototype; re-copy it rather than edit it.

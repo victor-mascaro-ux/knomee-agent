@@ -85,11 +85,7 @@ window.KA = window.KA || {};
         ${couple && raman ? `<p class="small" style="margin-top:6px"><b>Avoid:</b> returns talk. Dev's risk comfort: 2/5.</p>` : lead.knomee.avoid ? `<p class="small"><b>Avoid:</b> ${esc(lead.knomee.avoid)}</p>` : ""}
         </details>
         ${playbook.length ? `<details class="sec"><summary>${esc(KA.CONFIG.firm)} playbook</summary>${playbook.map((x) => `<p class="small check-line">${KA.icon("check", { size: 12 })} ${esc(x)}</p>`).join("")}</details>` : ""}`,
-      actions: opts.noActions ? [] : [
-        { label: "Add talking points to HubSpot", act: "log", arg: "Talking points added to the Raman deal in HubSpot", primary: true },
-        { label: "Open in " + U.names().cal, act: "toast", arg: "Brief attached to the calendar invite (simulated)" },
-        { label: "After the meeting: log my notes", act: "ask", arg: "Log my meeting notes" },
-      ],
+      actions: opts.noActions ? [] : [{ label: "Open in HubSpot", act: "open", arg: lead.id }],
     });
   };
 
@@ -175,14 +171,14 @@ window.KA = window.KA || {};
         : `what you shared about "${k.goals[0].t.toLowerCase()}" is the kind of goal I love helping with.`;
       return {
         to: p.name, subject: "Great to e-meet you",
-        body: `Hi ${p.first},\n\nThank you for completing your Knomee experience.${ref} after reading your results, ${lead}\n\n${(k.lifeEvents || []).find((e) => /401/.test(e.e)) ? "One quick, practical thing I can take off your plate right away: consolidating your old 401(k)s. We handle the paperwork end-to-end.\n\n" : ""}Would a 20-minute call this week work? Here are two times: [Tue 12:30] [Thu 5:15]\n\nBest,\n${me}`,
+        body: `Hi ${p.first},\n\nThank you for completing your Knomee experience.${ref} after reading your results, ${lead}\n\n${(k.lifeEvents || []).find((e) => /401/.test(e.e)) ? "One quick, practical thing I can take off your plate right away: consolidating your old 401(k)s. We handle the paperwork end-to-end.\n\n" : ""}Would a 20-minute call this week work? Here are two times: [Wed 5:15] [Thu 12:30]\n\nBest,\n${me}`,
       };
     },
   };
 
   /* ---------- Q&A router ------------------------------------------ */
   const s = () => KA.state.settings;
-  const save = () => KA.app.saveSettings();
+  const save = () => { KA.work.settings(); KA.fb.send("settings", { change: "from chat", threshold: s().threshold, realtime: s().realtime, priorities: s().priorities.join(" > ") }); };
   const label = (id) => KA.INSIGHTS.find((i) => i.id === id).label;
 
   const TOPIC_WORDS = [
@@ -197,13 +193,13 @@ window.KA = window.KA || {};
     { id: "settings-threshold", re: /\b(set|change|raise|lower|only|above|over|at least|move)\b/, test: (t) => /\d{2}/.test(t) && /kq|threshold|readiness|ready/.test(t), run(t) { const n = +(t.match(/\d{2}/) || [75])[0]; s().threshold = Math.max(50, Math.min(95, n)); save(); const r = E.readyToCall(); return `<p>Got it. I'll treat KQ <b>${s().threshold}+</b> as “ready”. That's ${r.length} household${r.length === 1 ? "" : "s"} right now:</p>${B.readyList(r, { noActions: true })}`; } },
     { id: "settings-focus", re: /(focus|prioriti[sz]e|lead with|show me more|more about|care (most )?about|most important)/, test: (t) => TOPIC_WORDS.some(([, r]) => r.test(t)), run(t) { const hit = TOPIC_WORDS.find(([, r]) => r.test(t)); const id = hit[0]; s().priorities = [id, ...s().priorities.filter((x) => x !== id)]; s().off = s().off.filter((x) => x !== id); save(); return `<p>Updated. <b>${esc(label(id))}</b> now leads your morning brief. Your order is: ${E.activePriorities().slice(0, 4).map((i) => esc(i.short)).join(" → ")}.</p>`; } },
     { id: "snooze", re: /remind me|snooze|later|tomorrow|not now/, run() { return `<p>OK. I'll bring this back tomorrow at 9:00 AM, unless something changes first (a reply, a new Knomee result).</p>`; } },
-    { id: "referral", re: /wallace|referr|who sent|introduc/, run() { const p = E.person("marcus"); return `<p>From your HubSpot notes on ${esc(p.name)} ${chip("hubspot")}:</p><div class="quote">${esc(p.crm.notes[0].replace(/^Referral from [^:]+: /, ""))}</div><p class="small">The Wallaces have been clients for 4 years. A quick thank-you to them after you speak with Marcus keeps the referral loop warm.</p>${U.actions([{ label: "Draft thank-you to the Wallaces", act: "log", arg: "Thank-you note drafted (simulated)" }])}`; } },
+    { id: "referral", re: /wallace|referr|who sent|introduc/, run() { const p = E.person("marcus"); return `<p>From your HubSpot notes on ${esc(p.name)} ${chip("hubspot")}:</p><div class="quote">${esc(p.crm.notes[0].replace(/^Referral from [^:]+: /, ""))}</div><p class="small">The Wallaces have been clients for 4 years. A quick thank-you to them after you speak with Marcus keeps the referral loop warm.</p>`; } },
     { id: "their-questions", re: /what did (they|he|she|\w+) ask|questions (they|he|she) asked|asked in knomee|their questions/, run(t, who) {
         const hid = who[0] ? who[0].household : (E.meetingsToday()[0] || {}).id; const m = E.members(hid);
         const qs = m.flatMap((p) => p.knomee.questions.map((q) => `<li>${esc(p.first)}: “${esc(q)}”</li>`)).join("");
         return `<p>Questions ${esc(E.householdName(hid))} asked inside their Knomee Adventures ${chip("knomee")}:</p><ul>${qs || "<li>None yet</li>"}</ul><p class="small">Answering their own question in the first 10 minutes is the fastest way to build trust.</p>`; } },
     { id: "log-notes", re: /log (my )?(meeting )?notes|after the meeting/, run() { return `<p>Sure. After the meeting, just tell me (or forward your notetaker's summary) and I'll:</p><ul><li>file a clean summary on the deal in HubSpot,</li><li>pull out any <b>promises you made</b> and turn them into tasks with due dates,</li><li>update their Knomee profile if something changed (new goal, life event).</li></ul><p class="small muted">${s().writeBack === "ask" ? "You've asked me to check with you before writing to the CRM, so you'll get a preview first." : "You've allowed me to log notes automatically."}</p>`; } },
-    { id: "draft", re: /\b(draft|write|compose|email|text|message)\b/, test: (t, who) => who.length > 0, run(t, who) { setTimeout(() => KA.app.openDraft(who[0].id), 300); return `<p>Here's a draft for ${esc(who[0].first)}. It's opening now. I never send anything to a client or prospect on my own. You review, edit and send it from your own ${esc(U.names().mail)}.</p>`; } },
+    { id: "draft", re: /\b(draft|write|compose|email|text|message)\b/, test: (t, who) => who.length > 0, run(t, who) { const id = who[0].id; setTimeout(() => KA.crm.compose(id, KA.drafts.build(id)), 300); return `<p>Draft for ${esc(who[0].first)} is open in HubSpot.</p>`; } },
     { id: "kq-why", re: /why.*(kq|score|ready|high|low)|kq.*(mean|built|calculated)|how is .*(kq|score)/, run(t, who) { const p = who[0] || E.person("marcus"); return B.kqWhy(p); } },
     { id: "prep", re: /prep|brief|before (my|the|our) (call|meeting)|meeting with|get ready/, run(t, who) {
         const hid = who[0] ? who[0].household : (E.meetingsToday()[0] || {}).id;
@@ -212,7 +208,7 @@ window.KA = window.KA || {};
         const hh = who.find((p) => E.members(p.household).length > 1);
         if (hh) { const c = E.compareHousehold(hh.household); return `<p><b>${esc(E.householdName(hh.household))}</b>: aligned on ${c.agreeCount} of ${c.rows.length} things.</p>${B.compare(hh.household)}<p class="small" style="margin-top:8px">Where they differ is where the conversation is. Ask each partner separately before showing numbers.</p>`; }
         return `<p>Here's how your household groups compare (last 12 months):</p>${B.groups()}<p class="small" style="margin-top:6px">Ask “compare the Ramans” or “compare Sofia and Luca” to see partners side by side.</p>`; } },
-    { id: "handoff", re: /handoff|hand.?off|salesforce|onboard|closed|signed|whitfield/, run() { setTimeout(() => KA.app.go("handoff"), 900); return `<p>The Whitfields signed today. I'm taking you to their Salesforce record, where their Knomee context now lives for the onboarding team.</p>`; } },
+    { id: "handoff", re: /handoff|hand.?off|salesforce|onboard|closed|signed/, run() { setTimeout(() => KA.crm.sfList(), 500); return `<p>Your households in Salesforce are open.</p>`; } },
     { id: "cold", re: /cold|slipp|haven.?t (talked|contacted|heard|called)|forgot|follow.?up|promis/, run() { return `<p>These ready prospects are slipping:</p>${B.cold()}`; } },
     { id: "convert", re: /time to convert|how long|convert faster|conversion|speed|days to|close faster|how fast/, run() { const st = E.stats(); return `<p>In your practice, prospects who finish Knomee before the first meeting become clients <b>${st.faster}% faster</b>:</p>${B.convertBars()}<p class="small">Fastest sources: ${st.sources.slice(0, 2).map((x) => esc(x.source) + " (" + x.days + " days)").join(", ")}.</p>`; } },
     { id: "activation", re: /what should i send|content|toolkit|finish|unfinished|halfway|didn.?t finish|nudge|adventure/, run() { return `<p>These prospects started Knomee but didn't finish. Here's what I'd send, from the Activation toolkit:</p>${B.activation()}`; } },
@@ -233,101 +229,8 @@ window.KA = window.KA || {};
       }
       return {
         id: "unanswered",
-        html: `<p>I can't answer that one in this prototype yet, but I've <b>logged your question</b> for the Knomee team. Questions like yours decide what the real agent learns next.</p><p class="small muted">Try: “who should I call today?”, “compare the Ramans”, “who's going cold?”</p>`,
+        html: `<p>I can't do that one yet. I've passed it to the Knomee team.</p>`,
       };
-    },
-
-    /* Mount a composer + suggestion chips under a message list */
-    mount(id, suggestions) {
-      const box = document.querySelector(`[data-composer="${id}"]`);
-      if (!box) return;
-      box.innerHTML = `<div class="suggest">${(suggestions || []).map((q) => `<button type="button">${esc(q)}</button>`).join("")}</div>
-        <form><input aria-label="Message the Knomee agent" placeholder="Ask your Knomee agent anything…" autocomplete="off"><button class="send" type="submit">Send</button></form>`;
-      const input = box.querySelector("input");
-      box.querySelectorAll(".suggest button").forEach((b) => b.addEventListener("click", () => KA.chat.ask(id, b.textContent)));
-      box.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); const v = input.value.trim(); if (v) { input.value = ""; KA.chat.ask(id, v); } });
-    },
-
-    now() { return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); },
-
-    push(id, html) {
-      const list = document.getElementById(id);
-      if (!list) return;
-      list.insertAdjacentHTML("beforeend", html);
-      if (list.scrollHeight > list.clientHeight + 4) list.scrollTop = list.scrollHeight;
-      else if (KA.state.chatScroll !== false) list.lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    },
-
-    async ask(id, text) {
-      KA.chat.push(id, U.msg("me", esc(text), KA.chat.now()));
-      KA.chat.push(id, U.typing());
-      let res;
-      if (KA.CONFIG.liveAiEndpoint) {
-        try {
-          const r = await fetch(KA.CONFIG.liveAiEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: text, settings: KA.state.settings }) });
-          const j = await r.json();
-          res = { id: "live", html: `<p>${esc(j.text || "").replace(/\n/g, "<br>")}</p>` };
-        } catch (e) { res = KA.chat.answer(text); }
-      } else {
-        await new Promise((r) => setTimeout(r, 650 + Math.random() * 500));
-        res = KA.chat.answer(text);
-      }
-      const list = document.getElementById(id);
-      list && list.querySelector("[data-typing]") && list.querySelector("[data-typing]").remove();
-      KA.chat.push(id, U.msg("agent", res.html, KA.chat.now()));
-      KA.fb.send("question", { question: text, answered: res.id === "unanswered" ? "no" : "yes", intent: res.id });
-    },
-
-    /* ---------- Day-0 setup conversation (writes to the same settings as the Settings page) */
-    setup(id) {
-      const st = { step: 0, picks: [] };
-      const ask = (html, opts, multi) => {
-        const btns = opts.map((o) => `<button class="act" data-setup="${esc(o[0])}">${esc(o[1])}</button>`).join("");
-        KA.chat.push(id, U.msg("agent", `${html}<div class="actions" data-setup-group>${btns}${multi ? `<button class="act primary" data-setup="__done">Done</button>` : ""}</div>`, KA.chat.now()));
-      };
-      const hh = E.openHouseholds(), full = hh.filter((h) => E.members(h).every((p) => p.knomee.progress === 5)).length;
-      const steps = [
-        () => ask(`<p>Hi ${esc(KA.CONFIG.advisor.first)}! I can see <b>${hh.length} prospect households</b>, ${full} with a full Knomee profile.</p><p>3 quick questions. <b>Your main goal this quarter?</b></p>`,
-          [["more", "Convert more prospects"], ["faster", "Convert faster"], ["households", "Grow existing households"], ["fit", "Find better-fit prospects"]]),
-        () => ask(`<p><b>What should I show you first?</b> Pick up to 3.</p>`, KA.INSIGHTS.map((i) => [i.id, i.short]), true),
-        () => ask(`<p><b>How should I reach you?</b></p>`, [["rt", "Real-time + morning brief"], ["brief", "Morning brief only"], ["weekly", "Weekly only"]]),
-        () => ask(`<p>Last one. <b>Before I write to your CRM…</b></p>`, [["ask", "Always ask me"], ["notes", "Just log notes"]]),
-      ];
-      const finish = () => {
-        const set = KA.state.settings;
-        const top = E.activePriorities().slice(0, 3).map((i) => esc(i.label));
-        KA.chat.push(id, U.msg("agent", `<p>All set!</p><ul>
-          <li>First: <b>${top.join("</b>, <b>")}</b></li>
-          <li>${set.realtime ? "Pings at KQ " + set.threshold + "+" : "No pings"} · brief at ${esc(set.briefTime)}</li>
-          <li>I never message clients on my own</li></ul>
-          <p class="small muted">Change it anytime: just tell me, or open <a href="#/settings">Settings</a>.</p>`, KA.chat.now()));
-        KA.fb.send("setup", { goal: set.goal, top3: E.activePriorities().slice(0, 3).map((i) => i.id).join(", "), delivery: st.delivery || "", writeBack: set.writeBack });
-        KA.app.toast("Saved. Your brief now follows your picks.");
-      };
-      const list = document.getElementById(id);
-      list.addEventListener("click", (e) => {
-        const b = e.target.closest("[data-setup]");
-        if (!b) return;
-        const v = b.dataset.setup, group = b.closest("[data-setup-group]");
-        const set = KA.state.settings;
-        if (st.step === 1 && v !== "__done") {
-          if (st.picks.includes(v)) { st.picks = st.picks.filter((x) => x !== v); b.classList.remove("done"); b.textContent = b.textContent.replace(/^\d\. /, ""); }
-          else if (st.picks.length < 3) { st.picks.push(v); b.classList.add("done"); b.textContent = st.picks.length + ". " + b.textContent; }
-          return;
-        }
-        group.querySelectorAll("button").forEach((x) => (x.disabled = true));
-        if (st.step === 0) set.goal = v;
-        if (st.step === 1) { if (!st.picks.length) st.picks = ["ready", "meeting", "cold"]; set.priorities = [...st.picks, ...set.priorities.filter((x) => !st.picks.includes(x))]; }
-        if (st.step === 2) { st.delivery = v; set.realtime = v === "rt"; set.weekly = true; }
-        if (st.step === 3) set.writeBack = v;
-        if (v !== "__done") b.classList.add("done");
-        const answer = v === "__done" ? st.picks.map((x) => label(x)).join(", ") : b.textContent;
-        KA.chat.push(id, U.msg("me", esc(answer), KA.chat.now()));
-        KA.app.saveSettings(true);
-        st.step++;
-        setTimeout(() => (st.step < steps.length ? steps[st.step]() : finish()), 450);
-      });
-      steps[0]();
     },
   };
 })();

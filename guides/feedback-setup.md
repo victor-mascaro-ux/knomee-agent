@@ -1,6 +1,6 @@
 # Collecting feedback in Google Sheets
 
-The demo already records every rating, comment, question and wrap-up answer.
+The demo already records every thumbs up/down, comment, question, settings change and survey answer.
 Until you connect a Sheet, that feedback stays in each visitor's browser
 (they can download it as a CSV from the **Comments** panel). Connect a Sheet
 once and everything arrives in one place, live.
@@ -14,12 +14,11 @@ One Google Sheet with a tab per kind of feedback:
 | Tab | One row per… | Useful for |
 |---|---|---|
 | **People** | person who starts the demo | Who saw it |
-| **Ratings** | "Must-have / Nice to have / Not for me" click | Which moments matter |
+| **Ratings** | thumbs up or down on one of the agent's messages | Which moments matter |
 | **Comments** | pinned comment (with where they clicked) | Specific reactions |
 | **Questions asked** | question typed in the chat, and whether the prototype could answer | What advisors really want to ask |
-| **Wrap-up** | final survey | Top 3 insights, channel, frequency, pilot interest |
-| **Preferences** | setup chat answer, or settings change | What people would switch on and off |
-| **Clicks** | key actions (draft saved, handoff approved, tools switched) | What got used |
+| **Wrap-up** | survey at the end of the story | Top 3 insights, channel, frequency, pilot interest |
+| **Preferences** | setup answer in the chat, or a change in the agent's Settings tab | What people would switch on and off |
 
 Every row has the person's name, role, the time and the moment they were on.
 
@@ -66,7 +65,7 @@ Every row has the person's name, role, the time and the moment they were on.
    sheetUrl: "https://script.google.com/macros/s/XXXXXXXX/exec",
    ```
 3. **Commit changes**. GitHub Pages updates the live demo in a minute or two.
-4. Open the demo, rate a moment, and check the **Ratings** tab. The Comments panel
+4. Open the demo, give one of the agent's messages a thumbs up, and check the **Ratings** tab. The Comments panel
    in the demo also says "✅ Connected".
 
 ## Good to know
