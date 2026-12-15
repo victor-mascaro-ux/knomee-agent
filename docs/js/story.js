@@ -3,8 +3,8 @@
    Nothing explains itself. The product does the work in the advisor's
    CRM and chat, and the CRM's own numbers show the result.
 
-   Controls (menu bar): next step (a small "you are here" tip),
-   Teams/Slack, comment, feedback, restart, autoplay, next.
+   Controls (menu bar): restart, autoplay, next and a one-line status
+   (hover it for the next step); Teams/Slack, comment, feedback.
    Keyboard: → next, Space autoplay, C comment, ? next step.
    ------------------------------------------------------------------ */
 window.KA = window.KA || {};
@@ -409,9 +409,9 @@ window.KA = window.KA || {};
     await hold(3800);
   }
 
-  /* ---------------- Next step: a small "you are here" tip ---------- */
+  /* ---------------- Step line: what's happening, next step on hover -- */
   const guide = (() => {
-    const tip = () => $("#guide"), btn = () => $("#btn-guide");
+    const tip = () => $("#guide"), line = () => $("#step");
     let timer = 0;
     const where = (el) => el.closest('.win[data-app="chat"]') ? (S.platform === "ms" ? "Teams" : "Slack") : el.closest(".sf") ? "Salesforce" : "HubSpot";
     const touch = () => !matchMedia("(hover: hover)").matches;
@@ -427,33 +427,41 @@ window.KA = window.KA || {};
     }
     function paint() {
       const [now, nx] = text();
+      line().querySelector(".t").textContent = now;
       tip().innerHTML = `<span class="now">${esc(now)}</span><span class="nx"><span>${nx}</span></span>`;
     }
     function place() {
-      const b = btn().getBoundingClientRect(), t = tip();
-      const left = Math.max(8, Math.min(b.left, innerWidth - t.offsetWidth - 8));
-      t.style.left = left + "px"; t.style.top = b.bottom + 8 + "px";
-      t.style.setProperty("--ax", Math.round(b.left + b.width / 2 - left) + "px");
+      const b = line().getBoundingClientRect(), t = tip();
+      const left = Math.max(8, Math.min(b.left - 11, innerWidth - t.offsetWidth - 8));
+      t.style.left = left + "px"; t.style.top = b.bottom + 9 + "px";
+      t.style.setProperty("--ax", Math.round(Math.min(b.left + 18, b.left + b.width / 2) - left) + "px");
     }
-    function show() {
+    function show(ms) {
       paint(); tip().classList.add("show"); place();
-      btn().setAttribute("aria-expanded", "true");
-      if (pend && pend.el && !S.auto) pend.el.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      clearTimeout(timer); timer = setTimeout(hide, 6000);
+      clearTimeout(timer); if (ms) timer = setTimeout(hide, ms);
     }
-    function hide() { clearTimeout(timer); tip().classList.remove("show"); btn().setAttribute("aria-expanded", "false"); }
+    function hide() { clearTimeout(timer); tip().classList.remove("show"); }
     const open = () => tip().classList.contains("show");
+    function wire() {
+      const l = line();
+      l.addEventListener("mouseenter", () => show());
+      l.addEventListener("mouseleave", hide);
+      l.addEventListener("focus", () => show());
+      l.addEventListener("blur", hide);
+      l.addEventListener("click", (e) => { e.stopPropagation(); if (touch()) open() ? hide() : show(6000); });
+      document.addEventListener("click", (e) => { if (!e.target.closest("#guide, #step")) hide(); });
+    }
     return {
-      toggle: () => (open() ? hide() : show()),
-      hide,
-      refresh: () => { if (open()) { paint(); place(); } },
+      wire, hide,
+      toggle: () => (open() ? hide() : show(6000)),
+      refresh: () => { paint(); if (open()) place(); },
     };
   })();
 
   /* ---------------- Runner ------------------------------------------ */
   async function run() {
     for (let i = 0; i < BEATS.length; i++) {
-      S.beat = i; S.moment = BEATS[i].id;
+      S.beat = i; S.moment = BEATS[i].id; guide.refresh();
       $(".os-prog span").style.width = (i / (BEATS.length - 1)) * 100 + "%";
       KA.fb.renderPins && KA.fb.renderPins();
       try { await BEATS[i].run(); } catch (e) { console.error(e); }
@@ -496,8 +504,7 @@ window.KA = window.KA || {};
     $("#btn-next").addEventListener("click", () => pend && pend.fire());
     $("#btn-restart").addEventListener("click", () => location.reload());
     $("#btn-feedback").addEventListener("click", () => KA.feedback.open());
-    $("#btn-guide").addEventListener("click", (e) => { e.stopPropagation(); guide.toggle(); });
-    document.addEventListener("click", (e) => { if (!e.target.closest("#guide, #btn-guide")) guide.hide(); });
+    guide.wire();
     $("#btn-comment").addEventListener("click", () => KA.fb.toggleMode());
     $("#btn-comments").addEventListener("click", () => KA.fb.openDrawer());
     $("#drawer [data-x]").addEventListener("click", () => $("#drawer").classList.remove("open"));
