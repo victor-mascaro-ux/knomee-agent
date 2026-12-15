@@ -15,3 +15,6 @@ The demo is a simulation of the product in use, not a presentation about it.
 - Fictional data only. This repo is public: no real people, clients, internal links or keys.
 - No build step: plain HTML/CSS/JS in `docs/`, served by GitHub Pages.
 - `docs/css/product.css` is copied from the Knomee prototype; re-copy it rather than edit it.
+- The Knomee cards follow the Knomee prototype's profile pages: HubSpot (prospects) uses the
+  prospect view (Knomee Quotient, Top Action, Key Highlights, Goals, Life Events; purple),
+  Salesforce (clients) uses the client view (check-in, Knomee Relationship, goal tags; ocean).
