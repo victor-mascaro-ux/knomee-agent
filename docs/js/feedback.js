@@ -75,10 +75,9 @@ window.KA = window.KA || {};
       pop.style.left = Math.min(x, 72) + "%"; pop.style.top = "calc(" + Math.min(y, 70) + "% + 12px)";
       if (comment) {
         pop.innerHTML = `<div class="meta"><b>${esc(comment.name)}</b> · ${esc(new Date(comment.ts).toLocaleString())}</div><div>${esc(comment.text)}</div>
-          ${comment.target ? `<div class="meta" style="margin-top:6px">On: “${esc(comment.target)}”</div>` : ""}<div class="row2"><button class="k-btn sm" data-x>Close</button></div>`;
+<div class="row2"><button class="k-btn sm" data-x>Close</button></div>`;
       } else {
-        pop.innerHTML = `<div class="meta">Comment${target ? ` on “${esc(target.slice(0, 50))}${target.length > 50 ? "…" : ""}”` : ""}</div>
-          <label class="who"><span>Name</span><input data-name autocomplete="name" placeholder="Your name" value="${esc(fb.me().name || "")}"></label>
+        pop.innerHTML = `<label class="who"><span>Name</span><input data-name autocomplete="name" placeholder="Your name" value="${esc(fb.me().name || "")}"></label>
           <textarea aria-label="Your comment" placeholder="What do you think?"></textarea>
           <div class="row2"><button class="k-btn sm" data-x>Cancel</button><button class="k-btn sm pri" data-save>Comment</button></div>`;
       }
