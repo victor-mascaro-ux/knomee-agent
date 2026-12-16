@@ -17,7 +17,7 @@ One Google Sheet with a tab per kind of feedback:
 | **Ratings** | thumbs up or down on one of the agent's messages | Which moments matter |
 | **Comments** | pinned comment (with where they clicked) | Specific reactions |
 | **Questions asked** | question typed in the chat, and whether the prototype could answer | What advisors really want to ask |
-| **Wrap-up** | survey at the end of the story | Top 3 insights, channel, frequency, pilot interest |
+| **Wrap-up** | survey the agent offers at the end of the story (**Give feedback**) | Top 3 insights, channel, frequency, pilot interest |
 | **Preferences** | setup answer in the chat, or a change in the agent's Settings tab | What people would switch on and off |
 
 Every row has the person's name, role, the time and the moment they were on.
@@ -43,7 +43,7 @@ Every row has the person's name, role, the time and the moment they were on.
 3. Google asks for permission the first time: **Review permissions → choose your account**.
    If you see "Google hasn't verified this app", click **Advanced → Go to (project name)**.
    It's your own script, only touching this Sheet.
-4. Go back to the Sheet: the 7 tabs are there, with headers.
+4. Go back to the Sheet: the 7 tabs are there, with headers (the 6 above plus **Clicks**).
 
 ### 4. Publish it as a web app
 
@@ -66,14 +66,14 @@ Every row has the person's name, role, the time and the moment they were on.
    ```
 3. **Commit changes**. GitHub Pages updates the live demo in a minute or two.
 4. Open the demo, give one of the agent's messages a thumbs up, and check the **Ratings** tab. The Comments panel
-   in the demo also says "✅ Connected".
+   in the demo now says "Sent to the team's Google Sheet."
 
 ## Good to know
 
 - **Changing the script later?** Use **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**.
   That keeps the same URL. Creating a *new* deployment gives a new URL you'd have to paste again.
 - **Nothing is lost before you connect.** Feedback given earlier stays in that person's
-  browser; they can use **Download all my feedback (CSV)** in the Comments panel and send it to you.
+  browser; they can use **Download my feedback (CSV)** in the Comments panel and send it to you.
 - **The URL is public** (it's in the demo's code). Anyone who finds it could add junk rows,
   but no one can read or change the Sheet. The script also neutralizes formulas and
   cuts very long text. If spam ever shows up, deploy a new version and swap the URL.
