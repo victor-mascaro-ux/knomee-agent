@@ -493,7 +493,10 @@ window.KA = window.KA || {};
     setAuto(S.auto);
     $("#btn-play").addEventListener("click", () => setAuto(!S.auto));
     $("#btn-next").addEventListener("click", () => pend && pend.fire());
-    $("#btn-restart").addEventListener("click", () => location.reload());
+    $("#btn-restart").addEventListener("click", () => {
+      try { sessionStorage.setItem("ka_replay_tour", "1"); } catch (e) { /* private mode */ }
+      location.reload();
+    });
     guide.wire();
     $("#btn-comment").addEventListener("click", () => KA.fb.toggleMode());
     $("#btn-comments").addEventListener("click", () => KA.fb.openDrawer());

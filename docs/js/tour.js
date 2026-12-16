@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------
    First visit: a short tour of the demo's own controls. Shown once.
    When the story ends, one more tip points at Give feedback (also once).
-   Add ?tour to the address to see both again.
+   Restart (or ?tour in the address) shows both again; a plain reload doesn't.
    ------------------------------------------------------------------ */
 window.KA = window.KA || {};
 
@@ -10,7 +10,10 @@ window.KA = window.KA || {};
     seen: (k) => { try { return !!localStorage.getItem(k); } catch (e) { return true; } },
     mark: (k) => { try { localStorage.setItem(k, "1"); } catch (e) { /* private mode */ } },
   };
-  const force = /[?&]tour\b/.test(location.search);
+  // ?tour, or the Restart button (it sets a one-shot flag before reloading), shows the tours again
+  let replay = false;
+  try { replay = sessionStorage.getItem("ka_replay_tour") === "1"; sessionStorage.removeItem("ka_replay_tour"); } catch (e) { /* private mode */ }
+  const force = replay || /[?&]tour\b/.test(location.search);
   const NEXT = '<svg viewBox="0 0 16 16" aria-label="Next"><path d="M3 2.8v10.4L10.5 8z" fill="currentColor"/><rect x="11.4" y="3" width="2" height="10" rx=".8" fill="currentColor"/></svg>';
   const PLAY = '<svg viewBox="0 0 16 16" aria-label="Play"><path d="M4 2.6v10.8L12.6 8z" fill="currentColor"/></svg>';
 
