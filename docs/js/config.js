@@ -8,7 +8,7 @@ KA.CONFIG = {
   //    Paste the "Web app URL" you get after deploying feedback/apps-script.gs
   //    (see guides/feedback-setup.md). Leave empty and feedback is kept in the
   //    viewer's browser only.
-  sheetUrl: "",
+  sheetUrl: "https://script.google.com/macros/s/AKfycbz_PzNuSUin8dTEJjmm3WJaO3i2fuHlAP9ae4KxkuGIOcy_Idb7do6O89_gHM5-xAStsA/exec",
 
   // 2) LIVE AI (later)
   //    When a server endpoint exists that forwards questions to Claude, put its
