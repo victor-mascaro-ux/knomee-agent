@@ -35,13 +35,13 @@ window.KA = window.KA || {};
       title: `${esc(p.name)} ${U.kq(k.kq, k.provisional)} <span class="tag">${esc(k.niche)}</span>`,
       html: `<dl class="facts">
           <dt>Who</dt><dd>${esc(p.age)} · ${esc(p.occupation)}${p.employer ? ", " + esc(p.employer) : ""} · ${esc(p.location)} ${chip("enrich")}</dd>
-          <dt>Household</dt><dd>${esc(p.householdNote)}${hh.length > 1 ? " · both partners did Knomee" : ""}</dd>
+          <dt>Household</dt><dd>${esc(p.householdNote)}${hh.length > 1 ? " · both took the check-in" : ""}</dd>
           <dt>Stage</dt><dd>${esc(c.stage)} · ${esc(c.source)} · last touch ${E.ago(c.lastTouchDaysAgo)} ${chip("hubspot")}</dd>
           <dt>Assets / income</dt><dd>${E.money(c.investable)} est. investable · ${esc(c.incomeBand || "–")} ${chip("hubspot")}</dd>
           <dt>Wants</dt><dd>${k.goals.map((g) => `${esc(g.t)} <span class="muted">(${esc(g.when)})</span>`).join("<br>")} ${chip("knomee")}</dd>
           <dt>In their words</dt><dd><span class="quote">“${esc(k.concern)}”</span></dd>
           ${(k.lifeEvents || []).length ? `<dt>Life events</dt><dd>${k.lifeEvents.map((e) => esc(e.e)).join("<br>")} ${chip("knomee")}</dd>` : ""}
-          <dt>Readiness</dt><dd>Intent ${k.intent} · Clarity ${k.clarity} · Receptivity ${k.receptivity}${k.provisional ? " (provisional, Adventure " + k.progress + "/5)" : ""}</dd>
+          <dt>Readiness</dt><dd>Intent ${k.intent} · Clarity ${k.clarity} · Receptivity ${k.receptivity}${k.provisional ? " (provisional, check-in " + k.progress + "/5)" : ""}</dd>
         </dl>`,
       actions: [{ label: "Draft email", act: "draft", arg: p.id, primary: true }, { label: "Meeting brief", act: "ask", arg: "Prep me for " + p.first }],
     });
@@ -65,8 +65,7 @@ window.KA = window.KA || {};
     const playbook = s.firmPlaybook ? m.map((p) => KA.DATA.firmPlaybook[p.knomee.niche]).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i) : [];
     const events = m.flatMap((p) => p.knomee.lifeEvents || []).filter((e, i, a) => a.findIndex((x) => x.e === e.e) === i);
     let headline = `${esc(lead.first)} is ready (KQ ${lead.knomee.kq}). Lead with what they told Knomee matters most.`;
-    const raman = hid === "raman";
-    if (couple) headline = raman ? `They agree on the kids. They <b>disagree</b> on what the acquisition money is for.` : `${esc(name)} are aligned on ${couple.agreeCount} of ${couple.rows.length} things. Plan for one shared conversation.`;
+    if (couple) headline = `${esc(name)} are aligned on ${couple.agreeCount} of ${couple.rows.length} things. Plan for one shared conversation.`;
     return U.card({
       title: `${KA.icon("calendar")} ${meet ? esc(meet.time) + " · " : ""}${esc(name)}: your 60-second brief`,
       html: `<p style="font-size:15px">${headline}</p>
@@ -77,12 +76,9 @@ window.KA = window.KA || {};
           <li>${esc(lead.crm.incomeBand || "")} · ${E.money(lead.crm.investable)} est. investable today · came from ${esc(lead.crm.source)}</li></ul></details>
         <details class="sec"><summary>Questions they asked</summary><ul>${m.flatMap((p) => p.knomee.questions.map((q) => `<li>${esc(p.first)}: “${esc(q)}”</li>`)).join("")}</ul></details>
         <details class="sec" open><summary>Suggested flow</summary><ol style="margin:0;padding-left:18px">
-          ${couple && raman ? `<li>Ask: “What is the acquisition money <i>for</i>?” Dev first.</li>
-          <li>Protection first, then Priya's work-optional date.</li>
-          <li>Close on the shared goal: the kids.</li>`
-          : lead.knomee.playbook ? lead.knomee.playbook.map((x) => `<li>${esc(x)}</li>`).join("") : ""}
+          ${lead.knomee.playbook ? lead.knomee.playbook.map((x) => `<li>${esc(x)}</li>`).join("") : ""}
         </ol>
-        ${couple && raman ? `<p class="small" style="margin-top:6px"><b>Avoid:</b> returns talk. Dev's risk comfort: 2/5.</p>` : lead.knomee.avoid ? `<p class="small"><b>Avoid:</b> ${esc(lead.knomee.avoid)}</p>` : ""}
+        ${lead.knomee.avoid ? `<p class="small"><b>Avoid:</b> ${esc(lead.knomee.avoid)}</p>` : ""}
         </details>
         ${playbook.length ? `<details class="sec"><summary>${esc(KA.CONFIG.firm)} playbook</summary>${playbook.map((x) => `<p class="small check-line">${KA.icon("check", { size: 12 })} ${esc(x)}</p>`).join("")}</details>` : ""}`,
       actions: opts.noActions ? [] : [{ label: "Open in HubSpot", act: "open", arg: lead.id }],
@@ -99,15 +95,19 @@ window.KA = window.KA || {};
       </div><div>${U.actions([{ label: "Review draft", act: "draft", arg: h.p.id, primary: true }])}</div></div>`).join("");
   };
 
+  /* A toolkit play as a link to the open toolkit page */
+  B.play = (t) => `<a class="play" href="${esc(t.url)}" target="_blank" rel="noopener"><span>${esc(t.kit)}</span>${esc(t.lead)} · ${esc(t.title)} ↗</a>`;
+
   B.activation = () => {
     const list = E.unfinished();
+    if (!list.length) return "<p>Everyone you've invited has finished the check-in.</p>";
     return list.map((p) => {
-      const t = E.toolkitFor(p);
+      const t = E.toolkitFor(p), k = p.knomee;
       return `<div class="person-row"><div>
-          <div class="nm">${esc(p.name)} ${U.kq(p.knomee.kq, true)}</div>
-          <div>${chip("knomee", "Adventure " + p.knomee.progress + "/5 · stopped at “" + p.knomee.stalledAt + "” " + p.knomee.stalledDaysAgo + " days ago")}${chip("hubspot", "Opened " + p.crm.emailsOpened + " emails")}</div>
-          <div class="small" style="margin-top:4px">Send: <b>${esc(t.title)}</b></div>
-        </div><div>${U.actions([{ label: "Preview email", act: "draft", arg: p.id, primary: true }])}</div></div>`;
+          <div class="nm">${esc(p.name)}</div>
+          <div>${chip("knomee", k.progress ? "Check-in " + k.progress + "/5" : k.invitedDaysAgo ? "Invited " + E.ago(k.invitedDaysAgo) + ", not started" : "Not invited yet")}${p.crm.meeting ? chip("calendar", "Meeting booked") : chip("hubspot", "Opened " + p.crm.emailsOpened + " emails")}</div>
+          <div style="margin-top:6px">${B.play(t)}</div>
+        </div><div>${U.actions([{ label: "Draft it", act: "draft", arg: p.id, primary: true }])}</div></div>`;
     }).join("");
   };
 
@@ -117,8 +117,8 @@ window.KA = window.KA || {};
   B.convertBars = () => {
     const st = E.stats(), max = Math.max(st.withK.days, st.without.days);
     return `<div class="bars" role="img" aria-label="Median days to convert: ${st.withK.days} with Knomee, ${st.without.days} without">
-        <div class="bar-row"><span>Finished Knomee first</span><span class="bar-track"><span class="bar" style="width:${(st.withK.days / max) * 70}%" title="${st.withK.days} days median (${st.withK.won} clients won)"></span><span class="bar-val">${st.withK.days} days</span></span></div>
-        <div class="bar-row"><span>Without Knomee</span><span class="bar-track"><span class="bar muted" style="width:${(st.without.days / max) * 70}%" title="${st.without.days} days median (${st.without.won} clients won)"></span><span class="bar-val">${st.without.days} days</span></span></div>
+        <div class="bar-row"><span>Check-in before meeting 1</span><span class="bar-track"><span class="bar" style="width:${(st.withK.days / max) * 70}%" title="${st.withK.days} days median (${st.withK.won} clients won)"></span><span class="bar-val">${st.withK.days} days</span></span></div>
+        <div class="bar-row"><span>No check-in</span><span class="bar-track"><span class="bar muted" style="width:${(st.without.days / max) * 70}%" title="${st.without.days} days median (${st.without.won} clients won)"></span><span class="bar-val">${st.without.days} days</span></span></div>
       </div>
       <p class="small muted">Median days to sign. Win rate ${st.withK.rate}% vs ${st.without.rate}%.</p>`;
   };
@@ -130,7 +130,7 @@ window.KA = window.KA || {};
         <td class="nowrap"><span class="mini-bar" style="width:${(n.rate / maxRate) * 70}px" title="${n.won} of ${n.n} converted"></span>${n.rate}%</td>
         <td class="num">${n.won ? n.days : "–"}</td><td class="num">${n.won ? E.money(n.assets) : "–"}</td></tr>`).join("")}
       </tbody></table>
-      <p class="small" style="margin-top:8px">${KA.icon("house")} <b>Both partners</b> did Knomee: <b>${st.both.days} days</b>. One: ${st.single.days}.</p>`;
+      <p class="small" style="margin-top:8px">${KA.icon("house")} <b>Both partners</b> took the check-in: <b>${st.both.days} days</b>. One: ${st.single.days}.</p>`;
   };
 
   B.pipeline = () => {
@@ -145,7 +145,7 @@ window.KA = window.KA || {};
   B.kqWhy = (p) => {
     const k = p.knomee;
     const bar = (l, v) => `<div class="bar-row"><span>${l}</span><span class="bar-track"><span class="bar" style="width:${v * 0.7}%"></span><span class="bar-val">${v}</span></span></div>`;
-    return `<p>${esc(p.first)}'s Knomee Quotient is <b>${k.kq}</b>, the average of three parts built from the answers in the Adventures:</p>
+    return `<p>${esc(p.first)}'s Knomee Quotient is <b>${k.kq}</b>, the average of three parts built from the answers in the check-in:</p>
       <div class="bars">${bar("Intent: wants to act", k.intent)}${bar("Clarity: knows what they want", k.clarity)}${bar("Receptivity: open to an advisor", k.receptivity)}</div>`;
   };
 
@@ -153,25 +153,16 @@ window.KA = window.KA || {};
   KA.drafts = {
     build(id) {
       const p = E.person(id), me = KA.CONFIG.advisor.first, k = p.knomee;
-      if (k.progress < 5) return {
-        to: p.name, subject: "You're halfway there",
-        body: `Hi ${p.first},\n\nYou made it through the first two parts of your Knomee experience. Thank you! One thing you shared stuck with me: "${k.goals[0].t.toLowerCase()}". That's exactly the kind of goal worth planning around before the wedding, not after.\n\nThe next part ("Future You") takes about 6 minutes, and it's the piece that lets me come to our first conversation with ideas that are actually about you two.\n\n[Continue where you left off]\n\nWarmly,\n${me}`,
+      const v = { "First Name": p.first, "Advisor Name": me, "Firm Name": KA.CONFIG.firm, Link: "acme.com/checkin" };
+      const fill = (key) => { const t = KA.DATA.samples[key]; return { to: p.name, subject: KA.fill(t.subject, v), body: KA.fill(t.body, v) }; };
+      if (!k.progress || k.progress < 5) return fill(p.crm.meeting ? "hot-email" : "warm-nurture");
+      if (k.kq < 40) return {
+        to: p.name, subject: "Something useful, no strings",
+        body: `Hi ${p.first},\n\nThank you for taking the check-in. You wrote: "${k.concern}" You're far from alone in that.\n\nOnce a month I send a short, plain-words note on one money question. Want me to add you? No meeting needed.\n\nBest,\n${me}`,
       };
-      if (p.crm.lastTouchDaysAgo >= 14) return {
-        to: p.name, subject: "Your lake-house plan (as promised)",
-        body: `Hi ${p.first},\n\nI owe you the lake-house analysis I promised. Sorry it took longer than I said. Here's the short version:\n\n• A Door County place in the range you mentioned looks doable within 3 years.\n• It doesn't require touching your retirement accounts if we adjust how the practice pays you.\n• The bigger unlock is the goal you shared: a practice that runs without you two days a week. That's what makes the lake house a life, not just a property.\n\nI've attached the one-page analysis. Could we take 30 minutes next week to walk through it?\n\nBest,\n${me}`,
-      };
-      if (k.kq < 60) return {
-        to: p.name, subject: "A simple way to see where it all goes",
-        body: `Hi ${p.first},\n\nThanks for doing the Knomee experience. You mentioned that spending "crept up" and it's hard to see where it goes. You're far from alone in that.\n\nHere's a one-page guide we use with families to get cash flow clear in about 20 minutes. No meeting needed. If it's useful and you'd like a second pair of eyes, I'm here.\n\nBest,\n${me}`,
-      };
-      const ref = p.crm.referredBy ? ` ${p.crm.referredBy.replace(/ \(.*\)/, "").replace(/^the /, "The ")} thought we should meet, and` : "";
-      const lead = p.knomee.niche === "Confident Delegator"
-        ? `you said you'd like someone to "just own it". That's exactly how I like to work.`
-        : `what you shared about "${k.goals[0].t.toLowerCase()}" is the kind of goal I love helping with.`;
       return {
-        to: p.name, subject: "Great to e-meet you",
-        body: `Hi ${p.first},\n\nThank you for completing your Knomee experience.${ref} after reading your results, ${lead}\n\n${(k.lifeEvents || []).find((e) => /401/.test(e.e)) ? "One quick, practical thing I can take off your plate right away: consolidating your old 401(k)s. We handle the paperwork end-to-end.\n\n" : ""}Would a 20-minute call this week work? Here are two times: [Wed 5:15] [Thu 12:30]\n\nBest,\n${me}`,
+        to: p.name, subject: "What you shared",
+        body: `Hi ${p.first},\n\nThank you for taking the check-in. One thing you wrote stayed with me: "${k.concern}"\n\n${k.goals[0] ? `"${k.goals[0].t}" is exactly the kind of goal I like to plan around, and the first step is usually smaller than it looks.\n\n` : ""}Would 20 minutes this week work? I'll come with ideas that are about you, not a generic plan.\n\nBest,\n${me}`,
       };
     },
   };
@@ -193,31 +184,35 @@ window.KA = window.KA || {};
     { id: "settings-threshold", re: /\b(set|change|raise|lower|only|above|over|at least|move)\b/, test: (t) => /\d{2}/.test(t) && /kq|threshold|readiness|ready/.test(t), run(t) { const n = +(t.match(/\d{2}/) || [75])[0]; s().threshold = Math.max(50, Math.min(95, n)); save(); const r = E.readyToCall(); return `<p>Got it. I'll treat KQ <b>${s().threshold}+</b> as “ready”. That's ${r.length} household${r.length === 1 ? "" : "s"} right now:</p>${B.readyList(r, { noActions: true })}`; } },
     { id: "settings-focus", re: /(focus|prioriti[sz]e|lead with|show me more|more about|care (most )?about|most important)/, test: (t) => TOPIC_WORDS.some(([, r]) => r.test(t)), run(t) { const hit = TOPIC_WORDS.find(([, r]) => r.test(t)); const id = hit[0]; s().priorities = [id, ...s().priorities.filter((x) => x !== id)]; s().off = s().off.filter((x) => x !== id); save(); return `<p>Updated. <b>${esc(label(id))}</b> now leads your morning brief. Your order is: ${E.activePriorities().slice(0, 4).map((i) => esc(i.short)).join(" → ")}.</p>`; } },
     { id: "snooze", re: /remind me|snooze|later|tomorrow|not now/, run() { return `<p>OK. I'll bring this back tomorrow at 9:00 AM, unless something changes first (a reply, a new Knomee result).</p>`; } },
-    { id: "referral", re: /wallace|referr|who sent|introduc/, run() { const p = E.person("marcus"); return `<p>From your HubSpot notes on ${esc(p.name)} ${chip("hubspot")}:</p><div class="quote">${esc(p.crm.notes[0].replace(/^Referral from [^:]+: /, ""))}</div><p class="small">The Wallaces have been clients for 4 years. A quick thank-you to them after you speak with Marcus keeps the referral loop warm.</p>`; } },
+    { id: "source", re: /where did|came from|come from|source|webinar|referr/, test: (t, who) => who.length > 0, run(t, who) { const p = who[0]; return `<p><b>${esc(p.name)}</b> came from ${esc(p.crm.source)} ${chip("hubspot")}.</p>${p.crm.notes[0] ? `<div class="quote">${esc(p.crm.notes[0])}</div>` : ""}`; } },
+    { id: "play", re: /what (should|do|can) i send|what to send|which play|what play|toolkit|playbook|\bplays?\b/, run(t, who) {
+        if (!who.length) return `<p>Who hasn't finished the check-in, and the play I'd send from the Acme toolkit:</p>${B.activation()}`;
+        const p = who[0], tk = E.toolkitFor(p), d = KA.drafts.build(p.id);
+        return `<p>For <b>${esc(p.name)}</b>:</p>${B.play(tk)}<div class="mail-prev"><b>${esc(d.subject)}</b><span>${esc(d.body.split("\n\n")[1] || "")}</span></div>${U.actions([{ label: "Draft it", act: "draft", arg: p.id, primary: true }, { label: "Open in HubSpot", act: "open", arg: p.id }])}`; } },
     { id: "their-questions", re: /what did (they|he|she|\w+) ask|questions (they|he|she) asked|asked in knomee|their questions/, run(t, who) {
         const hid = who[0] ? who[0].household : (E.meetingsToday()[0] || {}).id; const m = E.members(hid);
         const qs = m.flatMap((p) => p.knomee.questions.map((q) => `<li>${esc(p.first)}: “${esc(q)}”</li>`)).join("");
-        return `<p>Questions ${esc(E.householdName(hid))} asked inside their Knomee Adventures ${chip("knomee")}:</p><ul>${qs || "<li>None yet</li>"}</ul><p class="small">Answering their own question in the first 10 minutes is the fastest way to build trust.</p>`; } },
+        return `<p>Questions ${esc(E.householdName(hid))} asked in their Knomee check-in ${chip("knomee")}:</p><ul>${qs || "<li>None yet</li>"}</ul><p class="small">Answering their own question in the first 10 minutes is the fastest way to build trust.</p>`; } },
     { id: "log-notes", re: /log (my )?(meeting )?notes|after the meeting/, run() { return `<p>Sure. After the meeting, just tell me (or forward your notetaker's summary) and I'll:</p><ul><li>file a clean summary on the deal in HubSpot,</li><li>pull out any <b>promises you made</b> and turn them into tasks with due dates,</li><li>update their Knomee profile if something changed (new goal, life event).</li></ul><p class="small muted">${s().writeBack === "ask" ? "You've asked me to check with you before writing to the CRM, so you'll get a preview first." : "You've allowed me to log notes automatically."}</p>`; } },
     { id: "draft", re: /\b(draft|write|compose|email|text|message)\b/, test: (t, who) => who.length > 0, run(t, who) { const id = who[0].id; setTimeout(() => KA.crm.compose(id, KA.drafts.build(id)), 300); return `<p>Draft for ${esc(who[0].first)} is open in HubSpot.</p>`; } },
-    { id: "kq-why", re: /why.*(kq|score|ready|high|low)|kq.*(mean|built|calculated)|how is .*(kq|score)/, run(t, who) { const p = who[0] || E.person("marcus"); return B.kqWhy(p); } },
+    { id: "kq-why", re: /why.*(kq|score|ready|high|low)|kq.*(mean|built|calculated)|how is .*(kq|score)/, run(t, who) { const p = who.find((x) => x.knomee.kq) || E.person("emma"); return B.kqWhy(p); } },
     { id: "prep", re: /prep|brief|before (my|the|our) (call|meeting)|meeting with|get ready/, run(t, who) {
         const hid = who[0] ? who[0].household : (E.meetingsToday()[0] || {}).id;
         return hid ? B.meetingBrief(hid) : "<p>You have no meetings with prospects today.</p>"; } },
     { id: "compare", re: /compar|household|partner|couple|spouse|both of them|husband|wife/, run(t, who) {
         const hh = who.find((p) => E.members(p.household).length > 1);
         if (hh) { const c = E.compareHousehold(hh.household); return `<p><b>${esc(E.householdName(hh.household))}</b>: aligned on ${c.agreeCount} of ${c.rows.length} things.</p>${B.compare(hh.household)}<p class="small" style="margin-top:8px">Where they differ is where the conversation is. Ask each partner separately before showing numbers.</p>`; }
-        return `<p>Here's how your household groups compare (last 12 months):</p>${B.groups()}<p class="small" style="margin-top:6px">Ask “compare the Ramans” or “compare Sofia and Luca” to see partners side by side.</p>`; } },
+        return `<p>Here's how your household groups compare (last 12 months):</p>${B.groups()}<p class="small" style="margin-top:6px">Ask “compare the Deans” to see a household side by side.</p>`; } },
     { id: "handoff", re: /handoff|hand.?off|salesforce|onboard|closed|signed/, run() { setTimeout(() => KA.crm.sfList(), 500); return `<p>Your households in Salesforce are open.</p>`; } },
     { id: "cold", re: /cold|slipp|haven.?t (talked|contacted|heard|called)|forgot|follow.?up|promis/, run() { return `<p>These ready prospects are slipping:</p>${B.cold()}`; } },
-    { id: "convert", re: /time to convert|how long|convert faster|conversion|speed|days to|close faster|how fast/, run() { const st = E.stats(); return `<p>In your practice, prospects who finish Knomee before the first meeting become clients <b>${st.faster}% faster</b>:</p>${B.convertBars()}<p class="small">Fastest sources: ${st.sources.slice(0, 2).map((x) => esc(x.source) + " (" + x.days + " days)").join(", ")}.</p>`; } },
-    { id: "activation", re: /what should i send|content|toolkit|finish|unfinished|halfway|didn.?t finish|nudge|adventure/, run() { return `<p>These prospects started Knomee but didn't finish. Here's what I'd send, from the Activation toolkit:</p>${B.activation()}`; } },
+    { id: "convert", re: /time to convert|how long|convert faster|conversion|speed|days to|close faster|how fast/, run() { const st = E.stats(); return `<p>In your practice, prospects who take the check-in before the first meeting become clients <b>${st.faster}% faster</b>:</p>${B.convertBars()}<p class="small">Fastest sources: ${st.sources.slice(0, 2).map((x) => esc(x.source) + " (" + x.days + " days)").join(", ")}.</p>`; } },
+    { id: "activation", re: /content|finish|unfinished|halfway|didn.?t (finish|start)|not started|nudge|check.?in|adventure/, run() { return `<p>Who hasn't finished the check-in, and the play I'd send from the Acme toolkit:</p>${B.activation()}`; } },
     { id: "pipeline", re: /pipeline|forecast|aum|new assets|quarter|expect|revenue/, run() { return B.pipeline(); } },
     { id: "events", re: /life event|money in motion|event|inherit|selling|sale|baby|retir|divorce|job change/, run() { return `<p>Life events and money in motion across your prospects:</p>${B.events()}`; } },
     { id: "niche", re: /niche|target|marketing|campaign|\bads?\b|linkedin|best prospects|which prospects|what kind of/, run() { const st = E.stats(); return `<p>Your best-converting groups are <b>${esc(st.niches[0].niche)}</b> and <b>${esc(st.niches[1].niche)}</b>. That's who your next LinkedIn campaign should speak to.</p>${B.groups()}`; } },
     { id: "profile", re: /.*/, test: (t, who) => who.length > 0, run(t, who) { return B.profile(who[0]); } },
     { id: "ready", re: /who.*(call|reach|contact|talk)|ready|priorit|today|focus|first|hot/, run() { return `<p>Call these first. Ready, and you haven't spoken yet:</p>${B.readyList(E.readyToCall())}`; } },
-    { id: "help", re: /help|what can you|how do you work|who are you|what do you do/, run() { return `<p>I join what Knomee learns (readiness, goals, life events, in their own words) with your HubSpot and Salesforce data, then tell you <b>who</b> to talk to, <b>why now</b> and <b>what to say</b>. Try:</p><ul><li>Who should I call today?</li><li>Compare the Ramans</li><li>How long does it take to convert?</li><li>Who's going cold?</li><li>Stop real-time alerts</li></ul>`; } },
+    { id: "help", re: /help|what can you|how do you work|who are you|what do you do/, run() { return `<p>I join what Knomee learns (readiness, goals, life events, in their own words) with your HubSpot and Salesforce data, then tell you <b>who</b> to talk to, <b>why now</b> and <b>what to say</b>. Try:</p><ul><li>Who should I call today?</li><li>What should I send Anna?</li><li>Compare the Deans</li><li>How long does it take to convert?</li><li>Stop real-time alerts</li></ul>`; } },
   ];
 
   KA.chat = {

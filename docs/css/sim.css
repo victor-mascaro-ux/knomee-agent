@@ -995,3 +995,86 @@ body.commenting .comment-banner { display: block; }
 .slack .nd-b:hover { background: rgba(232, 232, 232, .06); }
 .slack .nd-b.pri { border-color: #007a5a; background: #007a5a; color: #fff; }
 .slack .nd-b.pri:hover { background: #148567; }
+
+/* ---------- Toolkit plays, texts and custom follow-ups (chat) ---------- */
+.src.jump { color: #f4b860; }
+.src.toolkit { color: #9fb8e8; }
+.src.texting { color: #7bd69b; }
+.sk.teams .src.jump { color: #a35a00; }
+.sk.teams .src.toolkit { color: #1c3f6e; }
+.sk.teams .src.texting { color: #15803d; }
+
+.play { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 0 0 8px; padding: 3px 9px 3px 3px; border-radius: 999px; background: rgba(159, 184, 232, .12); color: #c7d6f3; font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.play span { padding: 1px 7px; border-radius: 999px; background: #1c3f6e; color: #fff; font-size: 11px; }
+.play:hover { background: rgba(159, 184, 232, .2); }
+.sk.teams .play { background: #eef2f8; color: #1c3f6e; }
+.sk.teams .play:hover { background: #e2e9f4; }
+
+.sms { max-width: 360px; margin: 2px 0 2px; padding: 10px 12px 9px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); }
+.sms-h { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; font-size: 12px; color: rgb(171, 171, 173); }
+.sms-h svg { width: 14px; height: 14px; flex: none; }
+.sms-h b { color: rgb(209, 210, 211); }
+.sms-b { margin: 0 0 0 auto; max-width: 92%; padding: 8px 11px; border-radius: 16px 16px 4px 16px; background: #0a84ff; color: #fff; font-size: 13.5px; line-height: 1.4; animation: sms-in .45s cubic-bezier(.2, .9, .3, 1.2) both .15s; transform-origin: 100% 100%; }
+.sms-b u { text-underline-offset: 2px; }
+.sms-f { margin-top: 5px; text-align: right; font-size: 11px; color: rgb(171, 171, 173); }
+@keyframes sms-in { from { opacity: 0; transform: scale(.85) translateY(6px); } to { opacity: 1; transform: none; } }
+.sk.teams .sms { background: #fafafa; border-color: #ececec; }
+.sk.teams .sms-h, .sk.teams .sms-f { color: #616161; }
+.sk.teams .sms-h b { color: #242424; }
+
+.mail-prev { display: grid; gap: 3px; margin: 2px 0; padding: 9px 11px; border-left: 3px solid #9fb8e8; border-radius: 0 8px 8px 0; background: rgba(255, 255, 255, .04); font-size: 13.5px; line-height: 1.45; }
+.mail-prev b { color: #fff; }
+.mail-prev span { color: rgb(209, 210, 211); }
+.sk.teams .mail-prev { border-left-color: #1c3f6e; background: #f7f9fc; }
+.sk.teams .mail-prev b { color: #242424; }
+.sk.teams .mail-prev span { color: #424242; }
+
+.mplay { padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+.mplay:first-child { padding-top: 0; border-top: 0; }
+.mp-who { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
+.mp-who b { color: #fff; font-size: 14.5px; }
+.mp-av { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(135deg, #0f4a3a, #16897a); color: #fff; font-size: 9.5px; font-weight: 700; }
+.sk.teams .mplay { border-color: #f0f0f0; }
+.sk.teams .mp-who b { color: #242424; }
+
+.angles { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+.angles button { height: 28px; display: inline-flex; align-items: center; gap: 5px; padding: 0 11px; border: 1px solid rgb(86, 88, 86); border-radius: 14px; background: transparent; color: rgb(209, 210, 211); font: 700 12.5px Lato, -apple-system, "Segoe UI", sans-serif; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.angles button:hover { border-color: #cfa1de; }
+.angles button[aria-selected="true"] { border-color: #cfa1de; background: rgba(207, 161, 222, .16); color: #fff; }
+.angles button:disabled { cursor: default; }
+.angles .star { color: #f2c744; }
+.angle-prev { display: grid; gap: 4px; padding: 10px 12px; border-radius: 8px; background: rgba(255, 255, 255, .05); font-size: 13.5px; line-height: 1.45; }
+.angle-prev.swap { animation: msg-in .3s ease both; }
+.angle-prev b { color: #fff; }
+.angle-prev p { margin: 0; color: rgb(209, 210, 211); }
+.angle-prev small { display: inline-flex; align-items: center; gap: 4px; color: #cfa1de; font-size: 11.5px; font-weight: 700; }
+.sk.teams .angles button { border-color: #d1d1d1; color: #242424; font-family: "Segoe UI", -apple-system, sans-serif; }
+.sk.teams .angles button[aria-selected="true"] { border-color: #5b5fc7; background: #ebebf8; color: #242424; }
+.sk.teams .angle-prev { background: #f7f2fc; }
+.sk.teams .angle-prev b { color: #240446; }
+.sk.teams .angle-prev p { color: #424242; }
+.sk.teams .angle-prev small { color: #7639a1; }
+
+.sk-att p.gap { display: flex; align-items: flex-start; gap: 6px; margin: 9px 0 0; padding: 7px 10px; border-radius: 6px; background: rgba(207, 161, 222, .12); font-size: 13.5px; }
+.sk-att p.gap svg { flex: none; margin-top: 2px; }
+.sk.teams .sk-att p.gap { background: #f7f2fc; color: #3b2a4f; }
+
+.kbtn { height: 30px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 4px; color: #cfa1de; font-size: 13px; font-weight: 700; text-decoration: none; }
+.kbtn:hover { background: rgba(207, 161, 222, .1); }
+.sk.teams .kbtn { color: #7639a1; }
+.sk.teams .kbtn:hover { background: #f7f2fc; }
+
+/* ---------- CRM additions ---------- */
+.hs-ok { margin-left: 4px; padding: 0 6px; border-radius: 3px; background: #e5f8f0; color: #00785a; font-size: 11px; font-weight: 600; }
+.sf-acts { list-style: none; margin: 0; padding: 0; display: grid; }
+.sf-acts li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 4px; border-bottom: 1px solid #f3f3f3; font-size: 13px; }
+.sf-acts li.new { animation: fill-in .45s ease both; background: linear-gradient(90deg, #f3eefb, transparent 70%); }
+.sf-acts .sf-aic { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #f3f2f2; color: #706e6b; }
+.sf-acts .sf-aic svg { width: 13px; height: 13px; }
+.sf-acts li > span:nth-child(2) { flex: 1; min-width: 0; }
+.sf-acts b { display: block; font-weight: 600; color: #181818; }
+.sf-acts small { display: block; font-size: 12px; color: #706e6b; }
+.sf-acts time { font-size: 11.5px; color: #706e6b; white-space: nowrap; }
+a.kn-from, a.kn-open { color: var(--kn-acc); text-decoration: none; }
+a.kn-from:hover, a.kn-open:hover { text-decoration: underline; }
+a.kn-from { font-weight: 500; }

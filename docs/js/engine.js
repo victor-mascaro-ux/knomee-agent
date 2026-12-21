@@ -51,7 +51,7 @@ window.KA = window.KA || {};
   E.isOpen = (p) => !p.crm.closedToday && p.crm.lifecycle !== "Customer";
   E.openHouseholds = () => [...new Set(D.prospects.filter(E.isOpen).map((p) => p.household))];
 
-  /* Find people mentioned in free text ("compare the Ramans", "Marcus"). */
+  /* Find people mentioned in free text ("compare the Deans", "Sarah"). */
   E.findMentioned = (text) => {
     const t = text.toLowerCase();
     const hits = [];
@@ -82,14 +82,14 @@ window.KA = window.KA || {};
         const p = h.lead, k = p.knomee, c = p.crm;
         let score = k.kq;
         const why = [{ src: "knomee", t: "KQ " + k.kq }];
-        if (k.completedDaysAgo <= 3) { score += 8; why.push({ src: "knomee", t: "Finished Adventure " + E.ago(k.completedDaysAgo) }); }
+        if (k.completedDaysAgo <= 3) { score += 8; why.push({ src: "knomee", t: "Finished the check-in " + E.ago(k.completedDaysAgo) }); }
         else if (k.completedDaysAgo <= 7) { score += 4; why.push({ src: "knomee", t: "Finished " + E.ago(k.completedDaysAgo) }); }
         const ev = (k.lifeEvents || []).find((e) => e.money);
         if (ev) { score += 6; why.push({ src: "knomee", t: "Money in motion" }); }
         if (/referral/i.test(c.source)) { score += 4; why.push({ src: "hubspot", t: "Referral" }); }
         if (!c.touches) { score += 3; why.push({ src: "hubspot", t: "No contact yet" }); }
         else why.push({ src: "hubspot", t: "Last touch " + E.ago(c.lastTouchDaysAgo) });
-        if (h.members.length > 1) why.push({ src: "knomee", t: "Both partners did Knomee" });
+        if (h.members.length > 1) why.push({ src: "knomee", t: "Both took the check-in" });
         return { ...h, score, why, p };
       })
       .sort((a, b) => b.score - a.score);
@@ -102,7 +102,7 @@ window.KA = window.KA || {};
       return { ...h, p: h.lead, promise };
     });
 
-  /* 3. Unfinished Adventures */
+  /* 3. Check-ins not finished */
   E.unfinished = () => D.prospects.filter((p) => E.isOpen(p) && p.knomee.progress < 5);
 
   /* 4. Life events / money in motion */
@@ -171,9 +171,8 @@ window.KA = window.KA || {};
 
   /* Activation toolkit recommendation for a stalled prospect */
   E.toolkitFor = (p) => {
-    if (p.knomee.progress < 5) return D.toolkit.find((t) => t.id === "halfway");
-    if (p.knomee.niche === "Cash Flow Stressed") return D.toolkit.find((t) => t.id === "cashflow");
-    return D.toolkit.find((t) => t.id === "video");
+    const k = p.knomee, id = k.progress < 5 ? (p.crm.meeting ? "hot-text" : "warm-nurture") : k.kq >= 70 ? "hot-follow" : k.kq >= 40 ? "warm-nurture" : "cold-edu";
+    return D.toolkit.find((t) => t.id === id);
   };
 
   /* Ordered, enabled priorities */

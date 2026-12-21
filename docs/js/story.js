@@ -15,11 +15,11 @@ window.KA = window.KA || {};
 
   const S = (KA.state = {
     platform: LS.get("ka_platform", "ms"),
-    settings: Object.assign({}, KA.DEFAULT_SETTINGS, { threshold: 70, writeBack: "ask", handoff: "ask", priorities: ["ready", "convert", "household", "cold", "meeting", "activation", "handoff"], off: [] }),
+    settings: Object.assign({}, KA.DEFAULT_SETTINGS, { threshold: 70, writeBack: "ask", handoff: "ask", invite: "text", priorities: ["ready", "checkin", "follow", "household", "cold", "convert", "handoff"], off: [] }),
     now: new Date(2026, 10, 30, 7, 18),
     auto: false, // never autoplay on load: Space or ▶ turns it on
     moment: "start",
-    count: { drafts: 0, logged: 0, households: 0, briefs: 0 },
+    count: { texts: 0, emails: 0, checkins: 0, logged: 0, households: 0, briefs: 0 },
   });
   const at = (m, d, h, min) => new Date(2026, m, d, h, min);
 
@@ -82,7 +82,7 @@ window.KA = window.KA || {};
       el.classList.add("cue");
       const onClick = (e) => {
         const b = opt.scope ? e.target.closest("button") : el;
-        if (!b || (opt.scope && !scope.contains(b)) || b.disabled) return;
+        if (!b || (opt.scope && (!scope.contains(b) || (b.dataset.act && b.dataset.act !== "story"))) || b.disabled) return;
         cleanup(); res(b);
       };
       const cleanup = () => { el.classList.remove("cue"); scope.removeEventListener("click", onClick); if (pend) clearTimeout(pend.timer); pend = null; nextBtn().classList.remove("ready"); guide.refresh(); };
@@ -114,24 +114,47 @@ window.KA = window.KA || {};
   }
 
   /* ---------------- Agent message helpers -------------------------- */
-  const btns = (list) => `<div class="sk-btns">${list.map((b) => `<button type="button" class="${b.pri ? "pri" : ""}" data-act="${b.act || "story"}" data-arg="${esc(b.arg || "")}" data-k="${esc(b.k || "")}">${esc(b.label)}</button>`).join("")}</div>`;
+  const D = KA.DATA;
+  const btns = (list) => `<div class="sk-btns">${list.map((b) => b.href
+    ? `<a class="kbtn" href="${esc(b.href)}" target="_blank" rel="noopener">${I("kmark", { size: 13 })}${esc(b.label)} ↗</a>`
+    : `<button type="button" class="${b.pri ? "pri" : ""}" data-act="${b.act || "story"}" data-arg="${esc(b.arg || "")}" data-k="${esc(b.k || "")}">${esc(b.label)}</button>`).join("")}</div>`;
   const facts = (rows) => `<dl class="facts">${rows.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${d}</dd>`).join("")}</dl>`;
   const card = (title, inner) => `<div class="sk-att"><div>${title ? `<h4>${title}</h4>` : ""}${inner}</div></div>`;
   const say = (html, o) => { live("chat"); return W.agent(html, o); };
   const q = (s) => `“${esc(s)}”`;
+  const status = (t) => { S.nowOver = t; guide.refresh(); };
 
-  async function draftAndSend(pid, btn, label) {
-    W.done(btn, label || "Drafted");
+  /* A toolkit play, named the way the firm's toolkit names it, linked to the open toolkit page */
+  const play = (id, how) => {
+    const t = D.toolkit.find((x) => x.id === id);
+    return `<a class="play" href="${esc(t.url)}" target="_blank" rel="noopener"><span>${esc(t.kit)}</span>${esc(t.lead)} · ${esc(t.title)}${how ? " · " + esc(how) : ""} ↗</a>`;
+  };
+  /* A text message, as it will arrive on their phone */
+  const sms = (to, num, text) => `<div class="sms"><div class="sms-h">${C.G.sms}<span>To <b>${esc(to)}</b> · ${esc(num)}</span></div>
+    <p class="sms-b">${esc(text).replace(/acme\.com\/checkin/, '<u>acme.com/checkin</u>')}</p><div class="sms-f">From your business line</div></div>`;
+  const vars = (first, extra) => Object.assign({ "First Name": first, "Advisor Name": KA.CONFIG.advisor.first, "Firm Name": KA.CONFIG.firm, Link: "acme.com/checkin" }, extra);
+
+  async function composeAndSend(pid, draft) {
     live("crm");
-    const draft = KA.drafts.build(pid);
     const c = C.compose(pid, draft);
     await c.typed;
     await arm(c.send, 2600);
     C.closeCompose();
     C.addEvent(pid, { kind: "email", title: "Email sent", subject: draft.subject, body: draft.body.split("\n").filter(Boolean)[1].slice(0, 140) + "…", by: "Alex Advisor" });
-    S.count.drafts++;
-    return draft;
+    S.count.emails++;
   }
+
+  const sarah = E.person("sarah"), watson = D.clients[0];
+
+  /* Five ways into Sarah's follow-up, each from her own answers. The first
+     matches her Top Action (lead with her Future You), so it's picked. */
+  const ANGLES = [
+    { tab: "Her vision", src: "Future You", subject: "Your first adventure", body: "Hi Sarah,\n\nThank you for this morning. You said you've worked since you were 13 and you're ready for some adventures. I've been thinking about that line since you left.\n\nThe life you described, near the people you love, traveling, staying active, is closer than it might feel. Before we meet again, I'll map out a wind-down from 2028, year by year, so you can see when the adventures start, not just whether they can.\n\nWould Tuesday at 11:00 work to walk through it together?\n\nWarmly,\nAlex" },
+    { tab: "Her worry", src: "Outlook", subject: "Protecting what matters first", body: "Hi Sarah,\n\nThank you for this morning. Something you shared before we met stayed with me: you want to be ready for whatever health brings, for you and for Vic.\n\nWe didn't get to it today, and it deserves its own time. On Tuesday I'll bring a simple view of what's already protected and what we'd put in place first, so it becomes one less thing to carry.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
+    { tab: "Her family", src: "Goals", subject: "College for both, and the years after", body: "Hi Sarah,\n\nThank you for this morning. You asked whether you can pay for college for both kids and still wind down from 2028. It's the right question, and I don't think the answer has to be one or the other.\n\nOn Tuesday I'll show you how both fit, with the trade-offs in plain words, so you and Vic can decide together.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
+    { tab: "Her independence", src: "Core Values", subject: "A plan that stays yours", body: "Hi Sarah,\n\nThank you for this morning. You named security, independence and simplicity as what matters most, and you've built a business on exactly those.\n\nSo here is my promise: one page, in plain words, and every decision still yours. On Tuesday I'll bring the first draft of that page, built around working less from 2028.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
+    { tab: "Peace of mind", src: "Financial Joy", subject: "Time with Vic, and the theater", body: "Hi Sarah,\n\nThank you for this morning. You said your favorite moments are time with Vic and nights at the theater. After forty years of work, those deserve a place in the plan, not whatever is left over.\n\nOn Tuesday I'll show you what you can set aside for them every year, so you can enjoy them without second-guessing.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
+  ];
 
   /* ---------------- The beats --------------------------------------- */
   const BEATS = [
@@ -140,9 +163,9 @@ window.KA = window.KA || {};
       async run() {
         await lapse(at(10, 30, 7, 25), 700);
         await say(`<p>Good morning, Alex. I'm set up for Acme Advisors.</p>
-          <div class="conn">${["knomee", "hubspot", "salesforce", "calendar"].map((s, i) => `<span class="src ${s}" style="--i:${i}">${esc(U.SRC[s])}<svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>`).join("")}</div>`);
-        await sleep(1700);
-        const picks = [["ready", "Who's ready to call"], ["convert", "Time to convert"], ["household", "Household comparison"], ["cold", "Going cold"], ["meeting", "Meeting prep"]];
+          <div class="conn">${["knomee", "hubspot", "salesforce", "calendar", "jump", "toolkit", "texting"].map((s, i) => `<span class="src ${s}" style="--i:${i}">${esc(U.SRC[s])}<svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>`).join("")}</div>`);
+        await sleep(2300);
+        const picks = [["ready", "Who's ready to call"], ["checkin", "Check-ins before meetings"], ["follow", "Follow-ups"], ["household", "Household reviews"], ["cold", "Going cold"]];
         const m = await say(`<p>What should I flag first?</p><div class="pick-row">${picks.map(([id, l]) => `<button type="button" class="pick" data-pick="${id}" aria-pressed="false"><span class="no"></span>${esc(l)}</button>`).join("")}</div>${btns([{ k: "save", label: "Save", pri: true }])}`);
         const order = [];
         const paint = () => m.querySelectorAll("[data-pick]").forEach((b) => { const i = order.indexOf(b.dataset.pick); b.setAttribute("aria-pressed", i >= 0); b.querySelector(".no").textContent = i >= 0 ? i + 1 : ""; });
@@ -156,10 +179,10 @@ window.KA = window.KA || {};
           hint: "Pick 3, then Save",
           before: async () => {
             if (order.length) return;
-            for (const id of ["ready", "household", "convert"]) { m.querySelector(`[data-pick="${id}"]`).click(); await sleep(380); }
+            for (const id of ["checkin", "follow", "household"]) { m.querySelector(`[data-pick="${id}"]`).click(); await sleep(380); }
           },
         });
-        if (!order.length) order.push("ready", "convert", "household");
+        if (!order.length) order.push("checkin", "follow", "household");
         S.settings.priorities = order.concat(S.settings.priorities.filter((x) => !order.includes(x)));
         m.querySelectorAll("[data-pick]").forEach((b) => (b.disabled = true));
         W.done(save, "Saved");
@@ -176,122 +199,103 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "marcus-ready", name: "Marcus finishes Knomee", now: "Marcus just finished Knomee.",
+      id: "sarah-books", name: "Sarah books, the check-in goes by text", now: "Sarah booked an intro call.",
       async run() {
         await sleep(500);
-        await lapse(at(10, 30, 8, 55));
+        await lapse(at(10, 30, 8, 40));
         live("crm");
-        C.setKQ("marcus", 91, 5);
-        C.addEvent("marcus", { kind: "knomee", title: "Finished Knomee · KQ 91", body: "Confident Delegator" });
-        W.notify("Knomee", "Marcus Bell finished Knomee. KQ 91, ready now.");
-        await sleep(900);
-        const m = await say(`<p><b>Marcus Bell</b> just finished Knomee. ${U.kq(91)}</p>` + card("Marcus Bell · Anesthesiologist",
-          facts([["In their words", q("I'm good at my job, not at this. I want someone to just own it.")], ["Money in motion", "2 old 401(k)s, about $900K"], ["Referred by", "The Wallaces, clients for 4 years"]]) +
-          btns([{ k: "draft", label: "Draft intro email", pri: true }, { act: "open", arg: "marcus", label: "Open in HubSpot" }])), { reads: ["knomee", "hubspot"], rate: "marcus-ready" });
-        const b = m.querySelector('[data-k="draft"]');
-        await arm(b, 6500);
-        await draftAndSend("marcus", b);
-        C.moveDeal("bell", "Contacted");
-      },
-    },
-    {
-      id: "marcus-reply", name: "Marcus replies", now: "Marcus replied.",
-      async run() {
-        await sleep(900);
-        await lapse(at(10, 30, 11, 40));
-        live("crm");
-        C.addEvent("marcus", { kind: "reply", title: "Email reply · Marcus Bell", subject: "Re: Great to e-meet you", body: "Thursday 12:30 works. Jamie will join us." });
-        await sleep(700);
-        const m = await say(`<p><b>Marcus replied:</b> ${q("Thursday 12:30 works. Jamie will join us.")}</p>${btns([{ k: "book", label: "Book it, invite Jamie to Knomee", pri: true }, { k: "book-only", label: "Just book it" }])}`, { reads: ["hubspot", "calendar"] });
-        const b = await arm(m.querySelector('[data-k="book"]'), 5200, { scope: m.querySelector(".sk-btns") });
-        W.done(b, b.dataset.k === "book" ? "Booked, Jamie invited" : "Booked");
-        live("crm");
-        C.addEvent("marcus", { kind: "meet", title: "Meeting booked · Thu, Dec 3, 12:30 PM", body: "Marcus & Jamie Bell · 60 min · Zoom", by: "Knomee" });
-        if (b.dataset.k === "book") C.addEvent("marcus", { kind: "email", title: "Knomee invite sent · Jamie Bell", subject: "Planning as a couple", body: "Jamie's own Knomee link, so you both come to Thursday's meeting ready.", by: "Knomee" });
-        S.count.logged += b.dataset.k === "book" ? 2 : 1;
-        C.moveDeal("bell", "Meeting");
-        W.addTo(m, `<div class="cal-chip">${I("calendar", { size: 15 })}<b>Thu, Dec 3 · 12:30 PM</b><span>Marcus & Jamie Bell</span></div>`);
-        await hold(3800, b.dataset.k === "book" ? "Bells booked for Thursday. Jamie invited." : "Bells booked for Thursday.");
-      },
-    },
-    {
-      id: "aisha-cold", name: "Aisha going cold", now: "Aisha is going cold.",
-      async run() {
-        await lapse(at(11, 1, 9, 5));
-        live("crm"); C.board();
-        await sleep(2300);
-        const m = await say(`<p><b>Aisha Okafor</b> hasn't heard from you in 19 days. ${U.kq(78)}</p>` + card("", facts([["You promised", "The lake-house analysis"], ["They want", "A lake house in Door County"]]) + btns([{ k: "draft", label: "Review draft", pri: true }, { act: "open", arg: "aisha", label: "Open in HubSpot" }])), { reads: ["hubspot", "knomee"], rate: "aisha-cold" });
-        const b = m.querySelector('[data-k="draft"]');
-        await arm(b, 6000);
-        await draftAndSend("aisha", b, "Reviewed");
-        C.moveDeal("okafor", "Proposal");
+        C.addEvent("sarah", { kind: "meet", title: "Meeting booked · Thu, Dec 3, 11:00 AM", body: "Booked on acme.com after the webinar · 45 min · Zoom" });
+        C.moveDeal("mitchell", "Meeting");
+        W.notify("Knomee", "Sarah Mitchell booked an intro call for Thursday.");
         await sleep(1200);
+        const v = vars("Sarah", { "How You Met": "at last week's webinar" });
+        const text = KA.fill(D.samples["hot-text"], v);
+        const e = D.samples["hot-email"], mail = { subject: KA.fill(e.subject, v), body: KA.fill(e.body, v) };
+        const byEmail = S.settings.invite === "email";
+        const m = await say(`<p><b>Sarah Mitchell</b> booked an intro call: Thu, 11:00. No check-in yet.</p>` + card("", byEmail
+          ? play("hot-email") + `<div class="mail-prev"><b>${esc(mail.subject)}</b><span>${esc(mail.body.split("\n\n")[1])}</span></div>` + btns([{ k: "email", label: "Write email", pri: true }, { k: "text", label: "Send as text instead" }, { act: "open", arg: "sarah", label: "Open in HubSpot" }])
+          : play("hot-text") + sms("Sarah Mitchell", sarah.phone, text) + btns([{ k: "text", label: "Send text", pri: true }, { k: "email", label: "Send as email instead" }, { act: "open", arg: "sarah", label: "Open in HubSpot" }])), { reads: ["calendar", "hubspot", "toolkit"], rate: "sarah-text" });
+        const b = await arm(m.querySelector(byEmail ? '[data-k="email"]' : '[data-k="text"]'), 6500, { scope: m.querySelector(".sk-btns") });
+        KA.fb.send("action", { action: "check-in invite channel", detail: b.dataset.k });
+        if (b.dataset.k === "text") {
+          W.done(b, "Sent");
+          live("crm");
+          if (C.view.pid !== "sarah") C.open("sarah");
+          C.addEvent("sarah", { kind: "text", title: "Text sent · from your business line", body: text, by: "Alex Advisor" });
+          S.count.texts++;
+        } else {
+          W.done(b, "Drafted");
+          await composeAndSend("sarah", mail);
+        }
+        await hold(3600, b.dataset.k === "text" ? "Check-in text sent to Sarah." : "Check-in email sent to Sarah.");
       },
     },
     {
-      id: "hannah-nudge", name: "Hannah's unfinished Adventure", now: "Hannah stopped Knomee halfway.",
+      id: "sarah-done", name: "Sarah finishes her check-in", now: "Sarah replied.",
       async run() {
-        await lapse(at(11, 2, 15, 0));
-        const m = await say(`<p><b>Hannah Kim</b> stopped Knomee at “Future You” 9 days ago. ${U.kq(64, true)}</p>${btns([{ k: "draft", label: "Preview nudge", pri: true }, { act: "open", arg: "hannah", label: "Open in HubSpot" }])}`, { reads: ["knomee", "hubspot"], rate: "hannah-nudge" });
-        const b = m.querySelector('[data-k="draft"]');
-        await arm(b, 5200);
-        await draftAndSend("hannah", b, "Previewed");
-        await sleep(1000);
-      },
-    },
-    {
-      id: "hannah-done", name: "Hannah finishes", now: "Hannah finished and booked.",
-      async run() {
-        await lapse(at(11, 3, 9, 15));
+        const byText = FEEDHAS("sarah", "text");
+        await lapse(at(10, 30, byText ? 8 : 13, byText ? 49 : 5));
         live("crm");
-        C.setKQ("hannah", 71, 5);
-        C.addEvent("hannah", { kind: "knomee", title: "Finished Knomee · KQ 71", body: "Lifestyle Designer" });
-        C.addEvent("hannah", { kind: "meet", title: "Meeting booked · Mon, Dec 7, 4:00 PM", body: "Booked from the Knomee results page" });
-        C.moveDeal("kim", "Meeting");
-        W.notify("Knomee", "Hannah Kim finished Knomee and booked a call.");
-        await say(`<p><b>Hannah Kim</b> finished Knomee ${U.kq(71)} and booked Monday, 4:00 PM.</p>`, { reads: ["knomee", "calendar"] });
-        await hold(4200);
+        if (C.view.pid !== "sarah") C.open("sarah");
+        if (byText) {
+          C.addEvent("sarah", { kind: "textin", title: "Text reply · Sarah Mitchell", body: "Thanks Alex! Doing it now." });
+          await hold(2800, "Sarah replied in 9 minutes.");
+        }
+        await lapse(at(10, 30, byText ? 8 : 13, byText ? 57 : 13));
+        status("Sarah finished her check-in.");
+        C.setKQ("sarah", 81, 5);
+        C.addEvent("sarah", { kind: "knomee", title: "Finished the check-in · KQ 81", body: "8 minutes · Ready Now" });
+        W.notify("Knomee", "Sarah Mitchell finished her check-in. KQ 81, ready now.");
+        S.count.checkins++;
+        await sleep(1000);
+        await say(`<p><b>Sarah Mitchell</b> finished her check-in in 8 minutes. ${U.kq(81)}</p>` + card("Sarah Mitchell · Business owner", facts([
+          ["In her words", q(sarah.knomee.concern)],
+          ["Her question", q(sarah.knomee.questions[0])],
+          ["Tuesday's reminder", "Skipped. She's done."],
+        ]) + btns([{ act: "open", arg: "sarah", label: "Open in HubSpot" }, { href: sarah.knomeeUrl, label: "Open in Knomee" }])), { reads: ["knomee", "hubspot"], rate: "sarah-done" });
+        await hold(5600);
       },
     },
     {
-      id: "marcus-brief", name: "Brief before the Bell meeting", now: "Bell meeting in 30 minutes.",
+      id: "sarah-brief", name: "Brief before Sarah's meeting", now: "Sarah's meeting is in 30 minutes.",
       async run() {
-        await lapse(at(11, 3, 12, 0));
-        C.open("marcus");
-        const m = await say(`<p><b>Marcus & Jamie Bell</b> at 12:30.</p>` + card(`${I("calendar", { size: 15 })} Your brief`, facts([
-          ["Open with", q("What would you like completely off your plate?")],
-          ["Offer", "Handle the 401(k) rollover, end to end"],
-          ["Show", "One picture: college and retirement, funded together"],
-          ["Avoid", "Portfolio jargon"],
-          ["Jamie", "Knomee 3/5, in progress"],
-        ]) + btns([{ act: "open", arg: "marcus", label: "Open in HubSpot" }])), { reads: ["knomee", "hubspot", "calendar"], rate: "marcus-brief" });
+        await lapse(at(11, 3, 10, 30));
+        live("crm");
+        C.open("sarah");
+        await say(`<p><b>Sarah Mitchell</b> at 11:00.</p>` + card(`${I("calendar", { size: 15 })} Your brief`, facts([
+          ["Open with", q("You've worked since you were 13. Which adventure comes first?")],
+          ["She'll ask", q(sarah.knomee.questions[0])],
+          ["Ask gently", "Vic's health, and what to protect first"],
+          ["Say", "Security · independence · simplicity"],
+          ["Avoid", "Returns, products, jargon"],
+          ["Past meetings", `None ${U.chip("jump")}`],
+        ]) + btns([{ act: "open", arg: "sarah", label: "Open in HubSpot" }, { href: sarah.knomeeUrl, label: "Open Prospect Playbook" }])), { reads: ["calendar", "jump", "knomee", "hubspot"], rate: "sarah-brief" });
         S.count.briefs++;
-        void m;
         await hold(8000);
       },
     },
     {
-      id: "marcus-notes", name: "Meeting notes logged", now: "Bell meeting done.",
+      id: "sarah-notes", name: "Notes from Jump", now: "Sarah's meeting is done.",
       async run() {
-        await lapse(at(11, 3, 13, 40));
-        const note = "Wants it handled end to end. Rollover first. Jamie's priority: the kids' college. Next: one-page plan, then proposal.";
-        const tasks = [{ t: "Send 401(k) rollover paperwork", due: "Fri, Dec 4" }, { t: "One-page plan: college + retirement", due: "Tue, Dec 8" }, { t: "Remind Jamie to finish Knomee", due: "Mon, Dec 7" }];
+        await lapse(at(11, 3, 11, 52));
+        const note = "Wants to work less from 2028; the studio should run without her by then. College for both kids stays in the plan. Next: a work-optional plan, year by year.";
+        const tasks = [{ t: "Work-optional plan, year by year", due: "Tue, Dec 8" }, { t: "Health and care review: Sarah and Vic", due: "Tue, Dec 8" }, { t: "Invite Vic to his own check-in", due: "Fri, Dec 4" }];
+        const gap = "Her question about Vic's health didn't come up. It's on Tuesday's list.";
         const log = () => {
           live("crm");
-          if (C.view.pid !== "marcus") C.open("marcus");
-          C.addEvent("marcus", { kind: "note", title: "Meeting note · Bell intro", body: note, by: "Knomee" });
-          setTimeout(() => C.addEvent("marcus", { kind: "task", title: "3 tasks created", tasks, by: "Knomee" }), 500);
+          if (C.view.pid !== "sarah") C.open("sarah");
+          C.addEvent("sarah", { kind: "note", title: "Meeting note · Intro with Sarah", body: note, by: "Knomee" });
+          setTimeout(() => C.addEvent("sarah", { kind: "task", title: "3 tasks created", tasks, by: "Knomee" }), 500);
           S.count.logged += 4;
-          C.moveDeal("bell", "Proposal");
         };
-        const preview = card("Bell intro · notes", `<p>${esc(note)}</p><ul class="todo">${tasks.map((t) => `<li>${esc(t.t)} <span class="muted">${esc(t.due)}</span></li>`).join("")}</ul>`);
+        const preview = card(`Intro with Sarah · from ${U.SRC.jump}`, `<p>${esc(note)}</p><ul class="todo">${tasks.map((t) => `<li>${esc(t.t)} <span class="muted">${esc(t.due)}</span></li>`).join("")}</ul><p class="gap">${I("kmark", { size: 13 })}${esc(gap)}</p>`);
         if (S.settings.writeBack === "auto") {
-          await say(`<p>Logged your Bell meeting in HubSpot: 1 note, 3 tasks.</p>` + preview, { reads: ["notes", "hubspot"] });
+          await say(`<p>Logged Sarah's meeting in HubSpot: 1 note, 3 tasks.</p>` + preview, { reads: ["jump", "knomee", "hubspot"] });
           log();
-          await hold(5000, "Bell notes logged in HubSpot.");
+          await hold(5000, "Sarah's notes logged in HubSpot.");
           return;
         }
-        const m = await say(`<p>Your notes from the Bell meeting, ready for HubSpot:</p>` + preview + btns([{ k: "log", label: "Log to HubSpot", pri: true }, { k: "always", label: "Always log these" }]), { reads: ["notes", "hubspot"] });
+        const m = await say(`<p>Your notes from Sarah's meeting, ready for HubSpot:</p>` + preview + btns([{ k: "log", label: "Log to HubSpot", pri: true }, { k: "always", label: "Always log these" }]), { reads: ["jump", "knomee", "hubspot"] });
         const b = await arm(m.querySelector('[data-k="log"]'), 5800, { scope: m.querySelectorAll(".sk-btns")[0] });
         if (b.dataset.k === "always") { S.settings.writeBack = "auto"; W.settings(); KA.fb.send("settings", { change: "write-back from chat", writeBack: "auto" }); }
         W.done(b, "Logged");
@@ -300,115 +304,164 @@ window.KA = window.KA || {};
       },
     },
     {
-      id: "raman-compare", name: "Raman household comparison", now: "Ramans at 11: Priya vs. Dev.",
+      id: "sarah-follow", name: "A follow-up in her own words", now: "Time to follow up with Sarah.",
       async run() {
-        await lapse(at(11, 4, 10, 0));
-        live("crm"); C.board();
-        await sleep(2000);
-        const c = E.compareHousehold("raman");
-        const rows = c.rows.filter((r) => /KQ|risk|Work optional/.test(r.dim));
-        const table = `<table class="data"><thead><tr><th></th><th>Priya</th><th>Dev</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td class="dim">${esc(r.dim.replace("Readiness (KQ)", "KQ"))}</td><td>${esc(r.a)}</td><td>${esc(r.b)}</td><td>${r.agree ? '<span class="tag good">aligned</span>' : '<span class="tag warn">differs</span>'}</td></tr>`).join("")}</tbody></table>`;
-        await say(`<p><b>Raman household</b> at 11:00. Both did Knomee.</p>` + card("", table + facts([["Priya wants", "Work optional by 45"], ["Dev wants", "The family protected first"], ["Both want", "Kids' education, fully funded"], ["Open with", q("What is the acquisition money for?") + " Dev first."]]) + btns([{ act: "open", arg: "priya", label: "Open in HubSpot" }])), { reads: ["knomee", "hubspot"], rate: "raman-compare" });
-        S.count.briefs++;
-        await hold(9000);
+        await sleep(600);
+        status("Time to follow up with Sarah.");
+        const tabs = `<div class="angles" role="tablist">${ANGLES.map((a, i) => `<button type="button" role="tab" data-angle="${i}" aria-selected="${i === 0}">${i === 0 ? '<span class="star">★</span>' : ""}${esc(a.tab)}</button>`).join("")}</div>`;
+        const prev = (a) => `<div class="angle-prev"><b>${esc(a.subject)}</b><p>${esc(a.body.split("\n\n")[1])}</p><small>${I("kmark", { size: 11 })} From her ${esc(a.src)}</small></div>`;
+        const m = await say(`<p>Your follow-up to Sarah. Five ways in, each from her own answers:</p>` + card("", tabs + `<div class="angle-box">${prev(ANGLES[0])}</div>` +
+          btns([{ k: "write", label: "Write it", pri: true }, { act: "open", arg: "sarah", label: "Open in HubSpot" }])), { reads: ["knomee", "jump", "toolkit"], rate: "sarah-follow" });
+        let pick = 0;
+        m.querySelectorAll("[data-angle]").forEach((b) => b.addEventListener("click", () => {
+          pick = +b.dataset.angle;
+          m.querySelectorAll("[data-angle]").forEach((x) => x.setAttribute("aria-selected", x === b));
+          const box = m.querySelector(".angle-box");
+          box.innerHTML = prev(ANGLES[pick]);
+          box.firstElementChild.classList.add("swap");
+        }));
+        const w = m.querySelector('[data-k="write"]');
+        await arm(w, 6800, { hint: "Pick an angle, then Write it" });
+        m.querySelectorAll("[data-angle]").forEach((b) => (b.disabled = true));
+        W.done(w, "Written");
+        KA.fb.send("action", { action: "follow-up angle", detail: ANGLES[pick].tab });
+        await composeAndSend("sarah", { subject: ANGLES[pick].subject, body: ANGLES[pick].body });
+        C.moveDeal("mitchell", "Proposal");
+        await hold(3000, "Follow-up sent to Sarah.");
       },
     },
     {
-      id: "week-two", name: "The pipeline moves", now: "A week goes by.",
+      id: "watson-invites", name: "The Watsons' review invites", now: "The Watsons' review is in two weeks.",
       async run() {
-        if (C.view.page !== "board") { C.board(); await sleep(900); }
-        await lapse(at(11, 4, 14, 0));
-        C.addEvent("priya", { kind: "email", title: "Proposal sent", subject: "Your plan: protection first, then work-optional", by: "Alex Advisor" });
-        C.moveDeal("raman", "Proposal");
-        await sleep(1500);
-        await lapse(at(11, 7, 9, 0));
-        C.moveDeal("osei", "Meeting");
-        await sleep(1300);
-        await lapse(at(11, 9, 13, 12));
-      },
-    },
-    {
-      id: "bell-signed", name: "The Bells sign", now: "The Bells signed.", instant: true,
-      async run() {
-        if (C.view.page !== "board") { C.board(); await sleep(900); }
         live("crm");
-        C.moveDeal("bell", "Closed won");
-        W.notify("Knomee", "The Bells signed. $2.4M.");
+        if (C.view.page !== "board") { C.board(); await sleep(900); }
+        await lapse(at(11, 4, 8, 30));
+        C.moveDeal("rossi", "Meeting");
         await sleep(1600);
-        const days = Math.round((S.now - C.deal("bell").created) / 864e5);
-        const m = await say(`<p><b>The Bells signed.</b> $2.4M, ${days} days from first contact.</p><p>Set up their household in Salesforce?</p>${btns([{ k: "sf", label: "Set up in Salesforce", pri: true }, { k: "always", label: "Always do this" }])}`, { reads: ["hubspot", "knomee"], rate: "bell-handoff" });
-        const b = await arm(m.querySelector('[data-k="sf"]'), 5600, { scope: m.querySelector(".sk-btns") });
-        if (b.dataset.k === "always") { S.settings.handoff = "auto"; W.settings(); KA.fb.send("settings", { change: "handoff from chat", handoff: "auto" }); }
-        W.done(b, b.dataset.k === "always" ? "Always" : "Setting up");
+        await lapse(at(11, 4, 9, 0));
+        C.sfOpen("watson");
+        await sleep(1400);
+        const [em, se] = watson.members;
+        const inv = D.samples["eng-invite"];
+        const txt = KA.fill(D.samples["dis-annual-text"], vars("Sebastian", { Day: "the 18th" }));
+        const who = (p, tag, cls) => `<div class="mp-who"><span class="mp-av">${esc(p.name.split(" ").map((x) => x[0]).join(""))}</span><b>${esc(p.first)}</b><span class="tag ${cls}">${esc(tag)}</span></div>`;
+        const m = await say(`<p><b>The Watsons'</b> review is in 2 weeks: Fri, Dec 18.</p>` + card("",
+          `<div class="mplay">${who(em, "Engaged · KR " + em.kr, "good")}${play("eng-invite")}<div class="mail-prev"><b>${esc(inv.subject)}</b><span>${esc(KA.fill(inv.body, vars("Emily")).split("\n\n")[1])}</span></div></div>` +
+          `<div class="mplay">${who(se, "Attention · KR " + se.kr + " · quiet since May", "warn")}${play("dis-annual", "as a text")}${sms(se.name, "(720) 555-0188", txt)}</div>` +
+          btns([{ k: "send", label: "Send both", pri: true }, { act: "sf", arg: "watson", label: "Open in Salesforce" }])), { reads: ["salesforce", "knomee", "toolkit"], rate: "watson-invites" });
+        const b = await arm(m.querySelector('[data-k="send"]'), 6800);
+        W.done(b, "Sent");
         live("crm");
-        await C.sfCreate("bell", [{ t: "Roll over 2 old 401(k)s (about $900K)", from: "HubSpot task" }, { t: "One-page plan: college + retirement", from: "HubSpot task" }, { t: "Jamie: finish Knomee", from: "HubSpot task" }]);
-        S.count.households++;
-        W.addTo(m, btns([{ act: "sf", arg: "bell", label: "Open Bell Household" }]));
-        await hold(5200, "Bell household set up in Salesforce.");
+        if (C.view.page !== "sf-rec" || C.view.hh !== "watson") C.sfOpen("watson");
+        C.sfLog("watson", { kind: "email", title: "Email sent · " + inv.subject, body: "To Emily Watson · Pre-meeting invite" });
+        await sleep(600);
+        C.sfLog("watson", { kind: "text", title: "Text sent · Annual check-in", body: "To Sebastian Watson · from your business line" });
+        S.count.emails++; S.count.texts++;
+        await hold(3400, "Check-ins sent to Emily and Sebastian.");
       },
     },
     {
-      id: "okafor-signed", name: "Aisha signs", now: "Aisha signed.",
-      async run() { await signed("okafor", at(11, 10, 10, 20), "Aisha Okafor signed.", [{ t: "Lake-house plan: down payment timeline", from: "HubSpot task" }]); },
+      id: "watson-back", name: "Sebastian checks back in", now: "Sebastian replied.",
+      async run() {
+        await lapse(at(11, 4, 9, 6));
+        live("crm");
+        if (C.view.page !== "sf-rec" || C.view.hh !== "watson") C.sfOpen("watson");
+        C.sfLog("watson", { kind: "textin", title: "Text reply · Sebastian Watson", body: "Will do tonight." });
+        await hold(2800, "Sebastian replied in 5 minutes.");
+        await lapse(at(11, 4, 20, 40));
+        status("Both Watsons checked in.");
+        C.sfLog("watson", { kind: "knomee", title: "Check-in finished · Emily Watson", body: "Mood: Great · KR 87" });
+        C.setMember("watson", "emily", { last: "Dec 4" });
+        await sleep(900);
+        const after = watson.members[1].after;
+        C.sfLog("watson", { kind: "knomee", title: "Check-in finished · Sebastian Watson", body: "Mood: " + after.mood + " · KR 65 → " + after.kr });
+        C.setMember("watson", "sebastian", { mood: after.mood, kr: after.kr, last: "Dec 4" });
+        W.notify("Knomee", "Sebastian Watson checked in. KR " + after.kr + ", engaged.");
+        S.count.checkins += 2;
+        await sleep(1400);
+        await say(`<p><b>Both Watsons</b> checked in. Sebastian is back to Engaged.</p>` + card(`${I("calendar", { size: 15 })} Review brief · Fri, Dec 18`, facts([
+          ["Both want", "Family first, and a home base near water"],
+          ["They differ", "Emily pictures the coast; Sebastian, a lake in the mountains"],
+          ["Tread carefully", "College vs. retirement vs. a second home. Sequencing, not sacrifice"],
+          ["Open with", q("You both picture more time together, near water. What part of that should we protect first?")],
+        ]) + btns([{ act: "sf", arg: "watson", label: "Open Watson Household" }, { href: watson.knomeeUrl, label: "Open Family Playbook" }])), { reads: ["knomee", "salesforce"], rate: "watson-brief" });
+        S.count.briefs++;
+        await hold(8000);
+      },
     },
     {
-      id: "raman-signed", name: "The Ramans sign", now: "The Ramans signed.",
-      async run() { await signed("raman", at(11, 11, 9, 40), "The Ramans signed.", [{ t: "Insurance review before the acquisition closes", from: "HubSpot task" }, { t: "Plan for the acquisition proceeds", from: "Knomee" }]); },
+      id: "week", name: "The pipeline moves", now: "A few days go by.",
+      async run() {
+        live("crm");
+        if (C.view.page !== "board") { C.board(); await sleep(900); }
+        await lapse(at(11, 7, 10, 0));
+        C.moveDeal("ray", "Closed won");
+        C.sfAdd("ray", "Ray Household", C.deal("ray").amount);
+        W.notify("Knomee", "Jorday Ray signed. $1.2M.");
+        await sleep(1600);
+        await lapse(at(11, 8, 11, 0));
+        C.addEvent("sarah", { kind: "meet", title: "Meeting · Work-optional plan", body: "Sarah & Vic · 60 min · in person", by: "Alex Advisor" });
+        C.moveDeal("dean", "Meeting");
+        await sleep(1400);
+        await lapse(at(11, 9, 10, 5));
+      },
     },
     {
-      id: "recap", name: "Weekly recap", now: "Two weeks, done.",
+      id: "sarah-signed", name: "Sarah signs", now: "Sarah signed.", instant: true,
+      async run() {
+        if (C.view.page !== "board") { C.board(); await sleep(900); }
+        live("crm");
+        C.moveDeal("mitchell", "Closed won");
+        const d = C.deal("mitchell"), days = Math.round((S.now - d.created) / 864e5);
+        W.notify("Knomee", "Sarah Mitchell signed. " + E.money(d.amount) + ".");
+        await sleep(1600);
+        const tasks = [{ t: "Work-optional plan: wind-down from 2028", from: "HubSpot task" }, { t: "Health and care review: Sarah and Vic", from: "HubSpot task" }, { t: "Invite Vic to his own check-in", from: "Knomee" }];
+        const head = `<p><b>Sarah Mitchell signed.</b> ${E.money(d.amount)}, ${days} days from first contact.</p>`;
+        let m;
+        if (S.settings.handoff === "auto") {
+          m = await say(head + `<p>Setting up the Mitchell household in Salesforce.</p>`, { reads: ["hubspot", "knomee"], rate: "sarah-handoff" });
+        } else {
+          m = await say(head + `<p>Set up the Mitchell household in Salesforce?</p>` + btns([{ k: "sf", label: "Set up in Salesforce", pri: true }, { k: "always", label: "Always do this" }]), { reads: ["hubspot", "knomee"], rate: "sarah-handoff" });
+          const b = await arm(m.querySelector('[data-k="sf"]'), 5600, { scope: m.querySelector(".sk-btns") });
+          if (b.dataset.k === "always") { S.settings.handoff = "auto"; W.settings(); KA.fb.send("settings", { change: "handoff from chat", handoff: "auto" }); }
+          W.done(b, b.dataset.k === "always" ? "Always" : "Setting up");
+        }
+        live("crm");
+        await C.sfCreate("mitchell", tasks);
+        S.count.households++;
+        W.addTo(m, btns([{ act: "sf", arg: "mitchell", label: "Open Mitchell Household" }]));
+        await hold(5200, "Mitchell household set up in Salesforce.");
+      },
+    },
+    {
+      id: "recap", name: "Two-week recap", now: "Two weeks, done.",
       async run() {
         await lapse(at(11, 11, 16, 0));
         live("crm"); C.board();
         await sleep(1800);
         const st = C.stats(), s = S.settings, n = S.count;
         const next = {
-          ready: () => { const r = E.readyToCall(); return r.length ? ["Ready to call", r.slice(0, 2).map((h) => `${esc(h.name)} ${U.kq(h.p.knomee.kq)}`).join(" ")] : null; },
-          convert: () => ["Time to convert", `${st.avgDays} days, down from 52`],
-          household: () => { const c = E.compareHousehold("marino"); return c ? ["Households", `Marinos: aligned on ${c.agreeCount} of ${c.rows.length}`] : null; },
+          ready: () => { const r = E.readyToCall(); return ["Ready to call", r.length ? r.slice(0, 2).map((h) => `${esc(h.name)} ${U.kq(h.p.knomee.kq)}`).join(" ") : "Nobody new this week"]; },
+          checkin: () => ["Check-ins", "Anna Abbot hasn't started hers"],
+          follow: () => ["Follow-ups", "Emma Rossi, after Monday's meeting"],
+          household: () => ["Reviews", "The Watsons, Fri, Dec 18"],
           cold: () => ["Going cold", "Nobody"],
-          meeting: () => ["Meetings", "Daniel Osei, Tue 10:00"],
+          convert: () => ["Time to convert", `${st.avgDays} days, down from 52`],
         };
-        const rows = s.priorities.filter((id) => !s.off.includes(id) && next[id]).slice(0, 3).map((id) => next[id]()).filter(Boolean);
+        const rows = s.priorities.filter((id) => !s.off.includes(id) && next[id]).slice(0, 3).map((id) => next[id]());
         const m = await say(`<p>Your two weeks.</p>` + card("", `<div class="recap">
             <div><b>${st.won}</b><small>new clients</small></div>
             <div><b>${E.money(st.amount)}</b><small>new assets</small></div>
             <div><b>${st.avgDays}</b><small>days to close <s>52</s></small></div></div>
-          <div class="did">${[[n.drafts, "emails drafted"], [n.logged, "notes, tasks and meetings logged"], [n.households, "households set up in Salesforce"], [n.briefs, "meeting briefs"]].map(([k, l]) => `<span><b>${k}</b> ${l}</span>`).join("")}</div>
-          ${facts(rows.map(([a, b]) => [a, b]))}` + btns([{ k: "fb", label: "Give feedback", pri: true }])), { reads: ["hubspot", "salesforce", "knomee"], rate: "recap" });
+          <div class="did">${[[n.texts, "texts sent"], [n.emails, "emails written"], [n.checkins, "check-ins finished"], [n.logged, "notes and tasks logged"]].map(([k, l]) => `<span><b>${k}</b> ${l}</span>`).join("")}</div>
+          ${facts(rows)}` + btns([{ k: "fb", label: "Give feedback", pri: true }])), { reads: ["hubspot", "salesforce", "knomee"], rate: "recap" });
         const b = m.querySelector('[data-k="fb"]');
         b.addEventListener("click", () => KA.feedback.open(b));
         S.fbBtn = b;
       },
     },
   ];
-
-  async function signed(hh, when, line, tasks) {
-    await lapse(when);
-    if (C.view.page !== "board") { C.board(); await sleep(900); }
-    live("crm");
-    C.moveDeal(hh, "Closed won");
-    const d = C.deal(hh), days = Math.round((S.now - d.created) / 864e5);
-    W.notify("Knomee", line + " " + E.money(d.amount) + ".");
-    await sleep(1600);
-    const head = `<p><b>${esc(line)}</b> ${E.money(d.amount)}, ${days} days from first contact.</p>`;
-    let m;
-    if (S.settings.handoff === "auto") {
-      m = await say(head + `<p>Setting up their household in Salesforce.</p>`, { reads: ["hubspot", "knomee"] });
-      live("crm");
-      await C.sfCreate(hh, tasks);
-    } else {
-      m = await say(head + btns([{ k: "sf", label: "Set up in Salesforce", pri: true }, { k: "always", label: "Always do this" }]), { reads: ["hubspot", "knomee"] });
-      const b = await arm(m.querySelector('[data-k="sf"]'), 5000, { scope: m.querySelector(".sk-btns") });
-      if (b.dataset.k === "always") { S.settings.handoff = "auto"; W.settings(); }
-      W.done(b, "Set up");
-      live("crm");
-      await C.sfCreate(hh, tasks);
-    }
-    S.count.households++;
-    W.addTo(m, btns([{ act: "sf", arg: hh, label: "Open " + (hh === "okafor" ? "Okafor" : "Raman") + " Household" }]));
-    await hold(3800, (hh === "okafor" ? "Okafor" : "Raman") + " household set up in Salesforce.");
-  }
+  const FEEDHAS = (pid, kind) => C.hasEvent(pid, kind);
 
   /* ---------------- Step line: what's happening; hover opens it into a box with the next step */
   const guide = (() => {
@@ -487,7 +540,7 @@ window.KA = window.KA || {};
     clock();
     C.mount($('.win[data-app="crm"]'));
     W.mount($('.win[data-app="chat"]'));
-    W.suggest(["Who should I call next?", "Compare the Marinos", "How fast am I converting?"]);
+    W.suggest(["Who should I call next?", "What should I send Anna?", "How fast am I converting?"]);
     document.querySelectorAll("[data-platform]").forEach((b) => b.addEventListener("click", () => setPlatform(b.dataset.platform)));
     setPlatform(S.platform);
     setAuto(S.auto);

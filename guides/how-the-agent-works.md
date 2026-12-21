@@ -92,7 +92,7 @@ need to: HubSpot and Salesforce now run their own official MCP servers.
 **Should Knomee build one?** **Yes, as a second door, not the main product.**
 
 - An MCP connector is **pull**: the advisor has to open an assistant and ask.
-  It can't tap them on the shoulder when Marcus finishes his Adventure.
+  It can't tap them on the shoulder when Sarah finishes her check-in.
 - The **push** experience in the demo needs something running all the time, watching for
   moments. Only an agent that Knomee hosts can do that.
 - But an MCP connector is cheap distribution: firms that already live in Copilot or
@@ -180,7 +180,7 @@ Sizes are rough T-shirt sizes for a small team, to compare options, not a commit
 You don't need to train a model. Knomee calls Claude through an API, like any other service:
 
 - **Short messages and drafts:** the agent sends Claude a small packet of facts
-  ("Marcus, KQ 91, rollover, referral from the Wallaces, no meeting booked") plus style
+  ("Sarah, KQ 81, meeting Thursday, wants to work less from 2028") plus style
   rules, and gets back two friendly sentences. One request per message.
 - **Questions from the advisor** ("How do Priya and Dev compare?"): Claude gets a few
   *tools* (functions Knomee writes, such as *look up prospect*, *compare household*,

@@ -17,16 +17,16 @@ and HubSpot's own numbers show the result.
 
 | When | What happens |
 |---|---|
-| Mon 7:25 | The agent is connected. Alex picks what to flag first and how it logs to HubSpot |
-| Mon 8:55 | Marcus Bell finishes Knomee (KQ 91). The intro email writes itself in HubSpot. Sent |
-| Mon 11:40 | Marcus replies. Meeting booked, Jamie invited to Knomee. The deal moves |
-| Tue 9:05 | Aisha Okafor is going cold. The promised analysis is drafted. Sent |
-| Wed 3:00 | Hannah Kim stopped mid-Adventure. A nudge goes out. Thursday she finishes and books |
-| Thu 12:00 | Brief before the Bell meeting: open with, offer, avoid |
-| Thu 1:40 | Meeting notes become a HubSpot note and 3 tasks |
-| Fri 10:00 | The Ramans: where Priya and Dev agree, and where they don't |
-| Wed Dec 9 → Fri | The Bells, Aisha and the Ramans sign. Each household is set up in Salesforce |
-| Fri 4:00 | Recap: 3 new clients, $5.1M, 27 days to close against 52 last quarter |
+| Mon 7:25 | The agent is connected (Knomee, HubSpot, Salesforce, calendar, Jump, the Acme toolkit, business texting). Alex picks what to flag first and how it logs to HubSpot |
+| Mon 8:40 | Sarah Mitchell books an intro call. The toolkit's "Before we meet" text, filled in for her, goes from Alex's business line (or as an email). The deal moves |
+| Mon 8:49 | Sarah replies in 9 minutes and finishes her check-in in 8. HubSpot's Knomee card fills: KQ 81, Top Action, highlights. The reminder is skipped |
+| Thu 10:30 | Brief before her meeting: open with, her question, what to say and avoid. Jump has no past meetings |
+| Thu 11:52 | Jump's notes become a HubSpot note and 3 tasks, plus what the meeting missed from her check-in |
+| Thu 11:52 | The follow-up: five angles, each from her own answers. Alex picks one, it writes itself in HubSpot. Sent |
+| Fri 9:00 | The Watsons' review is in two weeks: a pre-review email for Emily (Engaged), an annual check-in by text for Sebastian (quiet since May) |
+| Fri 8:40 PM | Both Watsons check in. Sebastian's KR goes 65 → 74 on the Salesforce household card. Review brief |
+| Mon → Wed | Jorday Ray signs. Sarah signs; the Mitchell household is set up in Salesforce with her Knomee profile |
+| Fri Dec 11 | Recap: 2 new clients, $2.8M, 36 days to close against 52 last quarter |
 
 **Controls** (top bar): restart · autoplay · next · a one-line status (what's happening; hover it for your next step) · Teams / Slack · Comment · the simulated date.
 
@@ -36,7 +36,11 @@ The step the story is waiting for pulses; click it yourself or press **→**.
 Keyboard: **→** next · **Space** autoplay on/off · **C** comment · **?** next step · **Esc** close.
 Maximize a window with its green dot or by double-clicking its title bar.
 
-Free text works too: type into the chat ("Who should I call next?", "Compare the Marinos").
+Free text works too: type into the chat ("Who should I call next?", "What should I send Anna?").
+
+The plays come from Knomee's open toolkit pages (activation.knomee.com); every play the agent drafts links
+back to its page. People follow the Knomee demo's book: Sarah Mitchell (prospect) and the Watsons (clients),
+and "Open in Knomee" links open their pages there.
 
 ## Feedback built in
 
@@ -69,7 +73,7 @@ docs/                    ← the website (GitHub Pages serves this folder)
   css/sim.css            ← everything else: layout, HubSpot, Salesforce, the Knomee card
   fonts/                 ← Poppins and Lato, self-hosted (SIL Open Font License)
   js/config.js           ← Google Sheet URL, demo persona
-  js/data.js             ← fictional prospects, households, closed deals
+  js/data.js             ← fictional prospects, the Watson household, closed deals, toolkit plays and their sample copy
   js/engine.js           ← the rules: ready, cold, compare, pipeline…
   js/chat.js             ← answers to free-text questions, and email drafts
   js/crm.js              ← simulated HubSpot (board, record, composer) and Salesforce

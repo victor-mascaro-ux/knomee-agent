@@ -1,289 +1,174 @@
 /* ------------------------------------------------------------------
-   Synthetic demo data. EVERY person and firm here is fictional.
+   Synthetic demo data. EVERY person and firm here is fictional; the
+   people follow the Knomee demo book (Sarah Mitchell, the Watsons).
    Three sources are modelled, the same three the real agent would join:
-     knomee  → what Knomee learns in the Adventures (KQ, niche, goals…)
+     knomee  → what Knomee learns in the check-in (KQ, goals, their words)
      crm     → HubSpot, the prospect-phase CRM (stage, touches, notes…)
-     sf      → Salesforce, the client-phase CRM (only after conversion)
-   Dates are stored as "days ago" / "in days" so the demo always looks fresh.
+     sf      → Salesforce, the client-phase CRM (households)
+   Dates are stored as "days ago" so the story clock places them.
    ------------------------------------------------------------------ */
 window.KA = window.KA || {};
 
 KA.DATA = {
   prospects: [
     {
-      id: "marcus", household: "bell", name: "Marcus Bell", first: "Marcus", age: 44,
-      occupation: "Anesthesiologist", employer: "Regional hospital group", location: "Evanston, IL",
-      householdNote: "Married to Jamie; two kids (9 and 12)",
+      id: "sarah", household: "mitchell", name: "Sarah Mitchell", first: "Sarah", age: 54,
+      occupation: "Business owner", employer: "Design studio (14 staff)", location: "San Francisco, CA",
+      householdNote: "Married to Vic; two kids (16 and 19)", phone: "(415) 555-0142",
+      partner: { name: "Vic Mitchell", note: "Not on Knomee yet" },
+      knomeeUrl: "https://victor-mascaro-ux.github.io/knomee-demo/#/prospects/sarah-mitchell",
       crm: {
-        stage: "New lead", lifecycle: "Lead", source: "Client referral",
-        referredBy: "the Wallace household (clients for 4 years)",
+        stage: "New lead", lifecycle: "Lead", source: "Webinar: “Working less, on your terms”",
         createdDaysAgo: 6, lastTouchDaysAgo: null, touches: 0, emailsOpened: 2,
-        meeting: null, incomeBand: "$450–550K", investable: 2400000,
-        notes: ["Referral from Kendra Wallace: \"He's brilliant, but drowning in paperwork.\""],
+        meeting: null, incomeBand: "$400–500K", investable: 1600000,
+        notes: ["Asked in the webinar Q&A: “How do I know when I can stop working?”"],
       },
       knomee: {
-        progress: 5, completedDaysAgo: 0, completedTime: "8:52 AM",
-        kq: 91, intent: 94, clarity: 88, receptivity: 91,
-        niche: "Confident Delegator",
-        confidence: { longTerm: 5, today: 4 },
+        progress: 0, kq: 81, intent: 80, clarity: 65, receptivity: 97,
+        niche: "Work-Optional Seeker",
+        confidence: { longTerm: 4, today: 4 },
         joy: "Choice & freedom",
         goals: [
-          { t: "Pay for both kids' college without delaying retirement", when: "5–10 yrs" },
-          { t: "Consolidate 4 old accounts into one plan", when: "< 12 months" },
-          { t: "Retire at 58 and teach part-time", when: "10+ yrs" },
+          { t: "Work less within 5 years", when: "1–5 yrs" },
+          { t: "Family beach vacation to Oahu", when: "< 6 months" },
+          { t: "Save for a down payment on a second home", when: "1–3 yrs" },
         ],
-        concern: "I'm good at my job, not at this. I want someone to just own it.",
-        futureYou: "A cottage on Lake Michigan, teaching residents two days a week",
-        lifeEvents: [{ e: "Changed employers: 2 old 401(k)s (~$900K) not yet rolled over", daysAgo: 95, money: true }],
-        questions: ["Should I roll my old 401(k)s into one place?"],
+        concern: "I've worked since I was 13. I'm ready for some adventures.",
+        futureYou: "Near loved ones, traveling, and staying active with family",
+        lifeEvents: [{ e: "Targeting a wind-down from 2028", daysAgo: 0, money: true }],
+        questions: [
+          "Can you show me how I can realistically work less in the next 1–5 years?",
+          "If Vic's health or mine needs more care, what in our plan has to change, and what do we protect first?",
+          "Can we pay for college for both kids and still wind down from 2028?",
+        ],
         playbook: [
-          "Open with delegation: \"What would you like completely off your plate?\"",
-          "Show one simple picture: college + retirement funded together",
-          "Offer to handle the 401(k) rollover paperwork end-to-end",
+          "Open on her Future You: “You've worked since you were 13. Which adventure comes first?”",
+          "Answer her question: how she can realistically work less in 1–5 years",
+          "Name the health worry gently, for her and for Vic",
         ],
-        avoid: "Heavy portfolio jargon in the first call: he wants it handled, not explained",
+        avoid: "Returns, products and jargon. Simplicity is one of her core values",
       },
     },
     {
-      id: "priya", household: "raman", name: "Priya Raman", first: "Priya", age: 41,
-      occupation: "VP of Product", employer: "Software company", location: "Austin, TX",
-      householdNote: "Married to Dev; two kids (6 and 10)",
+      id: "emma", household: "rossi", name: "Emma Rossi", first: "Emma", age: 47,
+      occupation: "Clinic owner", employer: "Physical-therapy clinic", location: "Oakland, CA",
+      householdNote: "Caring for her father; one teenager",
       crm: {
-        stage: "Meeting booked", lifecycle: "SQL", source: "LinkedIn ad → Knomee Adventure",
-        createdDaysAgo: 12, lastTouchDaysAgo: 5, touches: 3, emailsOpened: 6,
-        meeting: { inDays: 0, time: "10:30 AM", title: "Intro meeting: Raman household" },
-        incomeBand: "$500–600K (household)", investable: 1600000,
-        notes: ["Booked via Knomee results page. Wants both spouses on the call."],
+        stage: "Attempted contact", lifecycle: "Lead", source: "Client referral",
+        createdDaysAgo: 9, lastTouchDaysAgo: 3, touches: 1, emailsOpened: 4, meeting: null,
+        incomeBand: "$250–300K", investable: 1200000, notes: ["Left a voicemail."],
       },
       knomee: {
-        progress: 5, completedDaysAgo: 8,
-        kq: 86, intent: 90, clarity: 84, receptivity: 84,
-        niche: "Work-Optional Seeker",
-        confidence: { longTerm: 4, today: 3 },
-        joy: "Time with family",
-        goals: [
-          { t: "Make work optional by 45", when: "1–5 yrs" },
-          { t: "Kids' education fully funded", when: "5–10 yrs" },
-        ],
-        concern: "I don't want to look back and realize I worked through the years the kids were home.",
-        futureYou: "Mornings with the kids, consulting on her own terms",
-        lifeEvents: [{ e: "Dev's startup is being acquired: est. $2–3M liquidity in ~60 days", daysAgo: 20, money: true }],
-        questions: ["Can we afford for me to go part-time in 3 years?"],
-        riskComfort: 4, workOptional: "Within 5 years",
-        playbook: ["Let each spouse say what the acquisition money is FOR before showing numbers"],
+        progress: 5, completedDaysAgo: 2, kq: 88, intent: 86, clarity: 90, receptivity: 88,
+        niche: "Parent Caregiver", confidence: { longTerm: 4, today: 3 }, joy: "Supporting my family",
+        goals: [{ t: "A home and estate plan in place", when: "< 12 months" }, { t: "Pay for Dad's care without touching retirement", when: "< 12 months" }],
+        concern: "Dad's care is my whole week now. I need the paperwork to stop being one more thing.",
+        lifeEvents: [{ e: "Her father moves in with her next month", daysAgo: -30, money: true }],
+        questions: ["What should we put in place first for Dad?"],
       },
     },
     {
-      id: "dev", household: "raman", name: "Dev Raman", first: "Dev", age: 43,
-      occupation: "Co-founder", employer: "Medical-device startup", location: "Austin, TX",
-      householdNote: "Married to Priya; two kids (6 and 10)",
+      id: "jorday", household: "ray", name: "Jorday Ray", first: "Jorday", age: 63,
+      occupation: "Retired school principal", employer: "", location: "Sacramento, CA",
+      householdNote: "Married; three grandchildren",
       crm: {
-        stage: "Meeting booked", lifecycle: "SQL", source: "LinkedIn ad → Knomee Adventure",
-        createdDaysAgo: 12, lastTouchDaysAgo: 5, touches: 3, emailsOpened: 2,
-        meeting: { inDays: 0, time: "10:30 AM", title: "Intro meeting: Raman household" },
-        incomeBand: "$500–600K (household)", investable: 1600000, notes: [],
+        stage: "Proposal sent", lifecycle: "Opportunity", source: "Seminar: “Leaving a legacy”",
+        createdDaysAgo: 50, lastTouchDaysAgo: 2, touches: 7, emailsOpened: 11, meeting: null,
+        incomeBand: "$150–200K", investable: 1200000, notes: ["Proposal sent: family trust and gifting plan."],
       },
       knomee: {
-        progress: 5, completedDaysAgo: 6,
-        kq: 72, intent: 70, clarity: 66, receptivity: 80,
-        niche: "Family Protector",
-        confidence: { longTerm: 3, today: 2 },
-        joy: "Security",
-        goals: [
-          { t: "Protect the family if something happens to me", when: "< 12 months" },
-          { t: "Kids' education fully funded", when: "5–10 yrs" },
-        ],
-        concern: "Almost everything we have is tied up in my company. If it goes wrong, we're exposed.",
-        futureYou: "Still building things, but without the risk hanging over the family",
-        lifeEvents: [{ e: "Company acquisition closing in ~60 days", daysAgo: 20, money: true }],
-        questions: ["How much life insurance do we actually need?"],
-        riskComfort: 2, workOptional: "Not before 60",
-        playbook: ["Address protection first: insurance gap + concentration risk"],
+        progress: 5, completedDaysAgo: 44, kq: 76, intent: 80, clarity: 74, receptivity: 74,
+        niche: "Legacy & Giving", confidence: { longTerm: 4, today: 4 }, joy: "Supporting my family",
+        goals: [{ t: "Set up a trust for the grandchildren", when: "1–5 yrs" }],
+        concern: "I want what we built to outlast us.", lifeEvents: [], questions: [],
       },
     },
     {
-      id: "thomas", household: "whitfield", name: "Thomas Whitfield", first: "Thomas", age: 63,
-      occupation: "Partner (retiring)", employer: "Civil engineering firm", location: "Naperville, IL",
-      householdNote: "Married to Grace; 3 adult children, 5 grandchildren",
-      crm: {
-        stage: "Closed won", lifecycle: "Customer", source: "Webinar: \"Retiring with purpose\"",
-        createdDaysAgo: 41, lastTouchDaysAgo: 0, touches: 9, emailsOpened: 14,
-        meeting: null, incomeBand: "$300–400K", investable: 3200000, closedToday: true,
-        notes: [
-          "Promised: intro to an estate attorney by end of month.",
-          "Wants the donor-advised fund opened BEFORE Dec 31 (tax year).",
-          "Grace prefers email + morning calls. Thomas wants quarterly in-person reviews.",
-          "Daughter Emma (34) just opened her own physical-therapy practice.",
-        ],
-      },
+      id: "barbara", household: "dean", name: "Barbara Dean", first: "Barbara", age: 61,
+      occupation: "Retired nurse", employer: "", location: "San Jose, CA", householdNote: "Mother of Sophie",
+      crm: { stage: "Attempted contact", lifecycle: "Lead", source: "Website: check-in", createdDaysAgo: 20, lastTouchDaysAgo: 6, touches: 2, emailsOpened: 3, meeting: null, incomeBand: "$100–150K", investable: 900000, notes: [] },
       knomee: {
-        progress: 5, completedDaysAgo: 39,
-        kq: 84, intent: 86, clarity: 85, receptivity: 81, niche: "Legacy & Giving",
-        confidence: { longTerm: 4, today: 4 }, joy: "Giving back",
-        goals: [
-          { t: "Open a donor-advised fund for the family foundation idea", when: "< 12 months" },
-          { t: "Help the grandkids with college", when: "5–10 yrs" },
-          { t: "Retire in 18 months with no lifestyle change", when: "1–5 yrs" },
-        ],
-        concern: "We don't want our kids to argue about money when we're gone.",
-        futureYou: "Summers with all the grandkids at the lake",
-        lifeEvents: [{ e: "Retiring in 18 months", daysAgo: 30, money: true }],
-        questions: ["How do we involve the kids without giving them everything now?"],
+        progress: 5, completedDaysAgo: 12, kq: 68, intent: 70, clarity: 69, receptivity: 65, niche: "Lifestyle Designer",
+        confidence: { longTerm: 3, today: 3 }, joy: "Enjoying the moment",
+        goals: [{ t: "Open a pottery studio", when: "1–5 yrs" }], concern: "I'd like my days to be mine again.",
+        lifeEvents: [], questions: [], riskComfort: 2, workOptional: "Already retired",
       },
     },
     {
-      id: "grace", household: "whitfield", name: "Grace Whitfield", first: "Grace", age: 61,
-      occupation: "Retired teacher · nonprofit board chair", employer: "", location: "Naperville, IL",
-      householdNote: "Married to Thomas",
-      crm: { stage: "Closed won", lifecycle: "Customer", source: "Webinar: \"Retiring with purpose\"", createdDaysAgo: 41, lastTouchDaysAgo: 0, touches: 9, emailsOpened: 11, meeting: null, investable: 3200000, closedToday: true, notes: [] },
+      id: "sophie", household: "dean", name: "Sophie Dean", first: "Sophie", age: 34,
+      occupation: "Product designer", employer: "", location: "San Jose, CA", householdNote: "Daughter of Barbara",
+      crm: { stage: "Attempted contact", lifecycle: "Lead", source: "Website: check-in", createdDaysAgo: 20, lastTouchDaysAgo: 6, touches: 2, emailsOpened: 1, meeting: null, investable: 900000, notes: [] },
       knomee: {
-        progress: 5, completedDaysAgo: 38,
-        kq: 80, intent: 78, clarity: 83, receptivity: 79, niche: "Legacy & Giving",
-        confidence: { longTerm: 4, today: 3 }, joy: "Giving back",
-        goals: [{ t: "A family giving tradition the grandkids join", when: "1–5 yrs" }],
-        concern: "I want to be sure the giving doesn't put our own retirement at risk.",
+        progress: 5, completedDaysAgo: 11, kq: 62, intent: 60, clarity: 64, receptivity: 62, niche: "Lifestyle Designer",
+        confidence: { longTerm: 4, today: 3 }, joy: "Independence",
+        goals: [{ t: "A year of travel before 40", when: "1–5 yrs" }], concern: "I want to see the world before life gets complicated.",
+        lifeEvents: [], questions: [], riskComfort: 4, workOptional: "Not a goal",
+      },
+    },
+    {
+      id: "janet", household: "murphy", name: "Janet Murphy", first: "Janet", age: 41,
+      occupation: "Sales director", employer: "Software company", location: "Fremont, CA", householdNote: "Single",
+      crm: { stage: "New lead", lifecycle: "Lead", source: "Paid social → check-in", createdDaysAgo: 5, lastTouchDaysAgo: null, touches: 0, emailsOpened: 0, meeting: null, incomeBand: "$150–200K", investable: 300000, notes: [] },
+      knomee: {
+        progress: 5, completedDaysAgo: 4, kq: 28, intent: 30, clarity: 25, receptivity: 29, niche: "Cash Flow Stressed",
+        confidence: { longTerm: 3, today: 2 }, joy: "Security",
+        goals: [{ t: "Pay off the car loan", when: "< 12 months" }], concern: "I earn well but it never feels like enough.",
         lifeEvents: [], questions: [],
       },
     },
     {
-      id: "aisha", household: "okafor", name: "Aisha Okafor", first: "Aisha", age: 46,
-      occupation: "Dentist · practice owner", employer: "Own practice (12 staff)", location: "Oak Park, IL",
-      householdNote: "Single; one teenager",
-      crm: {
-        stage: "Discovery meeting held", lifecycle: "Opportunity", source: "LinkedIn ad → Knomee Adventure",
-        createdDaysAgo: 33, lastTouchDaysAgo: 19, touches: 4, emailsOpened: 5,
-        meeting: null, incomeBand: "$350–400K", investable: 1100000,
-        notes: ["Discovery call: promised to send a lake-house affordability analysis by Friday."],
-      },
+      id: "anna", household: "abbot", name: "Anna Abbot", first: "Anna", age: 45,
+      occupation: "Architect", employer: "Design firm", location: "Berkeley, CA", householdNote: "Married; one child",
+      crm: { stage: "New lead", lifecycle: "Lead", source: "LinkedIn ad", createdDaysAgo: 8, lastTouchDaysAgo: 6, touches: 1, emailsOpened: 1, meeting: null, incomeBand: "$200–250K", investable: 650000, notes: [] },
       knomee: {
-        progress: 5, completedDaysAgo: 30,
-        kq: 78, intent: 82, clarity: 80, receptivity: 72, niche: "Real Estate Expander",
-        confidence: { longTerm: 4, today: 3 }, joy: "Experiences",
-        goals: [{ t: "Buy a lake house in Door County", when: "1–5 yrs" }, { t: "Practice that runs without me 2 days a week", when: "1–5 yrs" }],
-        concern: "I don't want the practice to own my whole life.",
-        futureYou: "Long weekends on the lake with her daughter",
-        lifeEvents: [], questions: ["Can I buy the lake house without touching retirement?"],
-      },
-    },
-    {
-      id: "hannah", household: "kim", name: "Hannah Kim", first: "Hannah", age: 34,
-      occupation: "Architect", employer: "Design studio", location: "Chicago, IL",
-      householdNote: "Engaged",
-      crm: {
-        stage: "Engaged", lifecycle: "MQL", source: "LinkedIn ad → Knomee Adventure",
-        createdDaysAgo: 14, lastTouchDaysAgo: 9, touches: 1, emailsOpened: 3, meeting: null,
-        incomeBand: "$150–200K", investable: 280000, notes: [],
-      },
-      knomee: {
-        progress: 2, stalledDaysAgo: 9, stalledAt: "Future You",
-        kq: 64, provisional: true, intent: 70, clarity: 55, receptivity: 67, niche: "Lifestyle Designer",
-        confidence: { longTerm: 3, today: 3 }, joy: "Experiences",
-        goals: [{ t: "Buy our first home after the wedding", when: "1–5 yrs" }],
-        concern: "We're about to combine finances and I don't know where to start.",
-        lifeEvents: [{ e: "Getting married in the spring", daysAgo: -120 }], questions: [],
-      },
-    },
-    {
-      id: "omar", household: "haddad", name: "Omar Haddad", first: "Omar", age: 55,
-      occupation: "Owner", employer: "HVAC company (40 employees)", location: "Schaumburg, IL",
-      householdNote: "Married to Leila; two kids in college",
-      crm: {
-        stage: "Proposal sent", lifecycle: "Opportunity", source: "Seminar: \"Exit-ready\"",
-        createdDaysAgo: 27, lastTouchDaysAgo: 4, touches: 6, emailsOpened: 8, meeting: null,
-        incomeBand: "$600K+", investable: 1900000,
-        notes: ["Proposal sent. He asked: \"what happens to my people after I sell?\""],
-      },
-      knomee: {
-        progress: 5, completedDaysAgo: 24,
-        kq: 83, intent: 88, clarity: 76, receptivity: 85, niche: "Work-Optional Seeker",
-        confidence: { longTerm: 4, today: 4 }, joy: "Purpose",
-        goals: [{ t: "Sell the business in ~2 years on good terms for the team", when: "1–5 yrs" }],
-        concern: "I've worked 60-hour weeks for 25 years. I don't know who I am without it.",
-        lifeEvents: [{ e: "Planning to sell his business (est. $8M) within 2 years", daysAgo: 24, money: true }],
-        questions: ["What do people actually do after they sell?"],
-      },
-    },
-    {
-      id: "sofia", household: "marino", name: "Sofia Marino", first: "Sofia", age: 38,
-      occupation: "UX researcher (remote)", employer: "", location: "Denver, CO", householdNote: "Married to Luca",
-      crm: { stage: "Qualified", lifecycle: "SQL", source: "Client referral", createdDaysAgo: 18, lastTouchDaysAgo: 6, touches: 2, emailsOpened: 4, meeting: null, incomeBand: "$300–350K (household)", investable: 900000, notes: [] },
-      knomee: {
-        progress: 5, completedDaysAgo: 10, kq: 76, intent: 80, clarity: 82, receptivity: 66, niche: "Lifestyle Designer",
-        confidence: { longTerm: 4, today: 4 }, joy: "Experiences",
-        goals: [{ t: "Move to Portugal", when: "1–5 yrs" }], concern: "We don't want taxes in two countries to eat the dream.",
-        lifeEvents: [], questions: [], riskComfort: 3, workOptional: "Not a goal",
-      },
-    },
-    {
-      id: "luca", household: "marino", name: "Luca Marino", first: "Luca", age: 40,
-      occupation: "Software architect (remote)", employer: "", location: "Denver, CO", householdNote: "Married to Sofia",
-      crm: { stage: "Qualified", lifecycle: "SQL", source: "Client referral", createdDaysAgo: 18, lastTouchDaysAgo: 6, touches: 2, emailsOpened: 1, meeting: null, investable: 900000, notes: [] },
-      knomee: {
-        progress: 5, completedDaysAgo: 9, kq: 79, intent: 84, clarity: 80, receptivity: 73, niche: "Lifestyle Designer",
-        confidence: { longTerm: 4, today: 3 }, joy: "Experiences",
-        goals: [{ t: "Move to Portugal", when: "1–5 yrs" }], concern: "Keeping US retirement accounts working after we move.",
-        lifeEvents: [], questions: [], riskComfort: 3, workOptional: "Not a goal",
-      },
-    },
-    {
-      id: "daniel", household: "osei", name: "Daniel Osei", first: "Daniel", age: 47,
-      occupation: "Engineering manager", employer: "Logistics company", location: "Evanston, IL", householdNote: "Married; three kids",
-      crm: { stage: "Attempted contact", lifecycle: "Lead", source: "Seminar: \"Exit-ready\"", createdDaysAgo: 9, lastTouchDaysAgo: 2, touches: 1, emailsOpened: 3, meeting: null, incomeBand: "$250–300K", investable: 1300000, notes: ["Left voicemail."] },
-      knomee: {
-        progress: 5, completedDaysAgo: 3, kq: 80, intent: 84, clarity: 74, receptivity: 82, niche: "Confident Delegator",
-        confidence: { longTerm: 4, today: 4 }, joy: "Security",
-        goals: [{ t: "Retire at 60 with the house paid off", when: "10+ yrs" }],
-        concern: "I manage 40 people all day. I don't want to manage our money too.",
-        lifeEvents: [], questions: ["Is our 401(k) allocation too conservative?"],
-      },
-    },
-    {
-      id: "rachel", household: "stein", name: "Rachel Stein", first: "Rachel", age: 36,
-      occupation: "Attorney", employer: "Law firm", location: "Chicago, IL", householdNote: "Married; newborn",
-      crm: { stage: "Engaged", lifecycle: "MQL", source: "LinkedIn ad → Knomee Adventure", createdDaysAgo: 8, lastTouchDaysAgo: null, touches: 0, emailsOpened: 3, meeting: null, incomeBand: "$300–350K (household)", investable: 450000, notes: [] },
-      knomee: {
-        progress: 5, completedDaysAgo: 2, kq: 73, intent: 76, clarity: 70, receptivity: 73, niche: "Family Protector",
-        confidence: { longTerm: 3, today: 2 }, joy: "Security",
-        goals: [{ t: "Life insurance + will in place", when: "< 12 months" }],
-        concern: "We have a baby now. If something happened to either of us, I don't know what would happen.",
-        lifeEvents: [{ e: "New baby (3 weeks ago)", daysAgo: 21 }], questions: ["What should we do first?"],
-      },
-    },
-    {
-      id: "nadia", household: "petrova", name: "Nadia Petrova", first: "Nadia", age: 52,
-      occupation: "Pharmacist", employer: "Hospital", location: "Skokie, IL", householdNote: "Divorced; one adult son",
-      crm: { stage: "Meeting booked", lifecycle: "SQL", source: "Webinar: \"Retiring with purpose\"", createdDaysAgo: 15, lastTouchDaysAgo: 4, touches: 3, emailsOpened: 5, meeting: { inDays: 3, time: "2:00 PM", title: "Discovery: Nadia Petrova" }, incomeBand: "$150–200K", investable: 750000, notes: [] },
-      knomee: {
-        progress: 5, completedDaysAgo: 11, kq: 77, intent: 80, clarity: 72, receptivity: 79, niche: "Parent Caregiver",
-        confidence: { longTerm: 3, today: 2 }, joy: "Security",
-        goals: [{ t: "Pay for Mom's care without derailing retirement", when: "< 12 months" }],
-        concern: "Mom's care costs more than my mortgage now.",
-        lifeEvents: [{ e: "Mother moving into assisted living next month", daysAgo: -30, money: true }], questions: [],
-      },
-    },
-    {
-      id: "ben", household: "carter", name: "Ben Carter", first: "Ben", age: 39,
-      occupation: "Software engineer", employer: "Tech company", location: "Chicago, IL", householdNote: "Married; two kids",
-      crm: { stage: "Nurture", lifecycle: "Lead", source: "LinkedIn ad → Knomee Adventure", createdDaysAgo: 21, lastTouchDaysAgo: 12, touches: 1, emailsOpened: 1, meeting: null, incomeBand: "$250–300K", investable: 350000, notes: [] },
-      knomee: {
-        progress: 5, completedDaysAgo: 15, kq: 54, intent: 50, clarity: 48, receptivity: 64, niche: "Cash Flow Stressed",
-        confidence: { longTerm: 4, today: 2 }, joy: "Enjoying the moment",
-        goals: [{ t: "Figure out where the money goes every month", when: "< 12 months" }],
-        concern: "Our spending crept up and I can't see where it goes.",
-        lifeEvents: [], questions: [],
+        progress: 0, invitedDaysAgo: 6, kq: null, intent: 0, clarity: 0, receptivity: 0, niche: "",
+        confidence: { longTerm: 0, today: 0 }, joy: "", goals: [], concern: "", lifeEvents: [], questions: [],
       },
     },
   ],
 
-  // Already-converted client used for referral context.
+  /* Clients in Salesforce. The Watsons follow the Knomee demo's Watson Family page. */
   clients: [
-    { id: "wallace", name: "James & Kendra Wallace", since: "4 years", aum: 2100000 },
+    {
+      id: "watson", name: "Watson Household", since: "Mar 12, 2025", aum: 1850000, source: "Client referral", review: "Fri, Dec 18",
+      knomeeUrl: "https://victor-mascaro-ux.github.io/knomee-demo/#/clients/watson-family",
+      members: [
+        {
+          id: "emily", name: "Emily Watson", first: "Emily", role: "Primary", occupation: "Marketing consultant", location: "Denver, CO",
+          mood: "Great", kr: 87, lastCheckIn: "Nov 6",
+          values: "Family, freedom, meaningful connection, and a life that feels grounded and joyful.",
+          motivation: "Travel, enjoying the moment, and the flexibility to live generously and on her own terms.",
+          worry: "Balancing college costs for her kids with future health needs and aging-family responsibilities.",
+        },
+        {
+          id: "sebastian", name: "Sebastian Watson", first: "Sebastian", role: "Spouse", occupation: "Operations director", location: "Denver, CO",
+          mood: "Neutral", kr: 65, lastCheckIn: "May 28", after: { mood: "Good", kr: 74 },
+          values: "Family, stability, and keeping his word, to the kids and to her.",
+          motivation: "Time outdoors, fishing with the kids, and work that leaves room for the rest of his life.",
+          worry: "Staying on track for the kids' college without giving up their own retirement.",
+        },
+      ],
+      top: "Anchor them in their shared family-centered future, then sequence college, retirement, a second home and time freedom into one household plan.",
+      goals: [
+        { t: "Kids' college, fully funded", who: ["Emily Watson", "Sebastian Watson"], stage: 3 },
+        { t: "Save for a down payment on a second home", who: ["Emily Watson"], stage: 3, tag: "Sensitive" },
+        { t: "Buy a house by the beach", who: ["Sebastian Watson"], stage: 3 },
+        { t: "Build a year of living expenses in cash", who: ["Emily Watson"], stage: 5 },
+      ],
+      similar: ["Both are family-centered, and use money for security, choice and time together.", "Both picture more time with family and a home base near water."],
+      differ: ["Emily is in a season of change: a new career, more freedom.", "Sebastian is focused on stability and on being present for the kids.", "Her picture leans coastal; his leans mountains and a lake."],
+      sensitive: ["College vs. retirement vs. a second home", "Frame it as sequencing, not sacrifice."],
+      acts: [
+        { d: "Nov 12", title: "Email · Your Q3 summary", by: "Alex Advisor" },
+        { d: "Jun 18", title: "Meeting · Mid-year review", by: "Alex Advisor" },
+      ],
+    },
   ],
 
   /* Closed prospects over the last 12 months (won or lost), used for
      "time to convert" and "household group" comparisons. Fictional. */
   history: [
-    // niche, source, knomee (completed Adventure before 1st meeting), both partners, days to close, won, assets ($K)
+    // niche, source, knomee (finished the check-in before the 1st meeting), both partners, days to close, won, assets ($K)
     ["Confident Delegator", "Referral", true, false, 21, true, 1800],
     ["Confident Delegator", "LinkedIn ad", true, false, 29, true, 1200],
     ["Confident Delegator", "Seminar", true, true, 24, true, 2600],
@@ -310,29 +195,42 @@ KA.DATA = {
     ["Lifestyle Designer", "LinkedIn ad", true, false, 58, false, 0],
     ["Lifestyle Designer", "Webinar", false, false, 71, false, 0],
     ["Parent Caregiver", "Webinar", true, false, 47, true, 650],
-    ["Parent Caregiver", "Seminar", false, false, 64, true, 700],
+    ["Parent Caregiver", "Seminar", false, false, 52, true, 700],
     ["Cash Flow Stressed", "LinkedIn ad", true, false, 88, true, 300],
     ["Cash Flow Stressed", "LinkedIn ad", true, false, 95, false, 0],
     ["Cash Flow Stressed", "Webinar", false, false, 110, false, 0],
     ["Cash Flow Stressed", "LinkedIn ad", false, false, 120, false, 0],
-    ["Confident Delegator", "Webinar", false, false, 61, true, 1100],
+    ["Confident Delegator", "Webinar", false, false, 56, true, 1100],
   ].map(([niche, source, knomee, both, days, won, assetsK]) => ({ niche, source, knomee, both, days, won, assets: assetsK * 1000 })),
 
-  /* Activation toolkit content the agent can recommend (fictional titles). */
+  /* The firm's toolkit plays (Knomee's open toolkit pages, Acme edition).
+     The agent picks the play, fills it in and drafts it in the right channel. */
   toolkit: [
-    { id: "halfway", title: "\"You're halfway there\" nudge email", kind: "Email template", fits: "Started the Adventure but stopped" },
-    { id: "video", title: "60-second personal video script", kind: "Video script", fits: "Opened emails but no reply" },
-    { id: "cashflow", title: "Cash-flow clarity one-pager", kind: "Guide", fits: "Cash Flow Stressed prospects" },
-    { id: "couples", title: "\"Planning as a couple\" invitation", kind: "Email template", fits: "Only one partner has done Knomee" },
-    { id: "nextgen", title: "Next-generation invitation", kind: "Email template", fits: "Clients' adult children" },
+    { id: "hot-text", kit: "Prospect Toolkit", lead: "Hot", title: "Text · Before we meet", url: "https://activation.knomee.com/prospect-playbook.html#hot" },
+    { id: "hot-email", kit: "Prospect Toolkit", lead: "Hot", title: "Email · Before we meet", url: "https://activation.knomee.com/prospect-playbook.html#hot" },
+    { id: "hot-follow", kit: "Prospect Toolkit", lead: "Hot", title: "Email · Meeting follow-up", url: "https://activation.knomee.com/prospect-playbook.html#hot" },
+    { id: "warm-nurture", kit: "Prospect Toolkit", lead: "Warm", title: "Email · Nurture", url: "https://activation.knomee.com/prospect-playbook.html#warm" },
+    { id: "cold-edu", kit: "Prospect Toolkit", lead: "Cold", title: "Email · Curiosity", url: "https://activation.knomee.com/prospect-playbook.html#cold" },
+    { id: "eng-invite", kit: "Client Toolkit", lead: "Engaged", title: "Email · Pre-meeting invite", url: "https://activation.knomee.com/client-playbook.html#engaged" },
+    { id: "dis-annual", kit: "Client Toolkit", lead: "Disengaged", title: "Annual check-in", url: "https://activation.knomee.com/client-playbook.html#disengaged" },
   ],
+
+  /* The toolkit's sample copy, word for word; {{…}} gets filled in.
+     Texts keep straight apostrophes: a curly one sends an SMS as Unicode. */
+  samples: {
+    "hot-text": "Hi {{First Name}}, this is {{Advisor Name}} from {{Firm Name}}. Great connecting {{How You Met}}. Before we meet, take this 8-minute check-in: {{Link}} You'll leave with your top 3 money questions and a personal summary to keep, so our time goes to what matters most to you. No documents needed.",
+    "hot-email": { subject: "Before we meet", body: "Hi {{First Name}},\n\nI’m looking forward to meeting you. Before we do, take about 8 minutes for this short check-in. It helps you organize your thoughts and uncover your top three money questions, and you’ll get a personal summary to keep.\n\nWe’ll skip the basic fact-finding and spend our time on the questions and goals that matter most to you.\n\n[Start Your Check-In →]\n\nBest,\n{{Advisor Name}}\n{{Firm Name}}" },
+    "eng-invite": { subject: "A quick check-in before we connect", body: "Hi {{First Name}},\n\nBefore we meet, I’d like to know what’s top of mind for you, so we spend our time on what matters most.\n\nThis short check-in takes a few minutes. You’ll come in clearer on what you want from our meeting, and you’ll get a personal summary to keep.\n\n[Start Your Check-In →]\n\nBest,\n{{Advisor Name}}\n{{Firm Name}}" },
+    "dis-annual-text": "Hi {{First Name}}, it's {{Advisor Name}} at {{Firm Name}}. It's been a while, and I don't want to assume your priorities are the same. Before our review on {{Day}}, this quick check-in shows what's top of mind for you now: {{Link}} You'll get a personal summary to keep.",
+    "warm-nurture": { subject: "A few minutes, just for you", body: "Hi {{First Name}},\n\nNo meeting needed. This 8-minute check-in helps you see what you want your money to make possible, and your top three money questions. You’ll get a personal summary to keep.\n\n[Start Your Check-In →]\n\nBest,\n{{Advisor Name}}\n{{Firm Name}}" },
+  },
 
   /* Firm-approved talking points (firm-level nudges, set by the firm). */
   firmPlaybook: {
     "Work-Optional Seeker": "Firm approach: show a \"work-optional date\" on one page before discussing investments.",
     "Family Protector": "Firm approach: run the protection checklist (insurance, will, guardianship) in meeting 1.",
     "Legacy & Giving": "Firm approach: introduce our estate-planning partner within 30 days of onboarding.",
-    "Real Estate Expander": "Firm approach: use the property affordability template, not a generic projection.",
+    "Parent Caregiver": "Firm approach: bring the caregiving checklist (power of attorney, care costs, home) to meeting 1.",
     "Confident Delegator": "Firm approach: offer the 'we handle it' onboarding package with a single checklist.",
   },
 };
@@ -340,12 +238,17 @@ KA.DATA = {
 /* Insight types an advisor can prioritise (used in setup, settings, brief and feedback). */
 KA.INSIGHTS = [
   { id: "ready", label: "Who's ready to call", short: "Ready to call", icon: "target", desc: "Prospects with high readiness (KQ) whom you haven't spoken to yet" },
+  { id: "checkin", label: "Check-ins before meetings", short: "Check-ins", icon: "mail", desc: "Who has a meeting coming and hasn't done the check-in, and the play to send" },
+  { id: "follow", label: "Follow-ups", short: "Follow-ups", icon: "mail", desc: "A follow-up written from their own answers after every meeting" },
+  { id: "household", label: "Household reviews", short: "Households", icon: "house", desc: "Where partners agree and differ, before every review" },
+  { id: "cold", label: "Going cold", short: "Going cold", icon: "warn", desc: "Ready prospects with no touch in 14+ days, and promises not yet kept" },
   { id: "convert", label: "Time to convert", short: "Time to convert", icon: "clock", desc: "How fast prospects become clients, and what speeds it up" },
-  { id: "household", label: "Household comparison", short: "Households", icon: "house", desc: "Where partners agree/disagree, and which household groups convert best" },
-  { id: "cold", label: "Prospects going cold", short: "Going cold", icon: "warn", desc: "Ready prospects with no touch in 14+ days, and promises not yet kept" },
   { id: "events", label: "Life events & money in motion", short: "Life events", icon: "bell", desc: "Business sales, inheritances, job changes, new babies" },
   { id: "meeting", label: "Meeting prep briefs", short: "Meeting prep", icon: "calendar", desc: "What matters to them, in their words, before every meeting" },
   { id: "handoff", label: "Prospect → client handoff", short: "Handoff", icon: "bolt", desc: "Carries Knomee + HubSpot context into Salesforce when a deal closes" },
-  { id: "activation", label: "Unfinished Adventures + what to send", short: "Activation", icon: "mail", desc: "Who stopped mid-Adventure and which toolkit content to send" },
+  { id: "activation", label: "Check-ins not finished + what to send", short: "Activation", icon: "mail", desc: "Who hasn't finished the check-in, and which toolkit play to send" },
   { id: "pipeline", label: "Pipeline & growth forecast", short: "Pipeline", icon: "chart", desc: "Expected new assets and conversions this quarter" },
 ];
+
+/* Fill a toolkit sample's {{placeholders}} */
+KA.fill = (text, vars) => text.replace(/\{\{([^}]+)\}\}/g, (m, k) => (vars[k] != null ? vars[k] : m));

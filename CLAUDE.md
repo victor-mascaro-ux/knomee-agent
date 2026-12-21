@@ -8,7 +8,9 @@ The demo is a simulation of the product in use, not a presentation about it.
 - The agent's messages stay short and product-like (one or two lines plus a card).
 - The point is made by what visibly happens in the tools: a deal card moves, an
   email writes itself, Salesforce fills in, HubSpot's numbers change.
-- The agent lives only in the advisor's CRM and work chat. No Knomee dashboard.
+- The agent lives in the advisor's CRM and work chat. Knomee's own pages are one click away
+  ("Open in Knomee", "Open Prospect Playbook", "Open Family Playbook" link to the live knomee-demo),
+  but the story never takes place on a Knomee dashboard.
 
 ## Facts to keep
 
@@ -24,3 +26,14 @@ The demo is a simulation of the product in use, not a presentation about it.
   Teams dialog / Slack modal only after a click. No feedback button in the demo's top bar.
 - The demo never autoplays on load. A short tour of the controls (`docs/js/tour.js`) shows on the first
   visit and after every Restart (not on a plain reload); feedback is pointed out only when the story ends.
+- The cast follows knomee-demo: Sarah Mitchell (prospect, KQ 81) and the Watsons (Emily KR 87, Sebastian KR 65,
+  "set up, then quiet"). Use knomee-demo's wording for their highlights, top actions and playbooks.
+- Scores: KQ (Knomee Quotient) = how ready a prospect is to become a client. KR (Knomee Relationship) = a
+  client's relationship. Advisor Readiness is only for recruits (advisors deciding to move), never prospects.
+- Plays come from the toolkit (activation.knomee.com, Acme edition): the agent picks the play, fills the
+  toolkit's sample copy word for word, drafts it in the right channel, and the advisor taps Send. Link the
+  open toolkit pages only (the editor is password-protected; never put its password anywhere).
+- Before-meeting invites go by text first (from the advisor's business line); after a meeting the follow-up
+  is custom, written from the person's own answers, never generic and never evaluating them.
+- The promise is the 8-minute check-in. Time to client is about 30% faster (the website's claim): keep the
+  numbers on screen consistent with that.

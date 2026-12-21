@@ -39,6 +39,7 @@ window.KA = window.KA || {};
     bell: `<svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5.2 13.6V9a4.8 4.8 0 0 1 9.6 0v4.6l1.4 1.6H3.8z"/><path d="M8.2 17.4a1.9 1.9 0 0 0 3.6 0"/></g></svg>`,
     chev: `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     x: `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 3 6 6M9 3 3 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    sms: `<svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="5.5" y="2.5" width="9" height="15" rx="2"/><path d="M8.6 14.6h2.8" stroke-linecap="round"/></g></svg>`,
     lock: `<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"/></g></svg>`,
   };
 
@@ -46,16 +47,12 @@ window.KA = window.KA || {};
   const STAGES = ["New lead", "Contacted", "Meeting", "Proposal", "Closed won"];
   const HS_STAGE = { "New lead": "New lead", Contacted: "Attempted contact", Meeting: "Meeting booked", Proposal: "Proposal sent", "Closed won": "Closed won" };
   const deals = [
-    ["bell", "Bell household", "marcus", "New lead", 21],
-    ["stein", "Rachel Stein", "rachel", "New lead", 30],
-    ["osei", "Daniel Osei", "daniel", "Contacted", 24],
-    ["kim", "Hannah Kim", "hannah", "Contacted", 45],
-    ["marino", "Marino household", "sofia", "Contacted", 38],
-    ["carter", "Ben Carter", "ben", "Contacted", 60],
-    ["raman", "Raman household", "priya", "Meeting", 18],
-    ["okafor", "Aisha Okafor", "aisha", "Meeting", 14],
-    ["petrova", "Nadia Petrova", "nadia", "Meeting", 25],
-    ["haddad", "Omar Haddad", "omar", "Proposal", 20],
+    ["mitchell", "Sarah Mitchell", "sarah", "New lead", 21],
+    ["abbot", "Anna Abbot", "anna", "New lead", 40],
+    ["murphy", "Janet Murphy", "janet", "New lead", 60],
+    ["rossi", "Emma Rossi", "emma", "Contacted", 18],
+    ["dean", "Dean household", "barbara", "Contacted", 30],
+    ["ray", "Jorday Ray", "jorday", "Proposal", 7],
   ].map(([id, name, pid, stage, closeIn]) => {
     const p = E.person(pid);
     return { id, name, pid, stage, shown: stage, amount: p.crm.investable, created: ago(p.crm.createdDaysAgo), close: new Date(T0.getTime() + closeIn * DAY), closed: null };
@@ -63,33 +60,50 @@ window.KA = window.KA || {};
   const deal = (id) => deals.find((d) => d.id === id);
   const dealOf = (pid) => deals.find((d) => d.pid === pid || E.person(pid).household === E.person(d.pid).household);
 
-  /* What Knomee knows right now (Marcus is still mid-Adventure when the story starts) */
+  /* What Knomee knows right now (Sarah hasn't started her check-in when the story starts) */
   const KN = {};
-  KA.DATA.prospects.forEach((p) => (KN[p.id] = { kq: p.knomee.kq, progress: p.knomee.progress, provisional: !!p.knomee.provisional }));
-  KN.marcus = { kq: null, progress: 4, provisional: false };
+  KA.DATA.prospects.forEach((p) => (KN[p.id] = { kq: p.knomee.progress === 5 || p.knomee.provisional ? p.knomee.kq : null, progress: p.knomee.progress, provisional: !!p.knomee.provisional }));
 
   /* HubSpot activity, seeded from the CRM data */
   const FEED = {};
   KA.DATA.prospects.forEach((p) => {
     const c = p.crm, k = p.knomee, f = (FEED[p.id] = []);
     f.push({ t: ago(c.createdDaysAgo), kind: "created", title: "Contact created", body: "Source: " + c.source + (c.referredBy ? " · " + c.referredBy.replace(/ \(.*\)/, "") : "") });
-    if (k.progress === 5 && k.completedDaysAgo > 0) f.push({ t: ago(k.completedDaysAgo), kind: "knomee", title: "Finished Knomee · KQ " + k.kq, body: k.niche });
-    if (k.progress < 5) f.push({ t: ago(k.stalledDaysAgo || 3), kind: "knomee", title: "Knomee Adventure " + k.progress + "/5", body: "Stopped at “" + (k.stalledAt || "") + "”" });
+    if (k.progress === 5 && k.completedDaysAgo > 0) f.push({ t: ago(k.completedDaysAgo), kind: "knomee", title: "Finished the check-in · KQ " + k.kq, body: k.niche });
+    if (k.progress > 0 && k.progress < 5) f.push({ t: ago(k.stalledDaysAgo || 3), kind: "knomee", title: "Check-in " + k.progress + "/5", body: "Stopped at “" + (k.stalledAt || "") + "”" });
+    if (!k.progress && k.invitedDaysAgo) f.push({ t: ago(k.invitedDaysAgo), kind: "email", title: "Check-in invite sent", body: "Not started yet", by: ADVISOR() });
     c.notes.forEach((n, i) => f.push({ t: ago(Math.max(1, (c.lastTouchDaysAgo || c.createdDaysAgo) + i)), kind: "note", title: "Note", by: ADVISOR(), body: n }));
   });
-  FEED.marcus.push({ t: ago(4), kind: "knomee", title: "Started Knomee", body: "Adventure 1/5" });
-  FEED.aisha.push({ t: ago(19), kind: "meet", title: "Meeting · Discovery call", by: ADVISOR(), body: "45 min · Zoom" });
+  FEED.sarah.push({ t: ago(5), kind: "meet", title: "Webinar attended", body: "“Working less, on your terms” · 52 min" });
+  FEED.jorday.push({ t: ago(16), kind: "meet", title: "Meeting · Legacy plan", by: ADVISOR(), body: "60 min · in person" });
 
   /* Salesforce households (clients). Existing ones, plus those the agent sets up. */
   const SF = {
     list: [
-      { id: "wallace", name: "Wallace Household", status: "Active", aum: 2100000, since: "Mar 2022", owner: "Alex Advisor" },
-      { id: "whitfield", name: "Whitfield Household", status: "Active", aum: 3200000, since: "Nov 2026", owner: "Alex Advisor" },
+      { id: "watson", name: "Watson Household", status: "Active", aum: 1850000, since: "Mar 2025", owner: "Alex Advisor" },
       { id: "lindqvist", name: "Lindqvist Household", status: "Active", aum: 1450000, since: "Jun 2024", owner: "Alex Advisor" },
       { id: "moreau", name: "Moreau Household", status: "Active", aum: 980000, since: "Sep 2025", owner: "Alex Advisor" },
+      { id: "nakamura", name: "Nakamura Household", status: "Active", aum: 2300000, since: "Jan 2023", owner: "Alex Advisor" },
     ],
     rec: {},
   };
+  /* Existing client households, read from the client data (the Watsons) */
+  KA.DATA.clients.forEach((c) => {
+    SF.rec[c.id] = {
+      hh: c.id, name: c.name, aum: c.aum, status: "Active", knomeeUrl: c.knomeeUrl,
+      fields: [["Household name", c.name], ["Client since", c.since], ["Source", c.source], ["Next review", c.review], ["Review cadence", "Annual + mid-year"], ["Advisor", ADVISOR()]],
+      members: c.members.map((m) => ({ id: m.id, n: m.name, r: m.role, kr: m.kr, mood: m.mood, last: m.lastCheckIn })),
+      tasks: [{ t: "Annual review: " + c.review, from: "Review calendar" }],
+      acts: c.acts.map((a) => Object.assign({}, a)),
+      kn: {
+        members: c.members.map((m) => ({ id: m.id, name: m.name, mood: m.mood, score: m.kr, kind: "KR" })),
+        top: c.top,
+        highlights: [["Core Values", "values"], ["Joy &amp; Motivation", "motivation"], ["Biggest Concern", "worry"]].map(([t, k]) => [t, c.members.map((m) => [m.name, m[k]])]),
+        goals: c.goals, similar: c.similar, differ: c.differ, sensitive: c.sensitive,
+        foot: "Knomee Family Playbook",
+      },
+    };
+  });
 
   const view = { app: "hs", page: "board", pid: null, hh: null };
   let root, app, addr, composeEl = null;
@@ -163,7 +177,7 @@ window.KA = window.KA || {};
 
   const kqChip = (d) => {
     const k = KN[d.pid];
-    if (!k.kq) return `<span class="kq-chip wip" data-kqchip="${d.id}">${I("kmark", { size: 11 })} ${k.progress}/5</span>`;
+    if (!k.kq) return `<span class="kq-chip wip" data-kqchip="${d.id}">${I("kmark", { size: 11 })} ${k.progress ? k.progress + "/5" : "No check-in"}</span>`;
     return `<span class="kq-chip t${U.tier(k.kq)}" data-kqchip="${d.id}">${I("kmark", { size: 11 })} KQ ${k.provisional ? "~" : ""}${k.kq}</span>`;
   };
   const cardHTML = (d) => `<article class="hs-card${d.shown === "Closed won" ? " won" : ""}" data-deal="${d.id}" data-open="${d.pid}" tabindex="0">
@@ -258,7 +272,7 @@ window.KA = window.KA || {};
 
   /* ---------------- Contact record ---------------------------------- */
   const KNIC = I("kmark", { size: 13 });
-  const evIcon = { created: G.user, note: G.note, email: G.mail, reply: G.reply, meet: G.meet, task: G.task, knomee: KNIC, call: G.call };
+  const evIcon = { created: G.user, note: G.note, email: G.mail, reply: G.reply, meet: G.meet, task: G.task, knomee: KNIC, call: G.call, text: G.sms, textin: G.reply };
 
   function evHTML(ev, isNew) {
     const byK = ev.by === "Knomee";
@@ -287,18 +301,12 @@ window.KA = window.KA || {};
      Key Highlights, Goals, Life Events. Salesforce shows the client view
      (ocean): check-in, Knomee Relationship, Top Action, Highlights, Goals. */
   const PROFILE = {
-    marcus: { values: "Competence, family and time", motivation: "Time with Jamie and the kids; teaching residents", worry: "Paying for college without pushing retirement back", top: "Call now: “I want someone to just own it.” Lead with the 401(k) rollover.", stages: [3, 4, 2] },
-    priya: { values: "Family, independence and flexibility", motivation: "Mornings with the kids; work on her own terms", worry: "Working through the years the kids are home", top: "Meet them together: ask what the acquisition money is for, before any numbers.", stages: [3, 2] },
-    dev: { values: "Security, building and family", motivation: "Building things without putting the family at risk", worry: "Almost everything tied up in one company", top: "Lead with protection: the insurance gap and company concentration.", stages: [2, 2] },
-    aisha: { values: "Independence, quality and time", motivation: "Long weekends on the lake with her daughter", worry: "The practice owning her whole life", top: "Send the lake-house analysis you promised, then book the follow-up.", stages: [3, 2] },
-    hannah: { values: "Partnership and home", motivation: "Experiences, and a first home after the wedding", worry: "Combining finances with no starting point", top: "Nudge her to finish Future You, then plan the wedding year together.", stages: [2] },
-    omar: { values: "Loyalty, purpose and legacy", motivation: "Leaving the team in good hands", worry: "Who he is without the business", top: "Lead with life after the sale, then the numbers.", stages: [3] },
-    sofia: { values: "Adventure, family and simplicity", motivation: "A new life in Portugal", worry: "Taxes in two countries eating the dream", top: "Lead with the Portugal timeline; bring a cross-border tax plan.", stages: [2] },
-    luca: { values: "Adventure and security", motivation: "A new life in Portugal", worry: "Keeping US retirement accounts working abroad", top: "Lead with the Portugal timeline; show how US accounts keep working.", stages: [2] },
-    daniel: { values: "Reliability, family and calm", motivation: "Coming home with no money to manage", worry: "Managing money on top of 40 people", top: "Offer to take it off his plate: “I don't want to manage our money too.”", stages: [3] },
-    rachel: { values: "Family and safety", motivation: "Their new baby", worry: "What happens to the baby if something happens to them", top: "Start with what to do first: life insurance and a will.", stages: [4] },
-    nadia: { values: "Duty, family and security", motivation: "Her mother's comfort", worry: "Care costs now above her mortgage", top: "Plan Mom's care costs without touching retirement.", stages: [4] },
-    ben: { values: "Ease and enjoying now", motivation: "Enjoying life without money stress", worry: "Not seeing where the money goes", top: "Start small: one month of spending, side by side.", stages: [2] },
+    sarah: { values: "Security, independence, simplicity, and connection", motivation: "Time with her husband and cultural experiences like theater", worry: "Preparing for future health outcomes for herself and Vic", top: "“Worked since 13, ready for adventures”; lead with Future You vision.", clientTop: "Build the wind-down plan around her Future You: near family, traveling, staying active.", sensitive: ["Enjoying what she has earned", "Make the trips and the theater a planned line, so spending feels earned, not guilty."], stages: [4, 4, 3] },
+    emma: { values: "Family, security and control", motivation: "Supporting her family", worry: "Her father's care, on top of everything else", top: "Urgent personal circumstances (caregiving); call to discuss home & estate plan.", stages: [3, 4] },
+    jorday: { values: "Family, legacy and independence", motivation: "The grandchildren", worry: "What they built not outlasting them", top: "Family legacy is their stated #1 life goal; lead with generational wealth.", stages: [4] },
+    barbara: { values: "Comfort and simplicity", motivation: "Enjoying the moment", worry: "Days that still aren't her own", top: "Hobby goal disconnected from financial vision; needs goal reframe session.", stages: [2] },
+    sophie: { values: "Independence and choice", motivation: "Seeing the world", worry: "Life getting complicated first", top: "Travel urgency but self-directed; send value-add travel planning content.", stages: [3] },
+    janet: { values: "Status and security", motivation: "Feeling it's enough", worry: "Never feeling ahead", top: "Financial reward only; thin Future You; send financial education series.", stages: [2] },
   };
   const ADVENTURES = ["Financial Joy", "Confidence", "Future You", "Outlook", "Goals"];
   const TTM = ["Pre-Contemplation", "Contemplation", "Preparation", "Action", "Maintenance"];
@@ -317,10 +325,11 @@ window.KA = window.KA || {};
     const advs = `<ol class="kn-adv">${ADVENTURES.map((a, i) => `<li class="${i < done ? "on" : i === done ? "at" : ""}">${a}</li>`).join("")}</ol>`;
     if (!k.kq) {
       return `<section class="kn-card" data-kncard="${pid}">${kmHead("Prospect")}<div class="kn-body">
-        <div class="kn-q"><small>Knomee Quotient</small><div><b class="none">–</b><span>In progress · Adventure ${done}/5</span></div></div>${advs}</div></section>`;
+        <div class="kn-q"><small>Knomee Quotient</small><div><b class="none">–</b><span>${done ? "Check-in " + done + "/5" : "Check-in not started"}</span></div></div>${done ? advs : ""}</div></section>`;
     }
     const tier = U.tier(k.kq), full = done >= 5;
     const ev = (kn.lifeEvents || [])[0];
+    const fid = p.knomeeUrl ? `<a class="kn-open" href="${esc(p.knomeeUrl)}" target="_blank" rel="noopener">Open Financial ID ↗</a>` : `<span class="kn-open">Open Financial ID ↗</span>`;
     return `<section class="kn-card" data-kncard="${pid}">${kmHead("Prospect")}<div class="kn-body">
       <div class="kn-q t${tier}"><small>Knomee Quotient</small><div><b>${k.provisional ? "~" : ""}<span data-count="${k.kq}">${k.kq}</span></b><span>${P_TIER[tier]}</span></div></div>
       ${breakdown([["Intent", kn.intent], ["Clarity", kn.clarity], ["Receptivity", kn.receptivity]])}
@@ -329,53 +338,21 @@ window.KA = window.KA || {};
       ${highlights(full ? pr : { motivation: pr.motivation, worry: pr.worry })}
       ${goalList(kn.goals.slice(0, 2), pr.stages)}
       ${ev ? `<div class="kn-sec"><h5>Life Events</h5><p class="kn-ev">${esc(ev.e)}</p></div>` : ""}
-      <span class="kn-open">Open Financial ID ↗</span>
+      ${fid}
     </div></section>`;
   }
 
-  /* The household view (after Knomee's family page): each member's check-in
-     and Knomee Relationship, one household Top Action, highlights and goals
-     by member, and where partners agree, differ, and what is sensitive. */
-  const HOUSEHOLD = {
-    bell: {
-      top: "Lead with the rollover, then one picture: college and retirement funded together.",
-      mood: { marcus: "Great" }, kr: { marcus: [94, 88, 92, 100, 50] },
-      tags: { "Consolidate 4 old accounts into one plan": "Updated" },
-      pending: [{ n: "Jamie Bell", note: "Knomee 3/5, in progress" }],
-      sensitive: ["College vs. retirement", "Frame it as sequencing, not sacrifice."],
-    },
-    okafor: {
-      top: "Lead with the lake-house timeline, with retirement left untouched.",
-      mood: { aisha: "Good" }, kr: { aisha: [82, 80, 76, 82, 70] },
-      tags: { "Buy a lake house in Door County": "Updated" },
-      sensitive: ["The practice and her time", "Keep her two days off in every scenario."],
-    },
-    raman: {
-      top: "Protection first for Dev, then Priya's work-optional plan, as one household plan.",
-      mood: { priya: "Good", dev: "Neutral" }, kr: { priya: [90, 84, 84, 90, 100], dev: [70, 66, 78, 88, 100] },
-      tags: { "Protect the family if something happens to me": "Sensitive", "Make work optional by 45": "New" },
-      similar: ["Both want the kids' education fully funded", "Both put time with family first"],
-      differ: ["Work optional: Priya within 5 years, Dev not before 60", "Comfort with risk: Priya 4/5, Dev 2/5"],
-      sensitive: ["Dev's company concentration", "Lead with protection; no pressure on the sale timing."],
-    },
-  };
+  /* The household view (after Knomee's Watson Family page): each member's
+     check-in and score, one household Top Action, highlights side by side,
+     shared goals with tags, and where they agree, differ and what is sensitive. */
   const face = (mood) => `<svg class="kn-face" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="${mood === "Neutral" ? "#ffd84d" : "#affc41"}"/><circle cx="8.6" cy="10" r="1.3" fill="#0f4a3a"/><circle cx="15.4" cy="10" r="1.3" fill="#0f4a3a"/>${mood === "Neutral" ? '<path d="M8 15.4h8" stroke="#0f4a3a" stroke-width="1.6" stroke-linecap="round"/>' : '<path d="M7.6 14.2c1.1 1.6 2.6 2.4 4.4 2.4s3.3-.8 4.4-2.4" fill="none" stroke="#0f4a3a" stroke-width="1.6" stroke-linecap="round"/>'}</svg>`;
   const av = (name) => `<span class="kn-av" title="${esc(name)}">${initials(name)}</span>`;
+  const memHTML = (m) => `<div class="kn-mem" data-knmem="${esc(m.id)}">${av(m.name)}<div><b>${esc(m.name)}</b><small>${face(m.mood)}${esc(m.mood)} · ${m.kind === "KR" ? C_TIER(m.score) : esc(m.tier || "")}</small></div>${m.score ? `<span class="kn-kr"><b data-count="${m.score}">${m.score}</b><small>${m.kind}</small></span>` : ""}</div>`;
   function sfKnCard(r) {
-    const h = HOUSEHOLD[r.hh] || {}, people = r.people;
-    const krOf = (pid) => { const v = (h.kr || {})[pid]; return v ? Math.round(v.reduce((a, x) => a + x, 0) / v.length) : null; };
-    const mems = people.map((p) => { const kr = krOf(p.id), mood = (h.mood || {})[p.id] || "Good";
-      return `<div class="kn-mem">${av(p.name)}<div><b>${esc(p.name)}</b><small>${face(mood)}${esc(mood)} · ${kr ? C_TIER(kr) : ""}</small></div>${kr ? `<span class="kn-kr"><b data-count="${kr}">${kr}</b><small>KR</small></span>` : ""}</div>`; })
-      .concat((h.pending || []).map((m) => `<div class="kn-mem pending">${av(m.n)}<div><b>${esc(m.n)}</b><small>${esc(m.note)}</small></div></div>`)).join("");
-    const byMember = (key) => people.map((p) => (PROFILE[p.id] || {})[key] ? `<div class="kn-who">${av(p.name)}<span>${esc(PROFILE[p.id][key])}</span></div>` : "").join("");
-    const hl = [["Core Values", "values"], ["Joy &amp; Motivation", "motivation"], ["Biggest Concern", "worry"]].map(([t, k]) => { const rows = byMember(k); return rows ? `<dt>${t}</dt><dd>${rows}</dd>` : ""; }).join("");
-    const goals = [];
-    people.forEach((p) => (p.knomee.goals || []).slice(0, 2).forEach((g, i) => {
-      const had = goals.find((x) => x.t === g.t);
-      if (had) had.who.push(p.name); else goals.push({ t: g.t, who: [p.name], stage: ((PROFILE[p.id] || {}).stages || [])[i] || 2 });
-    }));
-    const goalRows = goals.slice(0, 4).map((g) => { const tag = (h.tags || {})[g.t];
-      return `<li><span class="kn-avs">${g.who.map(av).join("")}</span><span class="g">${tag ? `<em class="kn-tag ${tag.toLowerCase()}">${tag}</em>` : ""}${esc(g.t)}</span>${stageBars(g.stage)}</li>`; }).join("");
+    const h = r.kn;
+    const mems = h.members.map(memHTML).concat((h.pending || []).map((m) => `<div class="kn-mem pending">${av(m.n)}<div><b>${esc(m.n)}</b><small>${esc(m.note)}</small></div></div>`)).join("");
+    const hl = h.highlights.map(([t, rows]) => { const x = rows.filter(([, v]) => v).map(([n, v]) => `<div class="kn-who">${av(n)}<span>${esc(v)}</span></div>`).join(""); return x ? `<dt>${t}</dt><dd>${x}</dd>` : ""; }).join("");
+    const goalRows = h.goals.slice(0, 4).map((g) => `<li><span class="kn-avs">${g.who.map(av).join("")}</span><span class="g">${g.tag ? `<em class="kn-tag ${g.tag.toLowerCase()}">${g.tag}</em>` : ""}${esc(g.t)}</span>${stageBars(g.stage || 2)}</li>`).join("");
     const list = (title, items, cls) => items && items.length ? `<div class="kn-sec"><h5>${title}</h5><ul class="kn-list ${cls}">${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "";
     const parts = [
       `<div class="kn-mems">${mems}</div>`,
@@ -385,9 +362,9 @@ window.KA = window.KA || {};
       list("Similarities", h.similar, "sim"),
       list("Differences", h.differ, "dif"),
       h.sensitive ? `<div class="kn-sec"><h5>Sensitive Topics</h5><p class="kn-sens"><b>${esc(h.sensitive[0])}</b>${esc(h.sensitive[1])}</p></div>` : "",
-      `<p class="kn-from">From HubSpot: ${r.carried} notes, emails and meetings</p>`,
+      h.foot ? `<a class="kn-from" href="${esc(r.knomeeUrl || "#")}" target="_blank" rel="noopener">Open ${esc(h.foot)} ↗</a>` : `<p class="kn-from">From HubSpot: ${r.carried} notes, emails and meetings</p>`,
     ].filter(Boolean);
-    return `<div class="sf-card sf-kn" style="--i:6">${kmHead("Household")}<div class="kn-body">${parts.map((x, i) => x.replace(/^<(\w+) class="/, `<$1 style="--i:${7 + i * 1.6}" class="`)).join("")}</div></div>`;
+    return `<div class="sf-card sf-kn" style="--i:6" data-sfkn="${r.hh}">${kmHead("Household")}<div class="kn-body">${parts.map((x, i) => x.replace(/^<(\w+) class="/, `<$1 style="--i:${7 + i * 1.6}" class="`)).join("")}</div></div>`;
   }
 
   function open(pid) {
@@ -405,6 +382,7 @@ window.KA = window.KA || {};
             <dt>Contact owner</dt><dd>${esc(ADVISOR())}</dd>
             <dt>Knomee KQ</dt><dd data-kqprop="${pid}">${k.kq ? (k.provisional ? "~" : "") + k.kq : "–"}</dd>
             <dt>Est. investable</dt><dd>${dollars(c.investable)}</dd>
+            ${p.phone ? `<dt>Mobile</dt><dd>${esc(p.phone)} <span class="hs-ok">OK to text</span></dd>` : ""}
             <dt>Household</dt><dd>${esc(p.householdNote || "–")}</dd>
           </dl></div>
         </aside>
@@ -510,28 +488,29 @@ window.KA = window.KA || {};
     </div></div>`, "is-sf", "acme.lightning.force.com/lightning/o/Household/list");
   }
 
+  const sfAct = (a, isNew) => `<li class="${isNew ? "new" : ""}"><span class="sf-aic">${a.kind === "text" || a.kind === "textin" ? G.sms : a.kind === "knomee" ? KNIC : a.kind === "meet" ? G.meet : G.mail}</span><span><b>${esc(a.title)}</b>${a.body ? `<small>${esc(a.body)}</small>` : ""}</span><time>${esc(a.d)}</time></li>`;
   function sfRecHTML(r) {
     const field = (l, v, i) => `<div class="sf-f" style="--i:${i}"><span>${l}</span><b class="sf-v">${v}</b></div>`;
+    const pill = r.status === "Onboarding" ? '<span class="sf-pill onb">Onboarding</span>' : '<span class="sf-pill">Active</span>';
     return `<div class="sf">${sfNav()}<div class="sf-page">
       <div class="sf-card sf-hl"><div class="sf-hlh"><span class="sf-obj">${G.home}</span><div><small>Household</small><h1>${esc(r.name)}</h1></div><span class="grow"></span><span class="sf-btn">Follow</span><span class="sf-btn">Edit</span></div>
-        <div class="sf-hlf">${field("Primary member", esc(r.members[0].n), 0)}${field("Total AUM (incoming)", dollars(r.aum), 1)}${field("Status", '<span class="sf-pill onb">Onboarding</span>', 2)}${field("Advisor", esc(ADVISOR()), 3)}</div></div>
+        <div class="sf-hlf">${field("Primary member", esc(r.members[0].n), 0)}${field(r.status === "Onboarding" ? "Total AUM (incoming)" : "Total AUM", dollars(r.aum), 1)}${field("Status", pill, 2)}${field("Advisor", esc(ADVISOR()), 3)}</div></div>
       <div class="sf-grid">
         <div class="sf-card sf-main">
           <div class="sf-tabs"><span class="on">Details</span><span>Related</span><span>Activity</span></div>
-          <div class="sf-fields">
-            ${field("Household name", esc(r.name), 4)}${field("Client since", fDate(r.since), 5)}
-            ${field("Source", esc(r.source), 6)}${field("Converted from", "HubSpot deal · " + esc(r.deal), 7)}
-            ${field("Days to close", r.days + " days", 8)}${field("Review cadence", "Quarterly", 9)}
-          </div>
+          <div class="sf-fields">${r.fields.map(([l, v], i) => field(esc(l), esc(v), 4 + i)).join("")}</div>
           <h3 class="sf-rl">Members (${r.members.length})</h3>
-          <div class="sf-members">${r.members.map((m, i) => `<div class="sf-mem" style="--i:${10 + i}"><span class="sf-av">${initials(m.n)}</span><div><b>${esc(m.n)}</b><small>${esc(m.r)}${m.kq ? " · KQ " + m.kq : " · " + esc(m.note || "Knomee not started")}</small></div></div>`).join("")}</div>
-          <h3 class="sf-rl">Onboarding tasks (${r.tasks.length})</h3>
+          <div class="sf-members">${r.members.map((m, i) => `<div class="sf-mem" style="--i:${10 + i}" data-sfmem="${esc(m.id || "")}"><span class="sf-av">${initials(m.n)}</span><div><b>${esc(m.n)}</b><small>${memLine(m)}</small></div></div>`).join("")}</div>
+          <h3 class="sf-rl">Open tasks (${r.tasks.length})</h3>
           <ul class="sf-tasks">${r.tasks.map((t, i) => `<li style="--i:${12 + i}"><span class="cb"></span><span>${esc(t.t)}</span><small>${esc(t.from)}</small></li>`).join("")}</ul>
+          <h3 class="sf-rl">Activity</h3>
+          <ul class="sf-acts" data-sfacts="${r.hh}">${r.acts.map((a) => sfAct(a)).join("")}</ul>
         </div>
         ${sfKnCard(r)}
       </div>
     </div></div>`;
   }
+  const memLine = (m) => esc(m.r) + (m.kr ? " · KR " + m.kr + (m.last ? " · last check-in " + esc(m.last) : "") : m.kq ? " · KQ " + m.kq : " · " + esc(m.note || "Not on Knomee yet"));
 
   function sfOpen(hh, filling) {
     const r = SF.rec[hh];
@@ -540,18 +519,55 @@ window.KA = window.KA || {};
     if (filling) setTimeout(() => app.querySelectorAll(".sf-kn [data-count]").forEach(countUp), 1500);
   }
 
+  /* Salesforce activity the agent logs (texts, emails, check-ins) */
+  function sfLog(hh, a) {
+    const r = SF.rec[hh];
+    a = Object.assign({ d: fShort(now()) + ", " + fTime(now()) }, a);
+    r.acts.unshift(a);
+    const box = view.page === "sf-rec" && view.hh === hh && app.querySelector(`[data-sfacts="${hh}"]`);
+    if (box) { box.insertAdjacentHTML("afterbegin", sfAct(a, true)); box.firstElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  }
+
+  /* A member checks in: mood and score change on the household card */
+  function setMember(hh, id, patch) {
+    const r = SF.rec[hh], km = r.kn.members.find((m) => m.id === id), mm = r.members.find((m) => m.id === id);
+    if (patch.kr) { km.score = patch.kr; mm.kr = patch.kr; }
+    if (patch.mood) km.mood = mm.mood = patch.mood;
+    if (patch.last) mm.last = patch.last;
+    if (view.page !== "sf-rec" || view.hh !== hh) return;
+    const el = app.querySelector(`[data-knmem="${id}"]`);
+    if (el) { el.outerHTML = memHTML(km); const n = app.querySelector(`[data-knmem="${id}"]`); flash(n); countUp(n.querySelector("[data-count]")); }
+    const sm = app.querySelector(`[data-sfmem="${id}"] small`);
+    if (sm) { sm.innerHTML = memLine(mm); flash(sm.closest(".sf-mem")); }
+  }
+
+  /* A won deal set up quietly (handoff on its own) */
+  function sfAdd(hh, name, amount) {
+    if (SF.list.some((h) => h.id === hh)) return;
+    SF.list.unshift({ id: hh, name, status: "Onboarding", aum: amount, since: fShort(now()) + ", 2026", owner: ADVISOR() });
+  }
+
   /* The agent sets up a household from Knomee + HubSpot. Returns when the record has filled. */
   function sfCreate(hh, extraTasks) {
-    const m = E.members(hh), lead = m.reduce((a, b) => (b.knomee.kq > a.knomee.kq ? b : a)), d = deals.find((x) => E.person(x.pid).household === hh);
-    const members = m.map((p, i) => ({ n: p.name, r: i ? "Spouse" : "Primary", kq: p.knomee.kq }));
-    if (hh === "bell") members.push({ n: "Jamie Bell", r: "Spouse", kq: null, note: "Knomee 3/5, in progress" });
+    const m = E.members(hh), lead = m.reduce((a, b) => ((b.knomee.kq || 0) > (a.knomee.kq || 0) ? b : a)), d = deals.find((x) => E.person(x.pid).household === hh);
+    const members = m.map((p, i) => ({ id: p.id, n: p.name, r: i ? "Spouse" : "Primary", kq: p.knomee.kq }));
+    if (lead.partner) members.push({ id: "", n: lead.partner.name, r: "Spouse", note: lead.partner.note });
     const carried = m.reduce((s, p) => s + FEED[p.id].filter((e) => e.kind !== "created").length, 0);
     const tasks = (extraTasks || []).concat([{ t: "Open accounts and send e-sign package", from: "Firm checklist" }, { t: "Welcome call", from: "Firm checklist" }]);
+    const days = Math.round((now() - d.created) / DAY), pr = PROFILE[lead.id] || {};
     SF.rec[hh] = {
-      name: lead.name.split(" ").slice(-1)[0] + " Household", members, aum: d.amount, since: now(), source: lead.crm.source,
-      deal: d.name, days: Math.round((now() - d.created) / DAY), kq: lead.knomee.kq, niche: lead.knomee.niche, joy: lead.knomee.joy,
-      words: lead.knomee.concern, goals: lead.knomee.goals.slice(0, 2), avoid: lead.knomee.avoid, carried, tasks,
-      hh, people: m,
+      hh, name: lead.name.split(" ").slice(-1)[0] + " Household", aum: d.amount, status: "Onboarding", carried, tasks, members,
+      knomeeUrl: lead.knomeeUrl,
+      fields: [["Household name", lead.name.split(" ").slice(-1)[0] + " Household"], ["Client since", fDate(now())], ["Source", lead.crm.source], ["Converted from", "HubSpot deal · " + d.name], ["Days to close", days + " days"], ["Review cadence", "Quarterly"]],
+      acts: [{ d: fShort(now()), title: "Household created from HubSpot", body: carried + " notes, emails and meetings carried over", kind: "knomee" }],
+      kn: {
+        members: m.map((p) => ({ id: p.id, name: p.name, mood: "Great", score: p.knomee.kq, kind: "KQ", tier: "New client" })),
+        pending: lead.partner ? [{ n: lead.partner.name, note: "Invite to his own check-in" }] : [],
+        top: pr.clientTop || pr.top,
+        highlights: [["Core Values", "values"], ["Joy &amp; Motivation", "motivation"], ["Biggest Concern", "worry"]].map(([t, k]) => [t, m.map((p) => [p.name, (PROFILE[p.id] || {})[k]])]),
+        goals: lead.knomee.goals.map((g, i) => ({ t: g.t, who: [lead.name], stage: (pr.stages || [])[i] || 2 })),
+        sensitive: pr.sensitive,
+      },
     };
     SF.list.unshift({ id: hh, name: SF.rec[hh].name, status: "Onboarding", aum: d.amount, since: fShort(now()) + ", 2026", owner: ADVISOR() });
     return new Promise((res) => {
@@ -564,8 +580,9 @@ window.KA = window.KA || {};
   }
 
   KA.crm = {
-    mount, board, open, addEvent, setKQ, moveDeal, compose, closeCompose, sfList, sfOpen, sfCreate, stats,
+    mount, board, open, addEvent, setKQ, moveDeal, compose, closeCompose, sfList, sfOpen, sfCreate, sfLog, sfAdd, setMember, stats,
     deal, dealOf, view, KN, G, fTime, fShort, dollars,
+    hasEvent: (pid, kind) => FEED[pid].some((e) => e.kind === kind),
     flipPending: () => view.page === "board" && flip(deals.filter((d) => d.shown !== d.stage)),
   };
 })();

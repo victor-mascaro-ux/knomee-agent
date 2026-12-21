@@ -141,7 +141,7 @@ window.KA = window.KA || {};
   /* ---------- The survey: a native dialog in the work chat -------------
      Teams opens a dialog, Slack a modal, only after the advisor clicks
      Give feedback in the agent's message. One question per screen. */
-  const INSIGHTS = [["ready", "Who's ready to call"], ["convert", "Time to convert"], ["household", "Household comparison"], ["cold", "Going cold"], ["meeting", "Meeting briefs"], ["activation", "Unfinished Adventures"], ["handoff", "Salesforce setup"], ["logging", "Logging to the CRM"]];
+  const INSIGHTS = [["ready", "Who's ready to call"], ["checkin", "Check-in texts before meetings"], ["follow", "Follow-ups in their own words"], ["household", "Household reviews"], ["meeting", "Meeting briefs"], ["cold", "Going cold"], ["handoff", "Salesforce setup"], ["logging", "Logging to the CRM"]];
   const CHANNELS = ["Microsoft Teams", "Slack", "Inside HubSpot", "Inside Salesforce", "Inside Redtail / Wealthbox", "Outlook / Gmail", "My AI assistant", "Text / mobile"];
   const ROLES = ["Financial advisor", "Firm leader / operations", "Marketing / growth", "Knomee team", "Other"];
   const X = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -151,7 +151,7 @@ window.KA = window.KA || {};
   const win = () => $('.win[data-app="chat"]');
 
   function steps() {
-    const moments = Object.entries((KA.story && KA.story.names) || {}).filter(([id]) => !/setup|week-two/.test(id)).map(([, n]) => n);
+    const moments = Object.entries((KA.story && KA.story.names) || {}).filter(([id]) => !/setup|week/.test(id)).map(([, n]) => n);
     const list = [];
     if (!fb.me().name || !fb.me().role) list.push({ id: "me", q: "Who's answering?" });
     list.push(
