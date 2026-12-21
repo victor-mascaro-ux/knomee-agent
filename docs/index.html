@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/knomee-tokens.css">
   <link rel="stylesheet" href="css/product.css">
   <link rel="stylesheet" href="css/sim.css">
+  <script>try { if (sessionStorage.getItem("ka_goto") !== null) document.documentElement.classList.add("rewinding"); } catch (e) { /* private mode */ }</script>
 </head>
 <body class="sim">
   <div class="os adoption-demo">
@@ -19,6 +20,7 @@
       <span class="sep"></span>
       <button type="button" id="btn-restart" title="Restart"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 0 2-4.7"/><path d="M3.5 3.5v3.6h3.6"/></g></svg></button>
       <button type="button" id="btn-play" aria-pressed="false" title="Autoplay (Space)"></button>
+      <button type="button" id="btn-back" title="Back one step (←)" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2.8v10.4L5.5 8z" fill="currentColor"/><rect x="2.6" y="3" width="2" height="10" rx=".8" fill="currentColor"/></svg></button>
       <button type="button" id="btn-next" title="Next (→)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.8v10.4L10.5 8z" fill="currentColor"/><rect x="11.4" y="3" width="2" height="10" rx=".8" fill="currentColor"/></svg></button>
       <span class="os-step" id="step" tabindex="0"><span class="box"><span class="now"></span><span class="nx"></span></span></span>
       <span class="grow"></span>

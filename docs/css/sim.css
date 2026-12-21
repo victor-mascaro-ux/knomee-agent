@@ -52,7 +52,11 @@ svg.i { flex: none; }
 .os-step:hover .nx, .os-step:focus-visible .nx, .os-step.open .nx { display: flex; animation: nx-in .18s ease both; }
 @keyframes nx-in { from { opacity: 0; transform: translateY(-2px); } }
 .os-bar #btn-next.ready { background: var(--k-lime, #affc41); color: #000; animation: next-glow 1.6s ease-in-out infinite; }
-.os-bar #btn-next:disabled { opacity: .35; cursor: default; }
+.os-bar #btn-next:disabled, .os-bar #btn-back:disabled { opacity: .35; cursor: default; }
+.os-bar #btn-back:disabled:hover { background: transparent; }
+/* Back replays the story up to the step before, out of sight */
+html.rewinding .desk, html.rewinding .os-step { opacity: 0; }
+.desk, .os-step { transition: opacity .25s ease; }
 .os-bar #btn-restart.ready { background: rgba(255, 255, 255, .22); }
 @keyframes next-glow { 50% { box-shadow: 0 0 0 4px rgba(175, 252, 65, .25); } }
 .os-clock.ff { color: var(--k-lime, #affc41); }
@@ -1078,3 +1082,28 @@ body.commenting .comment-banner { display: block; }
 a.kn-from, a.kn-open { color: var(--kn-acc); text-decoration: none; }
 a.kn-from:hover, a.kn-open:hover { text-decoration: underline; }
 a.kn-from { font-weight: 500; }
+
+/* A text that came back: grey, on the left, as on a phone */
+.sms.in .sms-b { margin: 0 auto 0 0; border-radius: 16px 16px 16px 4px; background: #3a3a3c; transform-origin: 0 100%; }
+.sk.teams .sms.in .sms-b { background: #e9e9eb; color: #111; }
+
+/* Knomee's scores in a brief: the headline score, then what it is made of */
+.kscores { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 0 0 11px; }
+.kscores > span { display: grid; align-content: center; gap: 1px; min-width: 66px; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, .05); }
+.kscores small { color: rgb(171, 171, 173); font-size: 11px; font-weight: 700; line-height: 1.2; }
+.kscores b { color: #fff; font-size: 18px; font-weight: 900; line-height: 1.15; }
+.kscores em { color: #cfa1de; font-size: 11px; font-style: normal; font-weight: 700; line-height: 1.2; }
+.kscores .main { background: rgba(207, 161, 222, .16); }
+.kscores .main b { color: #ecd2f5; }
+.kscores > .note { min-width: 0; padding: 0 2px; background: none; color: #cfa1de; font-size: 12px; font-weight: 700; }
+.sk.teams .kscores > span { background: #f5f5f5; }
+.sk.teams .kscores small { color: #616161; }
+.sk.teams .kscores b { color: #242424; }
+.sk.teams .kscores .main { background: #f7f2fc; }
+.sk.teams .kscores .main b, .sk.teams .kscores em, .sk.teams .kscores > .note { color: #7639a1; }
+.sk.teams .kscores > .note { background: none; }
+
+/* Conversation starters: one tab per technique, the line under it */
+.starters .angles { margin-bottom: 6px; }
+.starters .angles button { height: 24px; padding: 0 9px; font-size: 11.5px; }
+.starters .angle-prev[hidden] { display: none; }

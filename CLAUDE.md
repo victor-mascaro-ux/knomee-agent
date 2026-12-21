@@ -26,6 +26,11 @@ The demo is a simulation of the product in use, not a presentation about it.
   Teams dialog / Slack modal only after a click. No feedback button in the demo's top bar.
 - The demo never autoplays on load. A short tour of the controls (`docs/js/tour.js`) shows on the first
   visit and after every Restart (not on a plain reload); feedback is pointed out only when the story ends.
+- Back (←) reloads and replays the story out of sight (`KA.fast`) with the choices made so far, then stops one step
+  earlier. So beat code waits only through `sleep`, `lapse`, `arm` and `hold`, and any other timer honors `KA.fast`.
+  A choice made inside a message (not a button press) needs `record`/`restore` on its `arm`.
+- The status line's second line names where Next goes ("Press → to go to Dec 4, 9:00 AM (the Watsons' review)"):
+  give every `hold` its `[when, what]`.
 - The cast follows knomee-demo: Sarah Mitchell (prospect, KQ 81) and the Watsons (Emily KR 87, Sebastian KR 65,
   "set up, then quiet"). Use knomee-demo's wording for their highlights, top actions and playbooks.
 - Scores: KQ (Knomee Quotient) = how ready a prospect is to become a client. KR (Knomee Relationship) = a

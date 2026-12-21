@@ -144,7 +144,7 @@ window.KA = window.KA || {};
         scroll();
         res(el);
       };
-      if (!src.length) return finish();
+      if (!src.length || KA.fast) return finish();
       let i = 0;
       const step = () => {
         i++;
@@ -221,7 +221,7 @@ window.KA = window.KA || {};
   /* Desktop notification from Teams / Slack */
   function notify(title, text) {
     const box = document.querySelector(".notifs");
-    if (!box) return;
+    if (!box || KA.fast) return;
     const n = document.createElement("button");
     n.type = "button"; n.className = "notif";
     n.innerHTML = `<div class="notif-hd"><span class="ws">${ms() ? `<b class="tm">T</b>` : `<b class="sl">#</b>`}</span>${ms() ? "Microsoft Teams" : "Slack"}<span class="x">···</span></div>
@@ -233,8 +233,8 @@ window.KA = window.KA || {};
 
   /* ---------------- Settings tab ------------------------------------ */
   const PRIO = [
-    ["ready", "Who's ready to call"], ["checkin", "Check-ins before meetings"], ["follow", "Follow-ups"], ["household", "Household reviews"],
-    ["cold", "Going cold"], ["convert", "Time to convert"], ["handoff", "Client handoff"],
+    ["ready", "Who's ready to call"], ["checkin", "Check-ins before meetings"], ["follow", "Follow-ups after meetings"], ["household", "Household reviews"],
+    ["cold", "Leads gone quiet"], ["convert", "Time to convert"], ["handoff", "Client handoff"],
   ];
   function renderSettings() {
     const s = KA.state.settings, box = root.querySelector('[data-p="set"]');

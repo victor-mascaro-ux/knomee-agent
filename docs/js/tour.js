@@ -18,7 +18,7 @@ window.KA = window.KA || {};
   const PLAY = '<svg viewBox="0 0 16 16" aria-label="Play"><path d="M4 2.6v10.8L12.6 8z" fill="currentColor"/></svg>';
 
   const INTRO = [
-    { at: "#btn-restart, #btn-play, #btn-next, #step", t: "Play the story", d: `Click <kbd class="ic">${NEXT}</kbd> or press <kbd>→</kbd> for each step, <kbd class="ic">${PLAY}</kbd> to autoplay. Hover the line for what to do next.` },
+    { at: "#btn-restart, #btn-play, #btn-back, #btn-next, #step", t: "Play the story", d: `Click <kbd class="ic">${NEXT}</kbd> or press <kbd>→</kbd> for each step, <kbd>←</kbd> to go back, <kbd class="ic">${PLAY}</kbd> to autoplay. Hover the line for what to do next.` },
     { at: ".os-seg", t: "Teams or Slack", d: "Same story, in your work chat." },
     { at: "#btn-comment, #btn-comments", t: "Comment anywhere", d: "Click it (or press <kbd>C</kbd>), then click anything to pin a note." },
     { at: "#clock", t: "Two weeks, sped up", d: "Mon, Nov 30 to Fri, Dec 11." },

@@ -457,6 +457,7 @@ window.KA = window.KA || {};
     el.querySelector("header").addEventListener("click", () => el.classList.remove("min"));
     const text = draft.body;
     const typed = new Promise((res) => {
+      if (KA.fast) { body.innerHTML = esc(text); send.disabled = false; return res(); }
       let i = 0;
       const tick = () => {
         if (composeEl !== el) return res();
@@ -572,10 +573,11 @@ window.KA = window.KA || {};
     SF.list.unshift({ id: hh, name: SF.rec[hh].name, status: "Onboarding", aum: d.amount, since: fShort(now()) + ", 2026", owner: ADVISOR() });
     return new Promise((res) => {
       sfList(hh);
+      const f = KA.fast ? 0 : 1;
       setTimeout(() => {
         sfOpen(hh, true);
-        setTimeout(res, 2600);
-      }, 1100);
+        setTimeout(res, 2600 * f);
+      }, 1100 * f);
     });
   }
 

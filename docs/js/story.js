@@ -3,9 +3,9 @@
    Nothing explains itself. The product does the work in the advisor's
    CRM and chat, and the CRM's own numbers show the result.
 
-   Controls (menu bar): restart, autoplay, next and a one-line status
+   Controls (menu bar): restart, autoplay, back, next and a one-line status
    (hover it for the next step); Teams/Slack, comment, feedback.
-   Keyboard: → next, Space autoplay, C comment, ? next step.
+   Keyboard: → next, ← back, Space autoplay, C comment, ? next step.
    ------------------------------------------------------------------ */
 window.KA = window.KA || {};
 
@@ -45,6 +45,7 @@ window.KA = window.KA || {};
   const SKIP = "Time skips ahead.";
   /* Time-lapse to the next moment */
   function lapse(to, ms) {
+    if (KA.fast) { S.now = new Date(to); clock(); if (S.nowOver === SKIP) S.nowOver = null; return Promise.resolve(); }
     const from = S.now.getTime(), end = to.getTime();
     ms = ms || Math.min(2600, 900 + ((end - from) / 36e5) * 22);
     $("#clock").classList.add("ff"); $(".os").classList.add("lapse");
@@ -61,13 +62,49 @@ window.KA = window.KA || {};
       requestAnimationFrame(f);
     });
   }
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const sleep = (ms) => (KA.fast ? Promise.resolve() : new Promise((r) => setTimeout(r, ms)));
   const live = (which) => {
     const w = $(`.win[data-app="${which}"]`);
     w.classList.remove("live"); void w.offsetWidth; w.classList.add("live");
   };
 
   /* ---------------- Waiting for the presenter ----------------------- */
+  /* Every arm() and hold() is a stop. Back reloads the page and replays the
+     story out of sight, with the same choices, up to the stop before. */
+  const PATH = [];
+  let GOTO = -1, REPLAY = [];
+  try {
+    const g = sessionStorage.getItem("ka_goto");
+    if (g !== null) { GOTO = +g; REPLAY = JSON.parse(sessionStorage.getItem("ka_path") || "[]"); }
+    sessionStorage.removeItem("ka_goto"); sessionStorage.removeItem("ka_path");
+  } catch (e) { /* private mode */ }
+  KA.fast = GOTO >= 0;
+  S.stop = 0; S.resolved = 0;
+  const snap = () => JSON.parse(JSON.stringify(S.settings));
+  function landed() {
+    if (!KA.fast) return;
+    KA.fast = false;
+    document.documentElement.classList.remove("rewinding");
+    W.settings(); guide.refresh();
+  }
+  /* The record to replay at stop n, or null to wait for the presenter */
+  function replayed(n) {
+    if (!KA.fast) return null;
+    if (n >= GOTO || !REPLAY[n]) { landed(); return null; }
+    Object.assign(S.settings, REPLAY[n].s);
+    PATH[n] = REPLAY[n]; S.resolved = n + 1;
+    return REPLAY[n];
+  }
+  function back() {
+    const to = S.resolved - 1;
+    if (to < 0 || KA.fast) return;
+    try {
+      sessionStorage.setItem("ka_goto", String(to));
+      sessionStorage.setItem("ka_path", JSON.stringify(PATH.slice(0, to)));
+    } catch (e) { return; }
+    document.documentElement.classList.add("rewinding");
+    setTimeout(() => location.reload(), 180);
+  }
   let pend = null;
   const nextBtn = () => $("#btn-next");
   function schedule() {
@@ -77,13 +114,21 @@ window.KA = window.KA || {};
   }
   /* Resolve when `el` (or any button in `scope`) is clicked; Next/autoplay clicks `el` */
   function arm(el, delay, opt = {}) {
+    const n = S.stop++, rec = replayed(n);
+    if (rec) {
+      if (opt.restore && rec.x !== undefined) opt.restore(rec.x);
+      const sc = opt.scope || el;
+      return Promise.resolve((rec.k && sc.querySelector(`[data-k="${rec.k}"]`)) || el);
+    }
     return new Promise((res) => {
       const scope = opt.scope || el;
       el.classList.add("cue");
       const onClick = (e) => {
         const b = opt.scope ? e.target.closest("button") : el;
         if (!b || (opt.scope && (!scope.contains(b) || (b.dataset.act && b.dataset.act !== "story"))) || b.disabled) return;
-        cleanup(); res(b);
+        cleanup();
+        PATH[n] = { k: b.dataset.k || "", s: snap(), x: opt.record ? opt.record() : undefined }; S.resolved = n + 1;
+        res(b);
       };
       const cleanup = () => { el.classList.remove("cue"); scope.removeEventListener("click", onClick); if (pend) clearTimeout(pend.timer); pend = null; nextBtn().classList.remove("ready"); guide.refresh(); };
       scope.addEventListener("click", onClick);
@@ -103,11 +148,14 @@ window.KA = window.KA || {};
       schedule(); guide.refresh();
     });
   }
-  /* Resolve after a reading pause (autoplay) or on Next. `now` says what just happened. */
-  function hold(delay, now) {
+  /* Resolve after a reading pause (autoplay) or on Next. `now` says what just happened;
+     `to` = [when, what] says where Next goes. */
+  function hold(delay, now, to) {
     if (now) S.nowOver = now;
+    const n = S.stop++;
+    if (replayed(n)) return Promise.resolve();
     return new Promise((res) => {
-      pend = { delay, hold: true, fire: () => { clearTimeout(pend && pend.timer); pend = null; nextBtn().classList.remove("ready"); guide.refresh(); res(); } };
+      pend = { delay, hold: true, to, fire: () => { clearTimeout(pend && pend.timer); pend = null; PATH[n] = { s: snap() }; S.resolved = n + 1; nextBtn().classList.remove("ready"); guide.refresh(); res(); } };
       nextBtn().classList.add("ready");
       schedule(); guide.refresh();
     });
@@ -132,6 +180,20 @@ window.KA = window.KA || {};
   /* A text message, as it will arrive on their phone */
   const sms = (to, num, text) => `<div class="sms"><div class="sms-h">${C.G.sms}<span>To <b>${esc(to)}</b> · ${esc(num)}</span></div>
     <p class="sms-b">${esc(text).replace(/acme\.com\/checkin/, '<u>acme.com/checkin</u>')}</p><div class="sms-f">From your business line</div></div>`;
+  /* A text that came back, as it arrived */
+  const smsIn = (from, text, when) => `<div class="sms in"><div class="sms-h">${C.G.sms}<span>From <b>${esc(from)}</b> · ${esc(when)}</span></div><p class="sms-b">${esc(text)}</p></div>`;
+  /* Knomee's scores, as the Knomee card shows them */
+  const scores = (list, note) => `<div class="kscores">${list.map(([l, v, sub]) => `<span class="${sub ? "main" : ""}"><small>${esc(l)}</small><b>${v}</b>${sub ? `<em>${esc(sub)}</em>` : ""}</span>`).join("")}${note ? `<span class="note">${esc(note)}</span>` : ""}</div>`;
+  /* Knomee's conversation starters, one tab per technique, word for word */
+  const starters = (list) => `<div class="starters"><div class="angles" role="tablist">${list.map((x, i) => `<button type="button" role="tab" data-sti="${i}" aria-selected="${i === 0}">${esc(x.tag)}</button>`).join("")}</div>` +
+    list.map((x, i) => `<div class="angle-prev" data-stp="${i}"${i ? " hidden" : ""}><p>${q(x.quote)}</p><small>${I("kmark", { size: 11 })} ${esc(x.source)}</small></div>`).join("") + `</div>`;
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-sti]");
+    if (!t) return;
+    const box = t.closest(".starters");
+    box.querySelectorAll("[data-sti]").forEach((b) => b.setAttribute("aria-selected", b === t));
+    box.querySelectorAll("[data-stp]").forEach((p) => { p.hidden = p.dataset.stp !== t.dataset.sti; if (!p.hidden) { p.classList.remove("swap"); void p.offsetWidth; p.classList.add("swap"); } });
+  });
   const vars = (first, extra) => Object.assign({ "First Name": first, "Advisor Name": KA.CONFIG.advisor.first, "Firm Name": KA.CONFIG.firm, Link: "acme.com/checkin" }, extra);
 
   async function composeAndSend(pid, draft) {
@@ -151,7 +213,7 @@ window.KA = window.KA || {};
   const ANGLES = [
     { tab: "Her vision", src: "Future You", subject: "Your first adventure", body: "Hi Sarah,\n\nThank you for this morning. You said you've worked since you were 13 and you're ready for some adventures. I've been thinking about that line since you left.\n\nThe life you described, near the people you love, traveling, staying active, is closer than it might feel. Before we meet again, I'll map out a wind-down from 2028, year by year, so you can see when the adventures start, not just whether they can.\n\nWould Tuesday at 11:00 work to walk through it together?\n\nWarmly,\nAlex" },
     { tab: "Her worry", src: "Outlook", subject: "Protecting what matters first", body: "Hi Sarah,\n\nThank you for this morning. Something you shared before we met stayed with me: you want to be ready for whatever health brings, for you and for Vic.\n\nWe didn't get to it today, and it deserves its own time. On Tuesday I'll bring a simple view of what's already protected and what we'd put in place first, so it becomes one less thing to carry.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
-    { tab: "Her family", src: "Goals", subject: "College for both, and the years after", body: "Hi Sarah,\n\nThank you for this morning. You asked whether you can pay for college for both kids and still wind down from 2028. It's the right question, and I don't think the answer has to be one or the other.\n\nOn Tuesday I'll show you how both fit, with the trade-offs in plain words, so you and Vic can decide together.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
+    { tab: "Her family", src: "Questions", subject: "The kids' school, and the years after", body: "Hi Sarah,\n\nThank you for this morning. You asked whether you can afford private school tuition. It's the right question, and I don't think the answer has to cost you the years you want back from 2028.\n\nOn Tuesday I'll show you how both fit, with the trade-offs in plain words, so you and Vic can decide together.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
     { tab: "Her independence", src: "Core Values", subject: "A plan that stays yours", body: "Hi Sarah,\n\nThank you for this morning. You named security, independence and simplicity as what matters most, and you've built a business on exactly those.\n\nSo here is my promise: one page, in plain words, and every decision still yours. On Tuesday I'll bring the first draft of that page, built around working less from 2028.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
     { tab: "Peace of mind", src: "Financial Joy", subject: "Time with Vic, and the theater", body: "Hi Sarah,\n\nThank you for this morning. You said your favorite moments are time with Vic and nights at the theater. After forty years of work, those deserve a place in the plan, not whatever is left over.\n\nOn Tuesday I'll show you what you can set aside for them every year, so you can enjoy them without second-guessing.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
   ];
@@ -165,7 +227,7 @@ window.KA = window.KA || {};
         await say(`<p>Good morning, Alex. I'm set up for Acme Advisors.</p>
           <div class="conn">${["knomee", "hubspot", "salesforce", "calendar", "jump", "toolkit", "texting"].map((s, i) => `<span class="src ${s}" style="--i:${i}">${esc(U.SRC[s])}<svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>`).join("")}</div>`);
         await sleep(2300);
-        const picks = [["ready", "Who's ready to call"], ["checkin", "Check-ins before meetings"], ["follow", "Follow-ups"], ["household", "Household reviews"], ["cold", "Going cold"]];
+        const picks = [["ready", "Who's ready to call"], ["checkin", "Check-ins before meetings"], ["follow", "Follow-ups after meetings"], ["household", "Household reviews"], ["cold", "Leads gone quiet"]];
         const m = await say(`<p>What should I flag first?</p><div class="pick-row">${picks.map(([id, l]) => `<button type="button" class="pick" data-pick="${id}" aria-pressed="false"><span class="no"></span>${esc(l)}</button>`).join("")}</div>${btns([{ k: "save", label: "Save", pri: true }])}`);
         const order = [];
         const paint = () => m.querySelectorAll("[data-pick]").forEach((b) => { const i = order.indexOf(b.dataset.pick); b.setAttribute("aria-pressed", i >= 0); b.querySelector(".no").textContent = i >= 0 ? i + 1 : ""; });
@@ -177,6 +239,8 @@ window.KA = window.KA || {};
         const save = m.querySelector('[data-k="save"]');
         await arm(save, 4200, {
           hint: "Pick 3, then Save",
+          record: () => order.slice(),
+          restore: (x) => { order.push(...x); paint(); },
           before: async () => {
             if (order.length) return;
             for (const id of ["checkin", "follow", "household"]) { m.querySelector(`[data-pick="${id}"]`).click(); await sleep(380); }
@@ -227,7 +291,7 @@ window.KA = window.KA || {};
           W.done(b, "Drafted");
           await composeAndSend("sarah", mail);
         }
-        await hold(3600, b.dataset.k === "text" ? "Check-in text sent to Sarah." : "Check-in email sent to Sarah.");
+        await hold(3600, b.dataset.k === "text" ? "Check-in text sent to Sarah." : "Check-in email sent to Sarah.", b.dataset.k === "text" ? [at(10, 30, 8, 49), "Sarah's reply"] : [at(10, 30, 13, 13), "Sarah's check-in"]);
       },
     },
     {
@@ -239,7 +303,9 @@ window.KA = window.KA || {};
         if (C.view.pid !== "sarah") C.open("sarah");
         if (byText) {
           C.addEvent("sarah", { kind: "textin", title: "Text reply · Sarah Mitchell", body: "Thanks Alex! Doing it now." });
-          await hold(2800, "Sarah replied in 9 minutes.");
+          await sleep(700);
+          await say(`<p><b>Sarah Mitchell</b> replied in 9 minutes.</p>` + smsIn("Sarah Mitchell", "Thanks Alex! Doing it now.", "8:49 AM"), { reads: ["texting", "hubspot"] });
+          await hold(2800, "Sarah replied in 9 minutes.", [at(10, 30, 8, 57), "her check-in"]);
         }
         await lapse(at(10, 30, byText ? 8 : 13, byText ? 57 : 13));
         status("Sarah finished her check-in.");
@@ -253,7 +319,7 @@ window.KA = window.KA || {};
           ["Her question", q(sarah.knomee.questions[0])],
           ["Tuesday's reminder", "Skipped. She's done."],
         ]) + btns([{ act: "open", arg: "sarah", label: "Open in HubSpot" }, { href: sarah.knomeeUrl, label: "Open in Knomee" }])), { reads: ["knomee", "hubspot"], rate: "sarah-done" });
-        await hold(5600);
+        await hold(5600, null, [at(11, 3, 10, 30), "Sarah's meeting brief"]);
       },
     },
     {
@@ -262,16 +328,17 @@ window.KA = window.KA || {};
         await lapse(at(11, 3, 10, 30));
         live("crm");
         C.open("sarah");
-        await say(`<p><b>Sarah Mitchell</b> at 11:00.</p>` + card(`${I("calendar", { size: 15 })} Your brief`, facts([
-          ["Open with", q("You've worked since you were 13. Which adventure comes first?")],
-          ["She'll ask", q(sarah.knomee.questions[0])],
-          ["Ask gently", "Vic's health, and what to protect first"],
-          ["Say", "Security · independence · simplicity"],
-          ["Avoid", "Returns, products, jargon"],
+        const k = sarah.knomee;
+        await say(`<p><b>Sarah Mitchell</b> at 11:00.</p>` + card(`${I("calendar", { size: 15 })} Your brief`, scores([["KQ", k.kq, k.tier], ["Intent", k.intent], ["Clarity", k.clarity], ["Receptivity", k.receptivity]], k.velocity) + facts([
+          ["Top Action", esc(k.topAction)],
+          ["Open with", starters(k.starters)],
+          ["She'll ask", q(k.questions[0])],
+          ["Use", esc(k.words.use.join(" · "))],
+          ["Avoid", esc(k.words.avoid.join(" · "))],
           ["Past meetings", `None ${U.chip("jump")}`],
         ]) + btns([{ act: "open", arg: "sarah", label: "Open in HubSpot" }, { href: sarah.knomeeUrl, label: "Open Prospect Playbook" }])), { reads: ["calendar", "jump", "knomee", "hubspot"], rate: "sarah-brief" });
         S.count.briefs++;
-        await hold(8000);
+        await hold(8000, null, [at(11, 3, 11, 52), "after the meeting"]);
       },
     },
     {
@@ -280,19 +347,19 @@ window.KA = window.KA || {};
         await lapse(at(11, 3, 11, 52));
         const note = "Wants to work less from 2028; the studio should run without her by then. College for both kids stays in the plan. Next: a work-optional plan, year by year.";
         const tasks = [{ t: "Work-optional plan, year by year", due: "Tue, Dec 8" }, { t: "Health and care review: Sarah and Vic", due: "Tue, Dec 8" }, { t: "Invite Vic to his own check-in", due: "Fri, Dec 4" }];
-        const gap = "Her question about Vic's health didn't come up. It's on Tuesday's list.";
+        const gap = "Her biggest concern, health for her and Vic, didn't come up. It's on Tuesday's list.";
         const log = () => {
           live("crm");
           if (C.view.pid !== "sarah") C.open("sarah");
           C.addEvent("sarah", { kind: "note", title: "Meeting note · Intro with Sarah", body: note, by: "Knomee" });
-          setTimeout(() => C.addEvent("sarah", { kind: "task", title: "3 tasks created", tasks, by: "Knomee" }), 500);
+          setTimeout(() => C.addEvent("sarah", { kind: "task", title: "3 tasks created", tasks, by: "Knomee" }), KA.fast ? 0 : 500);
           S.count.logged += 4;
         };
         const preview = card(`Intro with Sarah · from ${U.SRC.jump}`, `<p>${esc(note)}</p><ul class="todo">${tasks.map((t) => `<li>${esc(t.t)} <span class="muted">${esc(t.due)}</span></li>`).join("")}</ul><p class="gap">${I("kmark", { size: 13 })}${esc(gap)}</p>`);
         if (S.settings.writeBack === "auto") {
           await say(`<p>Logged Sarah's meeting in HubSpot: 1 note, 3 tasks.</p>` + preview, { reads: ["jump", "knomee", "hubspot"] });
           log();
-          await hold(5000, "Sarah's notes logged in HubSpot.");
+          await hold(5000, "Sarah's notes logged in HubSpot.", [null, "Sarah's follow-up"]);
           return;
         }
         const m = await say(`<p>Your notes from Sarah's meeting, ready for HubSpot:</p>` + preview + btns([{ k: "log", label: "Log to HubSpot", pri: true }, { k: "always", label: "Always log these" }]), { reads: ["jump", "knomee", "hubspot"] });
@@ -321,13 +388,13 @@ window.KA = window.KA || {};
           box.firstElementChild.classList.add("swap");
         }));
         const w = m.querySelector('[data-k="write"]');
-        await arm(w, 6800, { hint: "Pick an angle, then Write it" });
+        await arm(w, 6800, { hint: "Pick an angle, then Write it", record: () => pick, restore: (x) => { const t = m.querySelector(`[data-angle="${x}"]`); t && t.click(); } });
         m.querySelectorAll("[data-angle]").forEach((b) => (b.disabled = true));
         W.done(w, "Written");
         KA.fb.send("action", { action: "follow-up angle", detail: ANGLES[pick].tab });
         await composeAndSend("sarah", { subject: ANGLES[pick].subject, body: ANGLES[pick].body });
         C.moveDeal("mitchell", "Proposal");
-        await hold(3000, "Follow-up sent to Sarah.");
+        await hold(3000, "Follow-up sent to Sarah.", [at(11, 4, 9, 0), "the Watsons' review"]);
       },
     },
     {
@@ -357,7 +424,7 @@ window.KA = window.KA || {};
         await sleep(600);
         C.sfLog("watson", { kind: "text", title: "Text sent · Annual check-in", body: "To Sebastian Watson · from your business line" });
         S.count.emails++; S.count.texts++;
-        await hold(3400, "Check-ins sent to Emily and Sebastian.");
+        await hold(3400, "Check-ins sent to Emily and Sebastian.", [at(11, 4, 9, 6), "Sebastian's reply"]);
       },
     },
     {
@@ -367,7 +434,10 @@ window.KA = window.KA || {};
         live("crm");
         if (C.view.page !== "sf-rec" || C.view.hh !== "watson") C.sfOpen("watson");
         C.sfLog("watson", { kind: "textin", title: "Text reply · Sebastian Watson", body: "Will do tonight." });
-        await hold(2800, "Sebastian replied in 5 minutes.");
+        await sleep(700);
+        await say(`<p><b>Sebastian Watson</b> replied in 5 minutes. His first reply since May.</p>` + smsIn("Sebastian Watson", "Will do tonight.", "9:06 AM") +
+          btns([{ act: "sf", arg: "watson", label: "Open in Salesforce" }]), { reads: ["texting", "salesforce"] });
+        await hold(2800, "Sebastian replied in 5 minutes.", [at(11, 4, 20, 40), "the Watsons' check-ins"]);
         await lapse(at(11, 4, 20, 40));
         status("Both Watsons checked in.");
         C.sfLog("watson", { kind: "knomee", title: "Check-in finished · Emily Watson", body: "Mood: Great · KR 87" });
@@ -379,14 +449,15 @@ window.KA = window.KA || {};
         W.notify("Knomee", "Sebastian Watson checked in. KR " + after.kr + ", engaged.");
         S.count.checkins += 2;
         await sleep(1400);
-        await say(`<p><b>Both Watsons</b> checked in. Sebastian is back to Engaged.</p>` + card(`${I("calendar", { size: 15 })} Review brief · Fri, Dec 18`, facts([
-          ["Both want", "Family first, and a home base near water"],
-          ["They differ", "Emily pictures the coast; Sebastian, a lake in the mountains"],
-          ["Tread carefully", "College vs. retirement vs. a second home. Sequencing, not sacrifice"],
-          ["Open with", q("You both picture more time together, near water. What part of that should we protect first?")],
+        await say(`<p><b>Both Watsons</b> checked in. Sebastian is back to Engaged.</p>` + card(`${I("calendar", { size: 15 })} Review brief · Fri, Dec 18`, scores([["Emily · KR", watson.members[0].kr, "Engaged"], ["Sebastian · KR", after.kr, "Engaged"]], "Sebastian: 65 → " + after.kr) + facts([
+          ["Top Action", esc(watson.top)],
+          ["Open with", starters(watson.starters)],
+          ["Similarities", esc(watson.similar[1])],
+          ["Differences", esc(watson.differ[2])],
+          ["Sensitive topic", `${esc(watson.sensitive[0])}. ${esc(watson.sensitive[1].split(". ")[0])}.`],
         ]) + btns([{ act: "sf", arg: "watson", label: "Open Watson Household" }, { href: watson.knomeeUrl, label: "Open Family Playbook" }])), { reads: ["knomee", "salesforce"], rate: "watson-brief" });
         S.count.briefs++;
-        await hold(8000);
+        await hold(8000, null, [at(11, 7, 10, 0), "the week ahead"]);
       },
     },
     {
@@ -430,7 +501,7 @@ window.KA = window.KA || {};
         await C.sfCreate("mitchell", tasks);
         S.count.households++;
         W.addTo(m, btns([{ act: "sf", arg: "mitchell", label: "Open Mitchell Household" }]));
-        await hold(5200, "Mitchell household set up in Salesforce.");
+        await hold(5200, "Mitchell household set up in Salesforce.", [at(11, 11, 16, 0), "your two-week recap"]);
       },
     },
     {
@@ -445,7 +516,7 @@ window.KA = window.KA || {};
           checkin: () => ["Check-ins", "Anna Abbot hasn't started hers"],
           follow: () => ["Follow-ups", "Emma Rossi, after Monday's meeting"],
           household: () => ["Reviews", "The Watsons, Fri, Dec 18"],
-          cold: () => ["Going cold", "Nobody"],
+          cold: () => ["Gone quiet", "Nobody"],
           convert: () => ["Time to convert", `${st.avgDays} days, down from 52`],
         };
         const rows = s.priorities.filter((id) => !s.off.includes(id) && next[id]).slice(0, 3).map((id) => next[id]());
@@ -469,7 +540,14 @@ window.KA = window.KA || {};
     let timer = 0;
     const where = (el) => el.closest('.win[data-app="chat"]') ? (S.platform === "ms" ? "Teams" : "Slack") : el.closest(".sf") ? "Salesforce" : "HubSpot";
     const touch = () => !matchMedia("(hover: hover)").matches;
-    const nextKey = () => (touch() ? `Tap <svg class="ki" viewBox="0 0 16 16" aria-label="Next"><path d="M3 2.8v10.4L10.5 8z" fill="currentColor"/><rect x="11.4" y="3" width="2" height="10" rx=".8" fill="currentColor"/></svg>` : `Press <kbd>→</kbd>`) + " to skip ahead";
+    const goTo = (to) => {
+      if (!to) return "to continue";
+      const [d, what] = to;
+      if (!d) return `for ${esc(what)}`;
+      const t = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+      return `to go to ${d.toDateString() === S.now.toDateString() ? t : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ", " + t} (${esc(what)})`;
+    };
+    const nextKey = (to) => (touch() ? `Tap <svg class="ki" viewBox="0 0 16 16" aria-label="Next"><path d="M3 2.8v10.4L10.5 8z" fill="currentColor"/><rect x="11.4" y="3" width="2" height="10" rx=".8" fill="currentColor"/></svg>` : `Press <kbd>→</kbd>`) + " " + goTo(to);
     function text() {
       const beat = BEATS[S.beat] || BEATS[0], now = S.nowOver || beat.now;
       if (S.done && S.fbBtn && !KA.feedback.sent()) return ["That's the story.", `Click <b>Give feedback</b> in ${S.platform === "ms" ? "Teams" : "Slack"}`];
@@ -477,10 +555,12 @@ window.KA = window.KA || {};
       if (S.lapsing) return [SKIP, "Just watch"];
       if (S.auto) return [now, "Just watch"];
       if (pend && pend.el) return [now, pend.hint ? `${esc(pend.hint)} in ${where(pend.el)}` : `Click <b>${esc(pend.el.textContent.trim())}</b> in ${where(pend.el)}`];
-      if (pend) return [now, nextKey()];
+      if (pend) return [now, nextKey(pend.to)];
       return [now, "Just watch"];
     }
     function paint() {
+      const bk = $("#btn-back");
+      if (bk) bk.disabled = KA.fast || S.resolved < 1;
       const [now, nx] = text(), l = line();
       l.querySelector(".now").textContent = now;
       l.querySelector(".nx").innerHTML = `<span>${nx}</span>`;
@@ -507,6 +587,7 @@ window.KA = window.KA || {};
       try { await BEATS[i].run(); } catch (e) { console.error(e); }
     }
     $(".os-prog span").style.width = "100%";
+    landed();
     S.done = true; guide.refresh();
     nextBtn().disabled = true;
     $("#btn-restart").classList.add("ready");
@@ -546,6 +627,7 @@ window.KA = window.KA || {};
     setAuto(S.auto);
     $("#btn-play").addEventListener("click", () => setAuto(!S.auto));
     $("#btn-next").addEventListener("click", () => pend && pend.fire());
+    $("#btn-back").addEventListener("click", back);
     $("#btn-restart").addEventListener("click", () => {
       try { sessionStorage.setItem("ka_replay_tour", "1"); } catch (e) { /* private mode */ }
       location.reload();
@@ -569,12 +651,14 @@ window.KA = window.KA || {};
       if (e.target.closest("input, textarea, select, [contenteditable]")) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "ArrowRight" || e.key === "n") { e.preventDefault(); pend && pend.fire(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
       else if (e.key === " ") { e.preventDefault(); setAuto(!S.auto); }
       else if (e.key === "c" || e.key === "C") KA.fb.toggleMode();
       else if (e.key === "?") guide.toggle();
       else if (e.key === "Escape") { guide.hide(); KA.fb.toggleMode(false); KA.closeModal(); KA.feedback.close(); desk.classList.remove("max-crm", "max-chat"); $("#drawer").classList.remove("open"); }
     });
     KA.fb.renderMe();
+    if (KA.fast) { setTimeout(landed, 9000); run(); return; }
     KA.fb.send("start", {});
     setTimeout(run, 500);
   }

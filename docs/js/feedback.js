@@ -29,6 +29,7 @@ window.KA = window.KA || {};
 
     /* Send one row of feedback */
     send(type, data) {
+      if (KA.fast) return; // Back is replaying steps already sent
       const me = fb.me(), now = new Date();
       const row = Object.assign({
         type, timestamp: now.toISOString(), localTime: now.toLocaleString(),
@@ -141,7 +142,7 @@ window.KA = window.KA || {};
   /* ---------- The survey: a native dialog in the work chat -------------
      Teams opens a dialog, Slack a modal, only after the advisor clicks
      Give feedback in the agent's message. One question per screen. */
-  const INSIGHTS = [["ready", "Who's ready to call"], ["checkin", "Check-in texts before meetings"], ["follow", "Follow-ups in their own words"], ["household", "Household reviews"], ["meeting", "Meeting briefs"], ["cold", "Going cold"], ["handoff", "Salesforce setup"], ["logging", "Logging to the CRM"]];
+  const INSIGHTS = [["ready", "Who's ready to call"], ["checkin", "Check-in texts before meetings"], ["follow", "Follow-ups in their own words"], ["household", "Household reviews"], ["meeting", "Meeting briefs"], ["cold", "Leads gone quiet"], ["handoff", "Salesforce setup"], ["logging", "Logging to the CRM"]];
   const CHANNELS = ["Microsoft Teams", "Slack", "Inside HubSpot", "Inside Salesforce", "Inside Redtail / Wealthbox", "Outlook / Gmail", "My AI assistant", "Text / mobile"];
   const ROLES = ["Financial advisor", "Firm leader / operations", "Marketing / growth", "Knomee team", "Other"];
   const X = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
