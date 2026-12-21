@@ -27,14 +27,14 @@ and HubSpot's own numbers show the result.
 | Fri 9:06 | Sebastian replies in 5 minutes; the agent shows his reply and logs it in Salesforce |
 | Fri 8:40 PM | Both Watsons check in. Sebastian's KR goes 65 → 74 on the Salesforce household card. Review brief from their Family Playbook: Top Action, starters, similarities, differences, a sensitive topic |
 | Mon → Wed | Jorday Ray signs. Sarah signs; the Mitchell household is set up in Salesforce with her Knomee profile |
-| Fri Dec 11 | Recap: 2 new clients, $2.8M, 36 days to close against 52 last quarter |
+| Fri Dec 11 | Recap: 2 new clients, $2.8M, 2 meetings to sign, what Alex sent and logged, and how fast texts and emails got answered (7 minutes vs. 12 hours). No "before" number: advisors don't track one |
 
 **Controls** (top bar): restart · autoplay · back · next · a one-line status (what's happening; hover it for your next step, e.g. "Press → to go to Dec 4, 9:00 AM (the Watsons' review)") · Teams / Slack · Comment · the simulated date.
 
 The demo starts paused. On a first visit a short tour points out the controls, and when the story ends a tip points at
 **Give feedback**. Both show again after **Restart** (or with `?tour` in the address); a plain reload skips them.
-The step the story is waiting for pulses; click it yourself or press **→**. **Back** (or **←**) returns to the step before:
-the page reloads and replays the story out of sight with the same choices, then stops one step earlier.
+The step the story is waiting for pulses; click it yourself or press **→**. **Back** (or **←**) returns to the step before,
+on the spot, with the choices you made kept.
 Keyboard: **→** next · **←** back · **Space** autoplay on/off · **C** comment · **?** next step · **Esc** close.
 Maximize a window with its green dot or by double-clicking its title bar.
 

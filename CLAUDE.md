@@ -26,9 +26,10 @@ The demo is a simulation of the product in use, not a presentation about it.
   Teams dialog / Slack modal only after a click. No feedback button in the demo's top bar.
 - The demo never autoplays on load. A short tour of the controls (`docs/js/tour.js`) shows on the first
   visit and after every Restart (not on a plain reload); feedback is pointed out only when the story ends.
-- Back (←) reloads and replays the story out of sight (`KA.fast`) with the choices made so far, then stops one step
-  earlier. So beat code waits only through `sleep`, `lapse`, `arm` and `hold`, and any other timer honors `KA.fast`.
-  A choice made inside a message (not a button press) needs `record`/`restore` on its `arm`.
+- Back (←) returns to the step before, in place: it resets the CRM, chat and data and replays the story with the same
+  choices (`KA.fast`: no waits, no animation) within one frame, so it simply looks like the step before. So beat code
+  waits only through `sleep`, `lapse`, `say`, `arm`, `hold` and `keep(...)`, any other timer honors `KA.fast` and
+  `KA.gen`, and a choice made inside a message (not a button press) needs `record`/`restore` on its `arm`.
 - The status line's second line names where Next goes ("Press → to go to Dec 4, 9:00 AM (the Watsons' review)"):
   give every `hold` its `[when, what]`.
 - The cast follows knomee-demo: Sarah Mitchell (prospect, KQ 81) and the Watsons (Emily KR 87, Sebastian KR 65,
@@ -40,5 +41,7 @@ The demo is a simulation of the product in use, not a presentation about it.
   open toolkit pages only (the editor is password-protected; never put its password anywhere).
 - Before-meeting invites go by text first (from the advisor's business line); after a meeting the follow-up
   is custom, written from the person's own answers, never generic and never evaluating them.
-- The promise is the 8-minute check-in. Time to client is about 30% faster (the website's claim): keep the
-  numbers on screen consistent with that.
+- The promise is the 8-minute check-in. Advisors log their activity (for compliance) but don't add it up, and firms
+  have no good baseline for close rate or time to close. So the advisor never sees a "before" number as if it were
+  theirs: the agent shows Knomee's own numbers (new clients, meetings to sign, how fast texts and emails got answered).
+  The website's ~30% faster and before/after CAC are averages and assumptions, for the marketing view, labeled so.

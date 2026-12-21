@@ -46,7 +46,9 @@ window.KA = window.KA || {};
   /* ---------------- State ------------------------------------------- */
   const STAGES = ["New lead", "Contacted", "Meeting", "Proposal", "Closed won"];
   const HS_STAGE = { "New lead": "New lead", Contacted: "Attempted contact", Meeting: "Meeting booked", Proposal: "Proposal sent", "Closed won": "Closed won" };
-  const deals = [
+  /* Everything below is seeded by seed(), so Back can put the CRM back as it was */
+  const deals = [];
+  const DEALS = () => [
     ["mitchell", "Sarah Mitchell", "sarah", "New lead", 21],
     ["abbot", "Anna Abbot", "anna", "New lead", 40],
     ["murphy", "Janet Murphy", "janet", "New lead", 60],
@@ -55,55 +57,57 @@ window.KA = window.KA || {};
     ["ray", "Jorday Ray", "jorday", "Proposal", 7],
   ].map(([id, name, pid, stage, closeIn]) => {
     const p = E.person(pid);
-    return { id, name, pid, stage, shown: stage, amount: p.crm.investable, created: ago(p.crm.createdDaysAgo), close: new Date(T0.getTime() + closeIn * DAY), closed: null };
+    // met: meetings held so far (Jorday had an intro and the legacy-plan meeting)
+    return { id, name, pid, stage, shown: stage, met: id === "ray" ? 2 : 0, amount: p.crm.investable, created: ago(p.crm.createdDaysAgo), close: new Date(T0.getTime() + closeIn * DAY), closed: null };
   });
   const deal = (id) => deals.find((d) => d.id === id);
   const dealOf = (pid) => deals.find((d) => d.pid === pid || E.person(pid).household === E.person(d.pid).household);
 
   /* What Knomee knows right now (Sarah hasn't started her check-in when the story starts) */
-  const KN = {};
-  KA.DATA.prospects.forEach((p) => (KN[p.id] = { kq: p.knomee.progress === 5 || p.knomee.provisional ? p.knomee.kq : null, progress: p.knomee.progress, provisional: !!p.knomee.provisional }));
+  const KN = {}, FEED = {}, SF = { list: [], rec: {} };
+  function seed() {
+    deals.length = 0; deals.push(...DEALS());
+    [KN, FEED, SF.rec].forEach((o) => Object.keys(o).forEach((k) => delete o[k]));
+    KA.DATA.prospects.forEach((p) => (KN[p.id] = { kq: p.knomee.progress === 5 || p.knomee.provisional ? p.knomee.kq : null, progress: p.knomee.progress, provisional: !!p.knomee.provisional }));
 
-  /* HubSpot activity, seeded from the CRM data */
-  const FEED = {};
-  KA.DATA.prospects.forEach((p) => {
-    const c = p.crm, k = p.knomee, f = (FEED[p.id] = []);
-    f.push({ t: ago(c.createdDaysAgo), kind: "created", title: "Contact created", body: "Source: " + c.source + (c.referredBy ? " · " + c.referredBy.replace(/ \(.*\)/, "") : "") });
-    if (k.progress === 5 && k.completedDaysAgo > 0) f.push({ t: ago(k.completedDaysAgo), kind: "knomee", title: "Finished the check-in · KQ " + k.kq, body: k.niche });
-    if (k.progress > 0 && k.progress < 5) f.push({ t: ago(k.stalledDaysAgo || 3), kind: "knomee", title: "Check-in " + k.progress + "/5", body: "Stopped at “" + (k.stalledAt || "") + "”" });
-    if (!k.progress && k.invitedDaysAgo) f.push({ t: ago(k.invitedDaysAgo), kind: "email", title: "Check-in invite sent", body: "Not started yet", by: ADVISOR() });
-    c.notes.forEach((n, i) => f.push({ t: ago(Math.max(1, (c.lastTouchDaysAgo || c.createdDaysAgo) + i)), kind: "note", title: "Note", by: ADVISOR(), body: n }));
-  });
-  FEED.sarah.push({ t: ago(5), kind: "meet", title: "Webinar attended", body: "“Working less, on your terms” · 52 min" });
-  FEED.jorday.push({ t: ago(16), kind: "meet", title: "Meeting · Legacy plan", by: ADVISOR(), body: "60 min · in person" });
+    /* HubSpot activity, seeded from the CRM data */
+    KA.DATA.prospects.forEach((p) => {
+      const c = p.crm, k = p.knomee, f = (FEED[p.id] = []);
+      f.push({ t: ago(c.createdDaysAgo), kind: "created", title: "Contact created", body: "Source: " + c.source + (c.referredBy ? " · " + c.referredBy.replace(/ \(.*\)/, "") : "") });
+      if (k.progress === 5 && k.completedDaysAgo > 0) f.push({ t: ago(k.completedDaysAgo), kind: "knomee", title: "Finished the check-in · KQ " + k.kq, body: k.niche });
+      if (k.progress > 0 && k.progress < 5) f.push({ t: ago(k.stalledDaysAgo || 3), kind: "knomee", title: "Check-in " + k.progress + "/5", body: "Stopped at “" + (k.stalledAt || "") + "”" });
+      if (!k.progress && k.invitedDaysAgo) f.push({ t: ago(k.invitedDaysAgo), kind: "email", title: "Check-in invite sent", body: "Not started yet", by: ADVISOR() });
+      c.notes.forEach((n, i) => f.push({ t: ago(Math.max(1, (c.lastTouchDaysAgo || c.createdDaysAgo) + i)), kind: "note", title: "Note", by: ADVISOR(), body: n }));
+    });
+    FEED.sarah.push({ t: ago(5), kind: "meet", title: "Webinar attended", body: "“Working less, on your terms” · 52 min" });
+    FEED.jorday.push({ t: ago(16), kind: "meet", title: "Meeting · Legacy plan", by: ADVISOR(), body: "60 min · in person" });
 
-  /* Salesforce households (clients). Existing ones, plus those the agent sets up. */
-  const SF = {
-    list: [
-      { id: "watson", name: "Watson Household", status: "Active", aum: 1850000, since: "Mar 2025", owner: "Alex Advisor" },
-      { id: "lindqvist", name: "Lindqvist Household", status: "Active", aum: 1450000, since: "Jun 2024", owner: "Alex Advisor" },
-      { id: "moreau", name: "Moreau Household", status: "Active", aum: 980000, since: "Sep 2025", owner: "Alex Advisor" },
-      { id: "nakamura", name: "Nakamura Household", status: "Active", aum: 2300000, since: "Jan 2023", owner: "Alex Advisor" },
-    ],
-    rec: {},
-  };
-  /* Existing client households, read from the client data (the Watsons) */
-  KA.DATA.clients.forEach((c) => {
-    SF.rec[c.id] = {
-      hh: c.id, name: c.name, aum: c.aum, status: "Active", knomeeUrl: c.knomeeUrl,
-      fields: [["Household name", c.name], ["Client since", c.since], ["Source", c.source], ["Next review", c.review], ["Review cadence", "Annual + mid-year"], ["Advisor", ADVISOR()]],
-      members: c.members.map((m) => ({ id: m.id, n: m.name, r: m.role, kr: m.kr, mood: m.mood, last: m.lastCheckIn })),
-      tasks: [{ t: "Annual review: " + c.review, from: "Review calendar" }],
-      acts: c.acts.map((a) => Object.assign({}, a)),
-      kn: {
-        members: c.members.map((m) => ({ id: m.id, name: m.name, mood: m.mood, score: m.kr, kind: "KR" })),
-        top: c.top,
-        highlights: [["Core Values", "values"], ["Joy &amp; Motivation", "motivation"], ["Biggest Concern", "worry"]].map(([t, k]) => [t, c.members.map((m) => [m.name, m[k]])]),
-        goals: c.goals, similar: c.similar, differ: c.differ, sensitive: c.sensitive,
-        foot: "Knomee Family Playbook",
-      },
-    };
-  });
+    /* Salesforce households (clients). Existing ones, plus those the agent sets up. */
+    SF.list = [
+        { id: "watson", name: "Watson Household", status: "Active", aum: 1850000, since: "Mar 2025", owner: "Alex Advisor" },
+        { id: "lindqvist", name: "Lindqvist Household", status: "Active", aum: 1450000, since: "Jun 2024", owner: "Alex Advisor" },
+        { id: "moreau", name: "Moreau Household", status: "Active", aum: 980000, since: "Sep 2025", owner: "Alex Advisor" },
+        { id: "nakamura", name: "Nakamura Household", status: "Active", aum: 2300000, since: "Jan 2023", owner: "Alex Advisor" },
+    ];
+    /* Existing client households, read from the client data (the Watsons) */
+    KA.DATA.clients.forEach((c) => {
+      SF.rec[c.id] = {
+        hh: c.id, name: c.name, aum: c.aum, status: "Active", knomeeUrl: c.knomeeUrl,
+        fields: [["Household name", c.name], ["Client since", c.since], ["Source", c.source], ["Next review", c.review], ["Review cadence", "Annual + mid-year"], ["Advisor", ADVISOR()]],
+        members: c.members.map((m) => ({ id: m.id, n: m.name, r: m.role, kr: m.kr, mood: m.mood, last: m.lastCheckIn })),
+        tasks: [{ t: "Annual review: " + c.review, from: "Review calendar" }],
+        acts: c.acts.map((a) => Object.assign({}, a)),
+        kn: {
+          members: c.members.map((m) => ({ id: m.id, name: m.name, mood: m.mood, score: m.kr, kind: "KR" })),
+          top: c.top,
+          highlights: [["Core Values", "values"], ["Joy &amp; Motivation", "motivation"], ["Biggest Concern", "worry"]].map(([t, k]) => [t, c.members.map((m) => [m.name, m[k]])]),
+          goals: c.goals, similar: c.similar, differ: c.differ, sensitive: c.sensitive,
+          foot: "Knomee Family Playbook",
+        },
+      };
+    });
+  }
+  seed();
 
   const view = { app: "hs", page: "board", pid: null, hh: null };
   let root, app, addr, composeEl = null;
@@ -170,6 +174,7 @@ window.KA = window.KA || {};
     return {
       won: won.length, amount: won.reduce((s, d) => s + d.amount, 0),
       avgDays: days.length ? Math.round(days.reduce((a, b) => a + b, 0) / days.length) : null,
+      avgMet: won.length ? Math.round((won.reduce((a, d) => a + d.met, 0) / won.length) * 10) / 10 : null,
       open: deals.filter((d) => d.stage !== "Closed won").reduce((s, d) => s + d.amount, 0),
       wonNames: won.map((d) => d.name),
     };
@@ -191,7 +196,7 @@ window.KA = window.KA || {};
   function kpisHTML() {
     const s = stats();
     return `<div class="hs-kpi" data-kpi="won"><small>Closed won · December</small><b>${s.won}</b><span class="sub">${s.won ? dollars(s.amount) : "$0"}</span></div>
-      <div class="hs-kpi" data-kpi="days"><small>Avg. days to close</small><b>${s.avgDays == null ? "–" : s.avgDays}</b><span class="sub">Last quarter: 52</span></div>
+      <div class="hs-kpi" data-kpi="days"><small>Avg. days to close</small><b>${s.avgDays == null ? "–" : s.avgDays}</b><span class="sub">From first contact</span></div>
       <div class="hs-kpi" data-kpi="open"><small>Open pipeline</small><b>${dollars(s.open)}</b><span class="sub">${deals.filter((d) => d.stage !== "Closed won").length} deals</span></div>`;
   }
 
@@ -209,7 +214,7 @@ window.KA = window.KA || {};
       </div></div>`, "is-hs", "app.hubspot.com/contacts/deals/board?pipeline=wealth");
     // Deals that changed stage while the advisor was elsewhere move now, so the change is visible.
     const moved = deals.filter((d) => d.shown !== d.stage);
-    if (moved.length) setTimeout(() => flip(moved), 650);
+    if (moved.length) { if (KA.fast) flip(moved); else { const g = KA.gen; setTimeout(() => g === KA.gen && flip(moved), 650); } }
   }
 
   /* FLIP: move cards to their new column, animating every card that shifts */
@@ -226,7 +231,7 @@ window.KA = window.KA || {};
         if (d.closed) card.querySelector(".meta").textContent = "Closed: " + fShort(d.closed);
       }
     });
-    cards.forEach((c) => {
+    if (!KA.fast) cards.forEach((c) => {
       const a = first.get(c), b = c.getBoundingClientRect();
       const dx = a.left - b.left, dy = a.top - b.top;
       if (!dx && !dy) return;
@@ -235,7 +240,7 @@ window.KA = window.KA || {};
       c.style.transition = "transform .75s cubic-bezier(.2,.8,.2,1)"; c.style.transform = "";
       c.addEventListener("transitionend", () => (c.style.transition = ""), { once: true });
     });
-    list.forEach((d) => { const c = app.querySelector(`[data-deal="${d.id}"]`); if (c) { c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } });
+    if (!KA.fast) list.forEach((d) => { const c = app.querySelector(`[data-deal="${d.id}"]`); if (c) { c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } });
     STAGES.forEach((s) => {
       const col = app.querySelector(`.hs-col[data-stage="${s}"]`);
       if (!col) return;
@@ -431,6 +436,7 @@ window.KA = window.KA || {};
   const flash = (el) => { if (!el) return; el.classList.remove("upd"); void el.offsetWidth; el.classList.add("upd"); };
   function countUp(el) {
     if (!el) return;
+    if (KA.fast) { el.textContent = el.dataset.count; return; }
     const to = +el.dataset.count, t0 = performance.now(), dur = 900;
     const step = (t) => { const x = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - x, 3))); if (x < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
@@ -517,7 +523,7 @@ window.KA = window.KA || {};
     const r = SF.rec[hh];
     view.app = "sf"; view.page = "sf-rec"; view.hh = hh;
     paint(sfRecHTML(r), "is-sf" + (filling ? " filling" : ""), "acme.lightning.force.com/lightning/r/Household/" + hh + "/view");
-    if (filling) setTimeout(() => app.querySelectorAll(".sf-kn [data-count]").forEach(countUp), 1500);
+    if (filling && !KA.fast) { const g = KA.gen; setTimeout(() => g === KA.gen && app.querySelectorAll(".sf-kn [data-count]").forEach(countUp), 1500); }
   }
 
   /* Salesforce activity the agent logs (texts, emails, check-ins) */
@@ -573,16 +579,28 @@ window.KA = window.KA || {};
     SF.list.unshift({ id: hh, name: SF.rec[hh].name, status: "Onboarding", aum: d.amount, since: fShort(now()) + ", 2026", owner: ADVISOR() });
     return new Promise((res) => {
       sfList(hh);
-      const f = KA.fast ? 0 : 1;
+      if (KA.fast) { sfOpen(hh, true); return res(); }
+      const g = KA.gen;
       setTimeout(() => {
+        if (g !== KA.gen) return;
         sfOpen(hh, true);
-        setTimeout(res, 2600 * f);
-      }, 1100 * f);
+        setTimeout(res, 2600);
+      }, 1100);
     });
   }
 
+  /* Back: the CRM as it was when the story started */
+  function reset() {
+    closeCompose(true);
+    seed();
+    Object.assign(view, { app: "hs", page: "board", pid: null, hh: null });
+    board();
+  }
+
+  const meet = (id) => { const d = deal(id); if (d) d.met++; };
+
   KA.crm = {
-    mount, board, open, addEvent, setKQ, moveDeal, compose, closeCompose, sfList, sfOpen, sfCreate, sfLog, sfAdd, setMember, stats,
+    reset, meet, mount, board, open, addEvent, setKQ, moveDeal, compose, closeCompose, sfList, sfOpen, sfCreate, sfLog, sfAdd, setMember, stats,
     deal, dealOf, view, KN, G, fTime, fShort, dollars,
     hasEvent: (pid, kind) => FEED[pid].some((e) => e.kind === kind),
     flipPending: () => view.page === "board" && flip(deals.filter((d) => d.shown !== d.stage)),

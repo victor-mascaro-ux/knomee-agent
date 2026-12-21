@@ -54,9 +54,6 @@ svg.i { flex: none; }
 .os-bar #btn-next.ready { background: var(--k-lime, #affc41); color: #000; animation: next-glow 1.6s ease-in-out infinite; }
 .os-bar #btn-next:disabled, .os-bar #btn-back:disabled { opacity: .35; cursor: default; }
 .os-bar #btn-back:disabled:hover { background: transparent; }
-/* Back replays the story up to the step before, out of sight */
-html.rewinding .desk, html.rewinding .os-step { opacity: 0; }
-.desk, .os-step { transition: opacity .25s ease; }
 .os-bar #btn-restart.ready { background: rgba(255, 255, 255, .22); }
 @keyframes next-glow { 50% { box-shadow: 0 0 0 4px rgba(175, 252, 65, .25); } }
 .os-clock.ff { color: var(--k-lime, #affc41); }

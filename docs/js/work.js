@@ -270,5 +270,14 @@ window.KA = window.KA || {};
     box.querySelectorAll("[data-seg] button").forEach((b) => b.addEventListener("click", () => { s[b.parentElement.dataset.seg] = b.dataset.v; renderSettings(); save(b.parentElement.dataset.seg); }));
   }
 
-  KA.work = { mount, agent, me, addTo, ask, suggest, notify, done, show, ski, rerender: () => root && mount(root), settings: () => pane === "set" && renderSettings() };
+  /* Back: an empty conversation, as when the story started */
+  function reset() {
+    if (msgs) msgs.innerHTML = "";
+    lastDay = "";
+    const n = document.querySelector(".notifs");
+    if (n) n.innerHTML = "";
+    if (root) show("msgs");
+  }
+
+  KA.work = { reset, mount, agent, me, addTo, ask, suggest, notify, done, show, ski, rerender: () => root && mount(root), settings: () => pane === "set" && renderSettings() };
 })();

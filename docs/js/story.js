@@ -13,14 +13,36 @@ window.KA = window.KA || {};
   const W = KA.work, C = KA.crm, U = KA.ui, E = KA.engine, esc = U.esc, I = KA.icon, LS = KA.fb.LS;
   const $ = (s) => document.querySelector(s);
 
-  const S = (KA.state = {
-    platform: LS.get("ka_platform", "ms"),
+  /* The story's own state at the start (Back resets to it, then replays) */
+  const fresh = () => ({
     settings: Object.assign({}, KA.DEFAULT_SETTINGS, { threshold: 70, writeBack: "ask", handoff: "ask", invite: "text", priorities: ["ready", "checkin", "follow", "household", "cold", "convert", "handoff"], off: [] }),
     now: new Date(2026, 10, 30, 7, 18),
-    auto: false, // never autoplay on load: Space or ▶ turns it on
-    moment: "start",
+    moment: "start", beat: 0, nowOver: null, lapsing: false, done: false, fbBtn: null,
     count: { texts: 0, emails: 0, checkins: 0, logged: 0, households: 0, briefs: 0 },
+    replies: [], // { ch: "text" | "email", min }: how long each invite took to get an answer
+    stop: 0, resolved: 0,
   });
+  const S = (KA.state = Object.assign({
+    platform: LS.get("ka_platform", "ms"),
+    auto: false, // never autoplay on load: Space or ▶ turns it on
+  }, fresh()));
+  const ORIG = JSON.parse(JSON.stringify(KA.DATA));
+  /* Put the demo data back as it was, keeping each person's object (other modules hold them) */
+  function restoreData() {
+    const f = JSON.parse(JSON.stringify(ORIG));
+    Object.keys(f).forEach((k) => {
+      const cur = KA.DATA[k];
+      if (Array.isArray(cur) && cur.length === f[k].length && cur.every((o) => o && typeof o === "object")) {
+        cur.forEach((o, i) => { Object.keys(o).forEach((x) => delete o[x]); Object.assign(o, f[k][i]); });
+      } else KA.DATA[k] = f[k];
+    });
+  }
+
+  /* Back abandons the run in progress: any await from an older run never returns */
+  let GEN = 0;
+  KA.gen = 0;
+  const NEVER = new Promise(() => {});
+  const keep = (p) => { const g = GEN; return Promise.resolve(p).then((v) => (g === GEN ? v : NEVER)); };
   const at = (m, d, h, min) => new Date(2026, m, d, h, min);
 
   /* ---------------- Shell helpers ----------------------------------- */
@@ -45,14 +67,15 @@ window.KA = window.KA || {};
   const SKIP = "Time skips ahead.";
   /* Time-lapse to the next moment */
   function lapse(to, ms) {
-    if (KA.fast) { S.now = new Date(to); clock(); if (S.nowOver === SKIP) S.nowOver = null; return Promise.resolve(); }
-    const from = S.now.getTime(), end = to.getTime();
+    if (KA.fast) { S.now = new Date(to); clock(); if (S.nowOver === SKIP) S.nowOver = null; return keep(); }
+    const from = S.now.getTime(), end = to.getTime(), g = GEN;
     ms = ms || Math.min(2600, 900 + ((end - from) / 36e5) * 22);
     $("#clock").classList.add("ff"); $(".os").classList.add("lapse");
     S.lapsing = true; guide.refresh();
     return new Promise((res) => {
       const t0 = performance.now();
       const f = (t) => {
+        if (g !== GEN) return;
         const x = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - x, 3);
         S.now = new Date(Math.floor((from + (end - from) * e) / 6e4) * 6e4);
         clock();
@@ -62,30 +85,30 @@ window.KA = window.KA || {};
       requestAnimationFrame(f);
     });
   }
-  const sleep = (ms) => (KA.fast ? Promise.resolve() : new Promise((r) => setTimeout(r, ms)));
+  const sleep = (ms) => keep(KA.fast ? null : new Promise((r) => setTimeout(r, ms)));
   const live = (which) => {
     const w = $(`.win[data-app="${which}"]`);
     w.classList.remove("live"); void w.offsetWidth; w.classList.add("live");
   };
 
   /* ---------------- Waiting for the presenter ----------------------- */
-  /* Every arm() and hold() is a stop. Back reloads the page and replays the
-     story out of sight, with the same choices, up to the stop before. */
+  /* Every arm() and hold() is a stop. Back goes to the stop before, in place:
+     it puts the CRM, the chat and the data back as they were at the start and
+     replays the story with the same choices (KA.fast: no waits, no animation)
+     in one go, before the screen repaints. So it simply looks like the step before. */
   const PATH = [];
   let GOTO = -1, REPLAY = [];
-  try {
-    const g = sessionStorage.getItem("ka_goto");
-    if (g !== null) { GOTO = +g; REPLAY = JSON.parse(sessionStorage.getItem("ka_path") || "[]"); }
-    sessionStorage.removeItem("ka_goto"); sessionStorage.removeItem("ka_path");
-  } catch (e) { /* private mode */ }
-  KA.fast = GOTO >= 0;
-  S.stop = 0; S.resolved = 0;
+  KA.fast = false;
   const snap = () => JSON.parse(JSON.stringify(S.settings));
   function landed() {
     if (!KA.fast) return;
     KA.fast = false;
-    document.documentElement.classList.remove("rewinding");
+    /* Whatever the replay drew is simply there: finish its entrance animations */
+    document.getAnimations().forEach((a) => { const t = a.effect && a.effect.getTiming(); if (t && t.iterations !== Infinity) a.finish(); });
+    const m = $('.win[data-app="chat"] .sk-msgs');
+    if (m) m.scrollTop = m.scrollHeight;
     W.settings(); guide.refresh();
+    KA.fb.renderPins && KA.fb.renderPins();
   }
   /* The record to replay at stop n, or null to wait for the presenter */
   function replayed(n) {
@@ -98,12 +121,21 @@ window.KA = window.KA || {};
   function back() {
     const to = S.resolved - 1;
     if (to < 0 || KA.fast) return;
-    try {
-      sessionStorage.setItem("ka_goto", String(to));
-      sessionStorage.setItem("ka_path", JSON.stringify(PATH.slice(0, to)));
-    } catch (e) { return; }
-    document.documentElement.classList.add("rewinding");
-    setTimeout(() => location.reload(), 180);
+    REPLAY = PATH.slice(0, to); GOTO = to; PATH.length = 0;
+    GEN++; KA.gen = GEN;
+    if (pend) clearTimeout(pend.timer);
+    pend = null;
+    setAuto(false);
+    KA.closeModal(); KA.feedback.close();
+    if (KA.tour && KA.tour.active()) KA.tour.end();
+    restoreData();
+    Object.assign(S, fresh());
+    W.reset(); C.reset();
+    clock();
+    $("#clock").classList.remove("ff"); $(".os").classList.remove("lapse");
+    nextBtn().disabled = false; nextBtn().classList.remove("ready"); $("#btn-restart").classList.remove("ready");
+    KA.fast = true;
+    run();
   }
   let pend = null;
   const nextBtn = () => $("#btn-next");
@@ -118,7 +150,7 @@ window.KA = window.KA || {};
     if (rec) {
       if (opt.restore && rec.x !== undefined) opt.restore(rec.x);
       const sc = opt.scope || el;
-      return Promise.resolve((rec.k && sc.querySelector(`[data-k="${rec.k}"]`)) || el);
+      return keep((rec.k && sc.querySelector(`[data-k="${rec.k}"]`)) || el);
     }
     return new Promise((res) => {
       const scope = opt.scope || el;
@@ -153,7 +185,7 @@ window.KA = window.KA || {};
   function hold(delay, now, to) {
     if (now) S.nowOver = now;
     const n = S.stop++;
-    if (replayed(n)) return Promise.resolve();
+    if (replayed(n)) return keep();
     return new Promise((res) => {
       pend = { delay, hold: true, to, fire: () => { clearTimeout(pend && pend.timer); pend = null; PATH[n] = { s: snap() }; S.resolved = n + 1; nextBtn().classList.remove("ready"); guide.refresh(); res(); } };
       nextBtn().classList.add("ready");
@@ -168,7 +200,7 @@ window.KA = window.KA || {};
     : `<button type="button" class="${b.pri ? "pri" : ""}" data-act="${b.act || "story"}" data-arg="${esc(b.arg || "")}" data-k="${esc(b.k || "")}">${esc(b.label)}</button>`).join("")}</div>`;
   const facts = (rows) => `<dl class="facts">${rows.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${d}</dd>`).join("")}</dl>`;
   const card = (title, inner) => `<div class="sk-att"><div>${title ? `<h4>${title}</h4>` : ""}${inner}</div></div>`;
-  const say = (html, o) => { live("chat"); return W.agent(html, o); };
+  const say = (html, o) => { live("chat"); return keep(W.agent(html, o)); };
   const q = (s) => `“${esc(s)}”`;
   const status = (t) => { S.nowOver = t; guide.refresh(); };
 
@@ -199,7 +231,7 @@ window.KA = window.KA || {};
   async function composeAndSend(pid, draft) {
     live("crm");
     const c = C.compose(pid, draft);
-    await c.typed;
+    await keep(c.typed);
     await arm(c.send, 2600);
     C.closeCompose();
     C.addEvent(pid, { kind: "email", title: "Email sent", subject: draft.subject, body: draft.body.split("\n").filter(Boolean)[1].slice(0, 140) + "…", by: "Alex Advisor" });
@@ -305,8 +337,9 @@ window.KA = window.KA || {};
           C.addEvent("sarah", { kind: "textin", title: "Text reply · Sarah Mitchell", body: "Thanks Alex! Doing it now." });
           await sleep(700);
           await say(`<p><b>Sarah Mitchell</b> replied in 9 minutes.</p>` + smsIn("Sarah Mitchell", "Thanks Alex! Doing it now.", "8:49 AM"), { reads: ["texting", "hubspot"] });
+          S.replies.push({ ch: "text", min: 9 });
           await hold(2800, "Sarah replied in 9 minutes.", [at(10, 30, 8, 57), "her check-in"]);
-        }
+        } else S.replies.push({ ch: "email", min: 273 });
         await lapse(at(10, 30, byText ? 8 : 13, byText ? 57 : 13));
         status("Sarah finished her check-in.");
         C.setKQ("sarah", 81, 5);
@@ -345,6 +378,7 @@ window.KA = window.KA || {};
       id: "sarah-notes", name: "Notes from Jump", now: "Sarah's meeting is done.",
       async run() {
         await lapse(at(11, 3, 11, 52));
+        C.meet("mitchell");
         const note = "Wants to work less from 2028; the studio should run without her by then. College for both kids stays in the plan. Next: a work-optional plan, year by year.";
         const tasks = [{ t: "Work-optional plan, year by year", due: "Tue, Dec 8" }, { t: "Health and care review: Sarah and Vic", due: "Tue, Dec 8" }, { t: "Invite Vic to his own check-in", due: "Fri, Dec 4" }];
         const gap = "Her biggest concern, health for her and Vic, didn't come up. It's on Tuesday's list.";
@@ -352,7 +386,8 @@ window.KA = window.KA || {};
           live("crm");
           if (C.view.pid !== "sarah") C.open("sarah");
           C.addEvent("sarah", { kind: "note", title: "Meeting note · Intro with Sarah", body: note, by: "Knomee" });
-          setTimeout(() => C.addEvent("sarah", { kind: "task", title: "3 tasks created", tasks, by: "Knomee" }), KA.fast ? 0 : 500);
+          const g = GEN, add = () => g === GEN && C.addEvent("sarah", { kind: "task", title: "3 tasks created", tasks, by: "Knomee" });
+          if (KA.fast) add(); else setTimeout(add, 500);
           S.count.logged += 4;
         };
         const preview = card(`Intro with Sarah · from ${U.SRC.jump}`, `<p>${esc(note)}</p><ul class="todo">${tasks.map((t) => `<li>${esc(t.t)} <span class="muted">${esc(t.due)}</span></li>`).join("")}</ul><p class="gap">${I("kmark", { size: 13 })}${esc(gap)}</p>`);
@@ -434,6 +469,7 @@ window.KA = window.KA || {};
         live("crm");
         if (C.view.page !== "sf-rec" || C.view.hh !== "watson") C.sfOpen("watson");
         C.sfLog("watson", { kind: "textin", title: "Text reply · Sebastian Watson", body: "Will do tonight." });
+        S.replies.push({ ch: "text", min: 5 });
         await sleep(700);
         await say(`<p><b>Sebastian Watson</b> replied in 5 minutes. His first reply since May.</p>` + smsIn("Sebastian Watson", "Will do tonight.", "9:06 AM") +
           btns([{ act: "sf", arg: "watson", label: "Open in Salesforce" }]), { reads: ["texting", "salesforce"] });
@@ -441,6 +477,7 @@ window.KA = window.KA || {};
         await lapse(at(11, 4, 20, 40));
         status("Both Watsons checked in.");
         C.sfLog("watson", { kind: "knomee", title: "Check-in finished · Emily Watson", body: "Mood: Great · KR 87" });
+        S.replies.push({ ch: "email", min: 700 });
         C.setMember("watson", "emily", { last: "Dec 4" });
         await sleep(900);
         const after = watson.members[1].after;
@@ -472,6 +509,7 @@ window.KA = window.KA || {};
         await sleep(1600);
         await lapse(at(11, 8, 11, 0));
         C.addEvent("sarah", { kind: "meet", title: "Meeting · Work-optional plan", body: "Sarah & Vic · 60 min · in person", by: "Alex Advisor" });
+        C.meet("mitchell");
         C.moveDeal("dean", "Meeting");
         await sleep(1400);
         await lapse(at(11, 9, 10, 5));
@@ -498,7 +536,7 @@ window.KA = window.KA || {};
           W.done(b, b.dataset.k === "always" ? "Always" : "Setting up");
         }
         live("crm");
-        await C.sfCreate("mitchell", tasks);
+        await keep(C.sfCreate("mitchell", tasks));
         S.count.households++;
         W.addTo(m, btns([{ act: "sf", arg: "mitchell", label: "Open Mitchell Household" }]));
         await hold(5200, "Mitchell household set up in Salesforce.", [at(11, 11, 16, 0), "your two-week recap"]);
@@ -517,15 +555,18 @@ window.KA = window.KA || {};
           follow: () => ["Follow-ups", "Emma Rossi, after Monday's meeting"],
           household: () => ["Reviews", "The Watsons, Fri, Dec 18"],
           cold: () => ["Gone quiet", "Nobody"],
-          convert: () => ["Time to convert", `${st.avgDays} days, down from 52`],
+          convert: () => ["Meetings to sign", `${st.avgMet} on average`],
         };
+        /* What advisors log for compliance but never add up: how fast each channel got an answer */
+        const took = (ch) => { const r = S.replies.filter((x) => x.ch === ch); if (!r.length) return null; const m = r.reduce((a, x) => a + x.min, 0) / r.length; return m < 60 ? Math.round(m) + " min" : Math.round(m / 60) + " hours"; };
+        const answered = () => ["Answered in", [["Texts", took("text")], ["Emails", took("email")]].filter(([, v]) => v).map(([k, v]) => `${k}: <b>${v}</b>`).join(" · ")];
         const rows = s.priorities.filter((id) => !s.off.includes(id) && next[id]).slice(0, 3).map((id) => next[id]());
         const m = await say(`<p>Your two weeks.</p>` + card("", `<div class="recap">
             <div><b>${st.won}</b><small>new clients</small></div>
             <div><b>${E.money(st.amount)}</b><small>new assets</small></div>
-            <div><b>${st.avgDays}</b><small>days to close <s>52</s></small></div></div>
+            <div><b>${st.avgMet}</b><small>meetings to sign</small></div></div>
           <div class="did">${[[n.texts, "texts sent"], [n.emails, "emails written"], [n.checkins, "check-ins finished"], [n.logged, "notes and tasks logged"]].map(([k, l]) => `<span><b>${k}</b> ${l}</span>`).join("")}</div>
-          ${facts(rows)}` + btns([{ k: "fb", label: "Give feedback", pri: true }])), { reads: ["hubspot", "salesforce", "knomee"], rate: "recap" });
+          ${facts([answered()].concat(rows))}` + btns([{ k: "fb", label: "Give feedback", pri: true }])), { reads: ["hubspot", "salesforce", "knomee"], rate: "recap" });
         const b = m.querySelector('[data-k="fb"]');
         b.addEventListener("click", () => KA.feedback.open(b));
         S.fbBtn = b;
@@ -579,12 +620,14 @@ window.KA = window.KA || {};
 
   /* ---------------- Runner ------------------------------------------ */
   async function run() {
+    const g = GEN;
     for (let i = 0; i < BEATS.length; i++) {
       /* Until a beat's clock jump lands, say so rather than give its news away */
       S.beat = i; S.moment = BEATS[i].id; S.nowOver = BEATS[i].instant ? null : SKIP; guide.refresh();
       $(".os-prog span").style.width = (i / (BEATS.length - 1)) * 100 + "%";
       KA.fb.renderPins && KA.fb.renderPins();
       try { await BEATS[i].run(); } catch (e) { console.error(e); }
+      if (g !== GEN) return;
     }
     $(".os-prog span").style.width = "100%";
     landed();
@@ -593,7 +636,7 @@ window.KA = window.KA || {};
     $("#btn-restart").classList.add("ready");
     if (S.fbBtn && !KA.feedback.sent()) {
       S.fbBtn.classList.add("cue");
-      setTimeout(() => KA.tour && KA.tour.point(S.fbBtn, "Feedback", "Click <b>Give feedback</b>. Two minutes.", "ka_toured_fb"), 900);
+      setTimeout(() => g === GEN && KA.tour && KA.tour.point(S.fbBtn, "Feedback", "Click <b>Give feedback</b>. Two minutes.", "ka_toured_fb"), 900);
     }
   }
   KA.story = { names: Object.fromEntries(BEATS.map((b) => [b.id, b.name])), next: () => pend && pend.fire(), refresh: () => guide.refresh() };
@@ -658,7 +701,6 @@ window.KA = window.KA || {};
       else if (e.key === "Escape") { guide.hide(); KA.fb.toggleMode(false); KA.closeModal(); KA.feedback.close(); desk.classList.remove("max-crm", "max-chat"); $("#drawer").classList.remove("open"); }
     });
     KA.fb.renderMe();
-    if (KA.fast) { setTimeout(landed, 9000); run(); return; }
     KA.fb.send("start", {});
     setTimeout(run, 500);
   }
