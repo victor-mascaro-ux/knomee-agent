@@ -96,7 +96,7 @@ window.KA = window.KA || {};
   };
 
   /* A toolkit play as a link to the open toolkit page */
-  B.play = (t) => `<a class="play" href="${esc(t.url)}" target="_blank" rel="noopener"><span>${esc(t.kit)}</span>${esc(t.lead)} · ${esc(t.title)} ↗</a>`;
+  B.play = (t) => `<a class="play" href="${esc(t.url)}" data-title="${esc(t.title)} · ${esc(t.kit)}" target="_blank" rel="noopener"><span>${esc(t.kit)}</span>${esc(t.lead)} · ${esc(t.title)} ↗</a>`;
 
   B.activation = () => {
     const list = E.unfinished();

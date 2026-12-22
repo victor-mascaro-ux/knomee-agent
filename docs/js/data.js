@@ -38,6 +38,20 @@ KA.DATA = {
         lifeEvents: [{ e: "Targeting a wind-down from 2028", daysAgo: 0, money: true }],
         /* From knomee-demo's Prospect Playbook (readiness.ts), word for word */
         tier: "Ready Now", velocity: "High velocity",
+        /* knomee-demo's Prospect Readiness (readiness.ts), word for word */
+        readiness: {
+          velocity: { title: "How Quickly Will This Prospect Move?", verdict: "High velocity", points: ["Sarah Mitchell is primed to move quickly.", "Her primary goal has a <12 month timeline.", "She has already taken initial steps.", "Has ideas but lacks a concrete plan."] },
+          motivators: [
+            ["Family as anchor", "Her children are her primary source of joy and purpose. Every financial decision connects back to being present for them and leaving a legacy."],
+            ["Values alignment", "She wants her money to reflect who she is — humble, generous, intentional. She is motivated by meaning, not just returns."],
+            ["Early retirement vision", "Retiring at 55 is a clear, compelling north star that gives urgency and structure to planning."],
+          ],
+          apprehensions: [
+            ["Spending guilt", "Sarah Mitchell worries she spends too much and feels guilty enjoying things she has earned. This emotional blocker can create decision paralysis and delay commitment if not addressed early."],
+            ["Lack of concrete plan", "She has ideas but is unsure of specific steps. Without a clear path forward, motivation may stall."],
+            ["Discipline concern", "She identifies daily practice and discipline as her biggest challenge. She may fear that a financial plan requires perfection she cannot sustain."],
+          ],
+        },
         topAction: "“Worked since 13, ready for adventures”; lead with Future You vision.",
         starters: [
           { tags: ["Positive Talk"], why: "Get Sarah talking positively about her future and what’s possible.", quote: "You mentioned wanting to leave a lasting legacy for your child. I’d love to hear more about what that means to you — is it financial security, values you want to pass on, or something else entirely?" },

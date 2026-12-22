@@ -133,12 +133,79 @@ window.KA = window.KA || {};
         </div>
         <div class="mail-title addr">${G.lock}<span data-addr></span></div>
       </div>
-      <div class="win-body"><div class="crm-app"></div></div>`;
+      <div class="win-body"><div class="crm-app"></div><div class="web-pages" hidden></div></div>`;
     app = root.querySelector(".crm-app");
+    pages = root.querySelector(".web-pages");
     addr = root.querySelector("[data-addr]");
-    root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => (b.dataset.tab === "hs" ? (view.pid ? open(view.pid) : board()) : view.hh && SF.rec[view.hh] ? sfOpen(view.hh) : sfList())));
+    root.querySelector(".btabs").addEventListener("click", (e) => {
+      const x = e.target.closest("[data-wclose]");
+      if (x) { e.stopPropagation(); return webClose(x.dataset.wclose); }
+      const w = e.target.closest("[data-wtab]");
+      if (w) return webShow(w.dataset.wtab);
+      const b = e.target.closest("[data-tab]");
+      if (b) b.dataset.tab === "hs" ? (view.pid ? open(view.pid) : board()) : view.hh && SF.rec[view.hh] ? sfOpen(view.hh) : sfList();
+    });
     root.addEventListener("click", onClick);
+    /* Links to Knomee and the toolkit open as tabs in this browser, not in a real new tab */
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('.win a[href^="http"]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      webOpen(a.href, a.dataset.title || titleOf(a));
+    });
     board();
+  }
+
+  /* ---------------- Knomee pages, as tabs in the same browser ------- */
+  const WEB = []; // { id, url, title }
+  let pages, webSeq = 0, before = "hs";
+  const titleOf = (a) => {
+    const t = a.textContent.replace(/↗/g, "").replace(/^\s*Open (in )?/, "").trim();
+    if (t && t !== "Knomee") return t;
+    const seg = decodeURIComponent((a.href.split("#")[1] || "").split("/").pop() || "");
+    return seg ? seg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "Knomee";
+  };
+  function webTabs() {
+    root.querySelectorAll("[data-wtab]").forEach((b) => b.remove());
+    root.querySelector(".btabs").insertAdjacentHTML("beforeend", WEB.map((w) => `<button type="button" class="btab web" role="tab" data-wtab="${w.id}" title="${esc(w.title)}"><span class="fav fav-kn">${KNIC}</span><span class="t">${esc(w.title)}</span><span class="x" data-wclose="${w.id}" role="button" aria-label="Close ${esc(w.title)}">${I("close", { size: 11 })}</span></button>`).join(""));
+  }
+  function webOpen(url, title) {
+    let w = WEB.find((x) => x.url === url);
+    if (!w) {
+      w = { id: "w" + ++webSeq, url, title: title + " | Knomee" };
+      WEB.push(w);
+      pages.insertAdjacentHTML("beforeend", `<iframe class="web-frame" data-web="${w.id}" src="${esc(url)}" title="${esc(w.title)}" loading="eager"></iframe>`);
+      webTabs();
+    }
+    webShow(w.id);
+    const desk = root.closest(".desk");
+    if (desk) desk.classList.remove("max-chat");
+    root.classList.remove("live"); void root.offsetWidth; root.classList.add("live");
+    if (root.getBoundingClientRect().top > innerHeight || root.getBoundingClientRect().bottom < 0) root.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function webShow(id) {
+    if (view.app !== "web") before = view.app;
+    view.app = "web"; view.web = id;
+    const w = WEB.find((x) => x.id === id);
+    addr.textContent = w.url.replace(/^https?:\/\//, "");
+    setTabs();
+  }
+  function webClose(id) {
+    const i = WEB.findIndex((x) => x.id === id);
+    if (i < 0) return;
+    WEB.splice(i, 1);
+    pages.querySelector(`[data-web="${id}"]`).remove();
+    webTabs();
+    if (view.app === "web" && view.web === id) {
+      const next = WEB[i] || WEB[i - 1];
+      if (next) webShow(next.id);
+      else root.querySelector(`[data-tab="${before}"]`).click();
+    } else setTabs();
+  }
+  /* When the story works in the CRM, its tab comes back to the front; Knomee tabs stay open */
+  function front() {
+    if (view.app !== "web") return;
+    root.querySelector(`[data-tab="${before}"]`).click();
   }
 
   function onClick(e) {
@@ -150,8 +217,11 @@ window.KA = window.KA || {};
   }
 
   function setTabs() {
-    root.querySelectorAll("[data-tab]").forEach((b) => {
-      const on = b.dataset.tab === view.app;
+    const web = view.app === "web";
+    app.hidden = web; pages.hidden = !web;
+    pages.querySelectorAll("[data-web]").forEach((f) => (f.hidden = !(web && f.dataset.web === view.web)));
+    root.querySelectorAll("[data-tab],[data-wtab]").forEach((b) => {
+      const on = b.dataset.tab ? b.dataset.tab === view.app : web && b.dataset.wtab === view.web;
       b.classList.toggle("on", on); b.setAttribute("aria-selected", on);
     });
     const hsT = root.querySelector('[data-tab="hs"] .t'), sfT = root.querySelector('[data-tab="sf"] .t');
@@ -333,6 +403,14 @@ window.KA = window.KA || {};
   const goalList = (goals, stages, tags) => `<div class="kn-sec"><h5>Goals</h5><ul class="kn-goals">${goals.map((g, i) => `<li><span class="g">${tags && tags[i] ? `<em class="kn-tag ${tags[i].toLowerCase()}">${tags[i]}</em>` : ""}${esc(g.t)}</span>${stageBars((stages && stages[i]) || 2)}</li>`).join("")}</ul></div>`;
   const kmHead = (role) => `<header>${I("kmark", { size: 16 })}<b>Knomee</b><span class="kn-role">${role}</span></header>`;
 
+  /* knomee-demo's Prospect Readiness, folded so the card stays short */
+  const knFold = (title, peek, inner) => `<details class="kn-sec kn-fold"><summary><h5>${esc(title)}</h5><span class="peek">${esc(peek)}</span><span class="chev">${I("chevronDown", { size: 11 })}</span></summary><div class="kn-fold-b">${inner}</div></details>`;
+  const knDrv = (list, cls) => list.map(([t, b]) => `<div class="kn-drv ${cls}"><b>${esc(t)}</b><span>${esc(b)}</span></div>`).join("");
+  const knReady = (r) =>
+    knFold("How Quickly Will This Prospect Move?", r.velocity.verdict, `<p class="kn-vel">${esc(r.velocity.verdict)}</p><ul class="kn-list vel">${r.velocity.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`) +
+    knFold("Motivators", r.motivators.length + "", knDrv(r.motivators, "mot")) +
+    knFold("Apprehensions", r.apprehensions.length + "", knDrv(r.apprehensions, "app"));
+
   function knCard(pid) {
     const p = E.person(pid), k = KN[pid], kn = p.knomee, pr = PROFILE[pid] || {};
     const done = Math.max(0, Math.min(5, k.progress || 0));
@@ -351,6 +429,7 @@ window.KA = window.KA || {};
       ${full && pr.top ? `<div class="kn-sec kn-top"><h5>Top Action</h5><p>${esc(pr.top)}</p></div>` : ""}
       ${highlights(full ? pr : { motivation: pr.motivation, worry: pr.worry })}
       ${goalList(kn.goals.slice(0, 2), pr.stages)}
+      ${full && kn.readiness ? knReady(kn.readiness) : ""}
       ${ev ? `<div class="kn-sec"><h5>Life Events</h5><p class="kn-ev">${esc(ev.e)}</p></div>` : ""}
       ${fid}
     </div></section>`;
@@ -453,6 +532,7 @@ window.KA = window.KA || {};
 
   /* ---------------- Email composer (inside HubSpot) ------------------ */
   function compose(pid, draft) {
+    front();
     if (view.page !== "contact" || view.pid !== pid) open(pid);
     closeCompose(true);
     const p = E.person(pid);
@@ -602,16 +682,17 @@ window.KA = window.KA || {};
   function reset() {
     closeCompose(true);
     seed();
-    Object.assign(view, { app: "hs", page: "board", pid: null, hh: null });
+    Object.assign(view, { app: "hs", page: "board", pid: null, hh: null, web: null });
     board();
   }
 
   const meet = (id) => { const d = deal(id); if (d) d.met++; };
 
   KA.crm = {
-    reset, meet, emailCard, mailOf, mount, board, open, addEvent, setKQ, moveDeal, compose, closeCompose, sfList, sfOpen, sfCreate, sfLog, sfAdd, setMember, stats,
+    reset, meet, webOpen, front, emailCard, mailOf, mount, board, open, addEvent, setKQ, moveDeal, compose, closeCompose, sfList, sfOpen, sfCreate, sfLog, sfAdd, setMember, stats,
     deal, dealOf, view, KN, G, fTime, fShort, dollars,
     hasEvent: (pid, kind) => FEED[pid].some((e) => e.kind === kind),
+    profile: (pid) => PROFILE[pid] || {},
     flipPending: () => view.page === "board" && flip(deals.filter((d) => d.shown !== d.stage)),
   };
 })();

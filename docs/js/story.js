@@ -88,6 +88,7 @@ window.KA = window.KA || {};
   const sleep = (ms) => keep(KA.fast ? null : new Promise((r) => setTimeout(r, ms)));
   const live = (which) => {
     const w = $(`.win[data-app="${which}"]`);
+    if (which === "crm") C.front();
     w.classList.remove("live"); void w.offsetWidth; w.classList.add("live");
   };
 
@@ -203,12 +204,27 @@ window.KA = window.KA || {};
   const say = (html, o) => { live("chat"); return keep(W.agent(html, o)); };
   const q = (s) => `“${esc(s)}”`;
   const bullets = (items) => `<ul class="blt">${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+  const sec = (title, inner) => `<div class="bsec"><h5 class="bh">${esc(title)}</h5>${inner}</div>`;
+  const topAction = (t) => sec("Top Action", `<div class="btop">${esc(t)}</div>`);
+  /* A brief's sections fold, so a long brief stays short: open ones first, the rest
+     closed with a one-line peek of what's inside */
+  function fold(title, inner, o = {}) {
+    const ic = o.icon ? `<span class="fic">${o.icon}</span>` : o.ic ? `<span class="fic ${o.tone || ""}">${I(o.ic, { size: 12 })}</span>` : "";
+    return `<details class="bsec fold"${o.open ? " open" : ""}><summary>${ic}<b>${esc(title)}</b>${o.peek ? `<span class="peek">${o.peek}</span>` : ""}<span class="chev">${I("chevronDown", { size: 12 })}</span></summary><div class="fold-b">${inner}</div></details>`;
+  }
+  const drivers = (list, cls) => `<div class="drv ${cls}">${list.map(([t, b]) => `<div><b>${esc(t)}</b><span>${esc(b)}</span></div>`).join("")}</div>`;
+  /* knomee-demo's Prospect Readiness: how fast she'll move, what drives her, what holds her back */
+  const readiness = (r) =>
+    fold(r.velocity.title, `<div class="vel"><b>${esc(r.velocity.verdict)}</b><ul>${r.velocity.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`, { ic: "clock", tone: "amber", peek: esc(r.velocity.verdict) }) +
+    fold("Motivators", drivers(r.motivators, "mot"), { ic: "star", tone: "green", peek: r.motivators.map((m) => esc(m[0])).join(" · ") }) +
+    fold("Apprehensions", drivers(r.apprehensions, "app"), { ic: "warn", tone: "red", peek: r.apprehensions.map((m) => esc(m[0])).join(" · ") });
+  const numbered = (items) => `<ol class="blt">${items.map((x) => `<li>${x}</li>`).join("")}</ol>`;
   const status = (t) => { S.nowOver = t; guide.refresh(); };
 
   /* A toolkit play, named the way the firm's toolkit names it, linked to the open toolkit page */
   const play = (id, how) => {
     const t = D.toolkit.find((x) => x.id === id);
-    return `<a class="play" href="${esc(t.url)}" target="_blank" rel="noopener"><span>${esc(t.kit)}</span>${esc(t.lead)} · ${esc(t.title)}${how ? " · " + esc(how) : ""} ↗</a>`;
+    return `<a class="play" href="${esc(t.url)}" data-title="${esc(t.title)} · ${esc(t.kit)}" target="_blank" rel="noopener"><span>${esc(t.kit)}</span>${esc(t.lead)} · ${esc(t.title)}${how ? " · " + esc(how) : ""} ↗</a>`;
   };
   /* A text message, as it will arrive on their phone */
   const sms = (to, num, text) => `<div class="sms"><div class="sms-h">${C.G.sms}<span>To <b>${esc(to)}</b> · ${esc(num)}</span></div>
@@ -222,9 +238,9 @@ window.KA = window.KA || {};
   const TAG = { "Positive Talk": "positive", "Demonstrate Curiosity": "curiosity", "Self-Reinforcement": "self", "Acknowledge and Validate": "validate",
     "Finding Common Ground": "positive", "Clarify Shared Priorities": "curiosity", "Aligning Tradeoffs": "self", "Addressing Differences": "validate" };
   const BUBBLE = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H7l-3 2.5v-2.5H3a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
-  const starters = (list) => `<div class="kst"><h5><span class="kst-ic">${BUBBLE}</span>Conversation Starters</h5>${list.map((x) => `<div class="kst-card"><span class="kst-q-ic">${BUBBLE}</span><div>
+  const starters = (list) => fold("Conversation Starters", `<div class="kst">${list.map((x) => `<div class="kst-card"><span class="kst-q-ic">${BUBBLE}</span><div>
       <p class="kst-q">${q(x.quote)}</p><p class="kst-why">${esc(x.why)}</p>
-      <div class="kst-tags">${x.tags.map((t) => `<span class="kst-tag ${TAG[t] || "positive"}">${esc(t)}</span>`).join("")}</div></div></div>`).join("")}</div>`;
+      <div class="kst-tags">${x.tags.map((t) => `<span class="kst-tag ${TAG[t] || "positive"}">${esc(t)}</span>`).join("")}</div></div></div>`).join("")}</div>`, { open: true, icon: BUBBLE });
   const vars = (first, extra) => Object.assign({ "First Name": first, "Advisor Name": KA.CONFIG.advisor.first, "Firm Name": KA.CONFIG.firm, Link: "acme.com/checkin" }, extra);
 
   async function composeAndSend(pid, draft) {
@@ -348,7 +364,7 @@ window.KA = window.KA || {};
         await sleep(1000);
         await say(`<p><b>Sarah Mitchell</b> finished her check-in in 8 minutes. ${U.kq(81)}</p>` + card("Sarah Mitchell · Business owner", facts([
           ["In her words", q(sarah.knomee.concern)],
-          ["Her question", q(sarah.knomee.questions[0])],
+          ["Her 3 questions", numbered(sarah.knomee.questions.map(q))],
           ["Tuesday's reminder", "Skipped. She's done."],
         ]) + btns([{ act: "open", arg: "sarah", label: "Open in HubSpot" }, { href: sarah.knomeeUrl, label: "Open in Knomee" }])), { reads: ["knomee", "hubspot"], rate: "sarah-done" });
         await hold(5600, null, [at(11, 3, 10, 30), "Sarah's meeting brief"]);
@@ -360,13 +376,17 @@ window.KA = window.KA || {};
         await lapse(at(11, 3, 10, 30));
         live("crm");
         C.open("sarah");
-        const k = sarah.knomee;
+        const k = sarah.knomee, pr = C.profile("sarah");
+        /* What the Knomee panel in HubSpot shows, in its order: Top Action, Key Highlights, Goals,
+           then her 3 questions and the Conversation Starters */
         await say(`<p><b>Sarah Mitchell</b> at 11:00.</p>` + card(`${I("calendar", { size: 15 })} Your brief`, scores([["KQ", k.kq, k.tier], ["Intent", k.intent], ["Clarity", k.clarity], ["Receptivity", k.receptivity]], k.velocity) +
-          facts([["Top Action", esc(k.topAction)]]) + starters(k.starters) + facts([
-          ["She'll ask", q(k.questions[0])],
+          topAction(k.topAction) +
+          fold("Key Highlights", facts([["Core Values", esc(pr.values)], ["Joy & Motivation", esc(pr.motivation)], ["Biggest Concern", esc(pr.worry)]]), { open: true, ic: "star" }) +
+          fold("Goals", `<ul class="bgoals">${k.goals.map((g) => `<li><span>${esc(g.t)}</span><em>${esc(g.when)}</em></li>`).join("")}</ul>`, { open: true, ic: "target" }) +
+          fold("Her 3 questions", numbered(k.questions.map(q)), { open: true, ic: "chat" }) +
+          starters(k.starters) + readiness(k.readiness) + facts([
           ["Use", esc(k.words.use.join(" · "))],
           ["Avoid", esc(k.words.avoid.join(" · "))],
-          ["Past meetings", `None ${U.chip("jump")}`],
         ]) + btns([{ act: "open", arg: "sarah", label: "Open in HubSpot" }, { href: sarah.knomeeUrl, label: "Open Prospect Playbook" }])), { reads: ["calendar", "jump", "knomee", "hubspot"], rate: "sarah-brief" });
         S.count.briefs++;
         await hold(8000, null, [at(11, 3, 11, 52), "after the meeting"]);
@@ -485,7 +505,7 @@ window.KA = window.KA || {};
         S.count.checkins += 2;
         await sleep(1400);
         await say(`<p><b>Both Watsons</b> checked in. Sebastian is back to Engaged.</p>` + card(`${I("calendar", { size: 15 })} Review brief · Fri, Dec 18`, scores([["Emily · KR", watson.members[0].kr, "Engaged"], ["Sebastian · KR", after.kr, "Engaged"]], "Sebastian: 65 → " + after.kr) +
-          facts([["Top Action", esc(watson.top)]]) + starters(watson.starters) + facts([
+          topAction(watson.top) + starters(watson.starters) + facts([
           ["Similarities", bullets(watson.similar.map(esc))],
           ["Differences", bullets(watson.differ.map(esc))],
           ["Sensitive topics", bullets(watson.sensitiveTopics.map(([t, how]) => `<b>${esc(t)}.</b> ${esc(how)}`))],

@@ -11,7 +11,12 @@ The demo is a simulation of the product in use, not a presentation about it.
 - Every choice the agent offers names the task, and every button says exactly what happens when clicked, readable
   without the question above it ("I'll approve them first" / "Save without asking", "Save, and don't ask next time").
   Never bare labels like "Just do it", "Ask me first" or "Always do this".
-- The agent lives in the advisor's CRM and work chat. Knomee's own pages are one click away
+- The agent lives in the advisor's CRM and work chat.
+- Links to Knomee and the toolkit open as tabs in the demo's own browser window (`KA.crm.webOpen`), which the viewer
+  can switch between and close; never a real new browser tab. When the story works in the CRM, `live("crm")` brings
+  the CRM tab back to the front.
+- A long brief folds (`fold()` in story.js): the essentials open (Top Action, Key Highlights, Goals, her questions,
+  Conversation Starters), the rest closed with a one-line peek (velocity, motivators, apprehensions). Knomee's own pages are one click away
   ("Open in Knomee", "Open Prospect Playbook", "Open Family Playbook" link to the live knomee-demo),
   but the story never takes place on a Knomee dashboard.
 
