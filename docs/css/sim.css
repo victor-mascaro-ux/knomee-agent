@@ -348,14 +348,17 @@ svg.i { flex: none; }
 .sk.teams .work li.run .st::before, .sk.teams .spin-dot { border-color: #e0e0e0; border-top-color: #5b5fc7; }
 .sk.teams .typing span { background: #616161; }
 .sk.teams .quiet p { color: #616161 !important; }
-.sk.teams .ag-set, .sk.teams .sk.teams .ag-set h3, .sk.teams .sk.teams .ag-row { border-color: #e0e0e0; background: #fff; }
-.sk.teams .ag-row small, .sk.teams .ag-set .lead, .sk.teams .sk.teams .ag-seg { border-color: #d1d1d1; }
+.sk.teams .ag-set { color: #424242; }
+.sk.teams .ag-set h3, .sk.teams .ag-row b, .sk.teams .ag-row output { color: #242424; }
+.sk.teams .ag-row { border-color: #e0e0e0; background: #fff; }
+.sk.teams .ag-row small, .sk.teams .ag-set .lead { color: #616161; }
+.sk.teams .ag-seg { border-color: #d1d1d1; }
 .sk.teams .ag-seg button { color: #424242; }
 .sk.teams .ag-seg button + button { border-color: #d1d1d1; }
 .sk.teams .ag-seg button[aria-pressed="true"] { background: #5b5fc7; color: #fff; }
 .sk.teams .ag-prio li { background: #f5f5f5; }
 .sk.teams .ag-prio .mv button { border-color: #d1d1d1; color: #424242; }
-.sk.teams .sk.teams .switch span { background: #c8c6c4; }
+.sk.teams .switch span { background: #c8c6c4; }
 .sk.teams .switch input:checked + span { background: #5b5fc7; }
 .sk.teams .sk-m a { color: #5b5fc7; }
 

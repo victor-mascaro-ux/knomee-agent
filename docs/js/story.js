@@ -285,7 +285,7 @@ window.KA = window.KA || {};
         KA.fb.send("settings", { change: "setup: flag first", priorities: order.join(" > ") });
         W.settings();
         await sleep(600);
-        const m2 = await say(`<p>When I log to HubSpot:</p>${btns([{ k: "auto", label: "Just do it" }, { k: "ask", label: "Ask me first", pri: true }])}`);
+        const m2 = await say(`<p>After each meeting, I'll add your notes and tasks to HubSpot. Should I show them to you first?</p>${btns([{ k: "ask", label: "Yes, show me first", pri: true }, { k: "auto", label: "No, add them right away" }])}`);
         const ask = m2.querySelector('[data-k="ask"]');
         const b = await arm(ask, 3600, { scope: m2.querySelector(".sk-btns") });
         S.settings.writeBack = b.dataset.k;
@@ -397,10 +397,10 @@ window.KA = window.KA || {};
           await hold(5000, "Sarah's notes logged in HubSpot.", [null, "Sarah's follow-up"]);
           return;
         }
-        const m = await say(`<p>Your notes from Sarah's meeting, ready for HubSpot:</p>` + preview + btns([{ k: "log", label: "Log to HubSpot", pri: true }, { k: "always", label: "Always log these" }]), { reads: ["jump", "knomee", "hubspot"] });
+        const m = await say(`<p>Your notes from Sarah's meeting, ready for HubSpot:</p>` + preview + btns([{ k: "log", label: "Add to HubSpot", pri: true }, { k: "always", label: "Add, and don't ask me next time" }]), { reads: ["jump", "knomee", "hubspot"] });
         const b = await arm(m.querySelector('[data-k="log"]'), 5800, { scope: m.querySelectorAll(".sk-btns")[0] });
         if (b.dataset.k === "always") { S.settings.writeBack = "auto"; W.settings(); KA.fb.send("settings", { change: "write-back from chat", writeBack: "auto" }); }
-        W.done(b, "Logged");
+        W.done(b, "Added to HubSpot");
         log();
         await sleep(2200);
       },
@@ -530,10 +530,10 @@ window.KA = window.KA || {};
         if (S.settings.handoff === "auto") {
           m = await say(head + `<p>Setting up the Mitchell household in Salesforce.</p>`, { reads: ["hubspot", "knomee"], rate: "sarah-handoff" });
         } else {
-          m = await say(head + `<p>Set up the Mitchell household in Salesforce?</p>` + btns([{ k: "sf", label: "Set up in Salesforce", pri: true }, { k: "always", label: "Always do this" }]), { reads: ["hubspot", "knomee"], rate: "sarah-handoff" });
+          m = await say(head + `<p>Set up the Mitchell household in Salesforce?</p>` + btns([{ k: "sf", label: "Set up in Salesforce", pri: true }, { k: "always", label: "Set up, and don't ask me next time" }]), { reads: ["hubspot", "knomee"], rate: "sarah-handoff" });
           const b = await arm(m.querySelector('[data-k="sf"]'), 5600, { scope: m.querySelector(".sk-btns") });
           if (b.dataset.k === "always") { S.settings.handoff = "auto"; W.settings(); KA.fb.send("settings", { change: "handoff from chat", handoff: "auto" }); }
-          W.done(b, b.dataset.k === "always" ? "Always" : "Setting up");
+          W.done(b, "Setting up");
         }
         live("crm");
         await keep(C.sfCreate("mitchell", tasks));

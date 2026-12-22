@@ -234,7 +234,7 @@ window.KA = window.KA || {};
   /* ---------------- Settings tab ------------------------------------ */
   const PRIO = [
     ["ready", "Who's ready to call"], ["checkin", "Check-ins before meetings"], ["follow", "Follow-ups after meetings"], ["household", "Household reviews"],
-    ["cold", "Leads gone quiet"], ["convert", "Time to convert"], ["handoff", "Client handoff"],
+    ["cold", "Leads gone quiet"], ["convert", "Meetings to sign"], ["handoff", "New clients in Salesforce"],
   ];
   function renderSettings() {
     const s = KA.state.settings, box = root.querySelector('[data-p="set"]');
@@ -248,8 +248,8 @@ window.KA = window.KA || {};
       <div class="ag-row"><div><b>Ready to call at</b><small>Knomee Quotient</small></div><div><input type="range" min="50" max="95" step="1" value="${s.threshold}" data-th aria-label="Ready at KQ"> <output>${s.threshold}</output></div></div>
       <div class="ag-row"><div><b>Real-time alerts</b></div><label class="switch"><input type="checkbox" data-rt ${s.realtime ? "checked" : ""} aria-label="Real-time alerts"><span></span></label></div>
       <div class="ag-row"><div><b>Check-in invites</b></div>${seg("invite", [["text", "By text"], ["email", "By email"]])}</div>
-      <div class="ag-row"><div><b>Log to HubSpot</b></div>${seg("writeBack", [["auto", "Automatically"], ["ask", "Ask me first"]])}</div>
-      <div class="ag-row"><div><b>Set up clients in Salesforce</b></div>${seg("handoff", [["auto", "Automatically"], ["ask", "Ask me first"]])}</div>
+      <div class="ag-row"><div><b>Meeting notes and tasks to HubSpot</b></div>${seg("writeBack", [["ask", "Show me first"], ["auto", "Add right away"]])}</div>
+      <div class="ag-row"><div><b>New clients in Salesforce</b></div>${seg("handoff", [["ask", "Ask me first"], ["auto", "Set up right away"]])}</div>
     </div>`;
     const save = (what) => { KA.fb.send("settings", { change: what, threshold: s.threshold, realtime: s.realtime, writeBack: s.writeBack, handoff: s.handoff, delivery: s.invite, priorities: s.priorities.filter((x) => !s.off.includes(x)).join(" > ") }); KA.toast("Saved"); };
     box.querySelectorAll("[data-mv]").forEach((b) => b.addEventListener("click", () => {

@@ -8,6 +8,9 @@ The demo is a simulation of the product in use, not a presentation about it.
 - The agent's messages stay short and product-like (one or two lines plus a card).
 - The point is made by what visibly happens in the tools: a deal card moves, an
   email writes itself, Salesforce fills in, HubSpot's numbers change.
+- Every choice the agent offers names the task, and every button says exactly what happens when clicked, readable
+  without the question above it ("Yes, show me first" / "No, add them right away", "Add, and don't ask me next time").
+  Never bare labels like "Just do it", "Ask me first" or "Always do this".
 - The agent lives in the advisor's CRM and work chat. Knomee's own pages are one click away
   ("Open in Knomee", "Open Prospect Playbook", "Open Family Playbook" link to the live knomee-demo),
   but the story never takes place on a Knomee dashboard.
