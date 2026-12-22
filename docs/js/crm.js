@@ -146,6 +146,8 @@ window.KA = window.KA || {};
       if (b) b.dataset.tab === "hs" ? (view.pid ? open(view.pid) : board()) : view.hh && SF.rec[view.hh] ? sfOpen(view.hh) : sfList();
     });
     root.addEventListener("click", onClick);
+    root.addEventListener("click", (e) => { const sm = e.target.closest(".kn-fold > summary"); if (sm) knOpen[sm.parentElement.dataset.fold] = !sm.parentElement.open; });
+    root.addEventListener("toggle", (e) => { const d = e.target; if (d.dataset && d.dataset.fold) knOpen[d.dataset.fold] = d.open; }, true);
     /* Links to Knomee and the toolkit open as tabs in this browser, not in a real new tab */
     document.addEventListener("click", (e) => {
       const a = e.target.closest('.win a[href^="http"]');
@@ -398,18 +400,25 @@ window.KA = window.KA || {};
   const C_TIER = (kr) => (kr >= 70 ? "Tier 1 · Engaged" : kr >= 40 ? "Tier 2 · Attention" : "Tier 3 · Reconnect");
   const stageBars = (n) => `<span class="kn-bars" title="Readiness: ${TTM[n - 1]}">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? "on b" + i : ""}" style="height:${3 + i * 2}px"></i>`).join("")}</span>`;
   const breakdown = (rows) => `<dl class="kn-break">${rows.map(([l, v]) => `<div><dt>${l}</dt><dd><span><i style="width:${v}%"></i></span><b>${v}</b></dd></div>`).join("")}</dl>`;
-  const highlights = (h) => `<div class="kn-sec"><h5>Key Highlights</h5><dl class="kn-hl">
-      ${h.values ? `<dt>Core Values</dt><dd>${esc(h.values)}</dd>` : ""}${h.motivation ? `<dt>Joy &amp; Motivation</dt><dd>${esc(h.motivation)}</dd>` : ""}${h.worry ? `<dt>Biggest Concern</dt><dd>${esc(h.worry)}</dd>` : ""}</dl></div>`;
-  const goalList = (goals, stages, tags) => `<div class="kn-sec"><h5>Goals</h5><ul class="kn-goals">${goals.map((g, i) => `<li><span class="g">${tags && tags[i] ? `<em class="kn-tag ${tags[i].toLowerCase()}">${tags[i]}</em>` : ""}${esc(g.t)}</span>${stageBars((stages && stages[i]) || 2)}</li>`).join("")}</ul></div>`;
+  const highlights = (h) => knFold("Key Highlights", `<dl class="kn-hl">
+      ${h.values ? `<dt>Core Values</dt><dd>${esc(h.values)}</dd>` : ""}${h.motivation ? `<dt>Joy &amp; Motivation</dt><dd>${esc(h.motivation)}</dd>` : ""}${h.worry ? `<dt>Biggest Concern</dt><dd>${esc(h.worry)}</dd>` : ""}</dl>`);
+  const goalList = (goals, stages, tags) => knFold("Goals", `<ul class="kn-goals">${goals.map((g, i) => `<li><span class="g">${tags && tags[i] ? `<em class="kn-tag ${tags[i].toLowerCase()}">${tags[i]}</em>` : ""}${esc(g.t)}</span>${stageBars((stages && stages[i]) || 2)}</li>`).join("")}</ul>`, { peek: goals.length + "" });
   const kmHead = (role) => `<header>${I("kmark", { size: 16 })}<b>Knomee</b><span class="kn-role">${role}</span></header>`;
 
   /* knomee-demo's Prospect Readiness, folded so the card stays short */
-  const knFold = (title, peek, inner) => `<details class="kn-sec kn-fold"><summary><h5>${esc(title)}</h5><span class="peek">${esc(peek)}</span><span class="chev">${I("chevronDown", { size: 11 })}</span></summary><div class="kn-fold-b">${inner}</div></details>`;
+  /* Every section of HubSpot's Knomee card is an accordion: Top Action, Key Highlights and Goals
+     start open, the rest closed. What the viewer opens or closes stays so when the card redraws. */
+  const KN_OPEN = ["Top Action", "Key Highlights", "Goals"];
+  const knOpen = {};
+  const knFold = (title, inner, o = {}) => {
+    const open = title in knOpen ? knOpen[title] : KN_OPEN.includes(title);
+    return `<details class="kn-sec kn-fold ${o.cls || ""}" data-fold="${esc(title)}"${open ? " open" : ""}><summary><h5>${esc(title)}</h5>${o.peek ? `<span class="peek">${esc(o.peek)}</span>` : ""}<span class="chev">${I("chevronDown", { size: 11 })}</span></summary><div class="kn-fold-b">${inner}</div></details>`;
+  };
   const knDrv = (list, cls) => list.map(([t, b]) => `<div class="kn-drv ${cls}"><b>${esc(t)}</b><span>${esc(b)}</span></div>`).join("");
   const knReady = (r) =>
-    knFold("How Quickly Will This Prospect Move?", r.velocity.verdict, `<p class="kn-vel">${esc(r.velocity.verdict)}</p><ul class="kn-list vel">${r.velocity.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`) +
-    knFold("Motivators", r.motivators.length + "", knDrv(r.motivators, "mot")) +
-    knFold("Apprehensions", r.apprehensions.length + "", knDrv(r.apprehensions, "app"));
+    knFold("How Quickly Will This Prospect Move?", `<p class="kn-vel">${esc(r.velocity.verdict)}</p><ul class="kn-list vel">${r.velocity.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`) +
+    knFold("Motivators", knDrv(r.motivators, "mot"), { peek: r.motivators.length + "" }) +
+    knFold("Apprehensions", knDrv(r.apprehensions, "app"), { peek: r.apprehensions.length + "" });
 
   function knCard(pid) {
     const p = E.person(pid), k = KN[pid], kn = p.knomee, pr = PROFILE[pid] || {};
@@ -426,11 +435,11 @@ window.KA = window.KA || {};
       <div class="kn-q t${tier}"><small>Knomee Quotient</small><div><b>${k.provisional ? "~" : ""}<span data-count="${k.kq}">${k.kq}</span></b><span>${P_TIER[tier]}</span></div></div>
       ${breakdown([["Intent", kn.intent], ["Clarity", kn.clarity], ["Receptivity", kn.receptivity]])}
       ${full ? "" : advs}
-      ${full && pr.top ? `<div class="kn-sec kn-top"><h5>Top Action</h5><p>${esc(pr.top)}</p></div>` : ""}
+      ${full && pr.top ? knFold("Top Action", `<p>${esc(pr.top)}</p>`, { cls: "kn-top" }) : ""}
       ${highlights(full ? pr : { motivation: pr.motivation, worry: pr.worry })}
       ${goalList(kn.goals.slice(0, 2), pr.stages)}
       ${full && kn.readiness ? knReady(kn.readiness) : ""}
-      ${ev ? `<div class="kn-sec"><h5>Life Events</h5><p class="kn-ev">${esc(ev.e)}</p></div>` : ""}
+      ${ev ? knFold("Life Events", `<p class="kn-ev">${esc(ev.e)}</p>`, { peek: kn.lifeEvents.length + "" }) : ""}
       ${fid}
     </div></section>`;
   }
@@ -682,6 +691,7 @@ window.KA = window.KA || {};
   function reset() {
     closeCompose(true);
     seed();
+    for (const k in knOpen) delete knOpen[k];
     Object.assign(view, { app: "hs", page: "board", pid: null, hh: null, web: null });
     board();
   }
