@@ -284,7 +284,7 @@ window.KA = window.KA || {};
         KA.fb.send("settings", { change: "setup: flag first", priorities: order.join(" > ") });
         W.settings();
         await sleep(600);
-        const m2 = await say(`<p>After each meeting, I'll add your notes and tasks to HubSpot. Should I show them to you first?</p>${btns([{ k: "ask", label: "Yes, show me first", pri: true }, { k: "auto", label: "No, add them right away" }])}`);
+        const m2 = await say(`<p>When Jump records a meeting, I'll write the notes and next steps into HubSpot for you. Do you want to approve them before I save?</p>${btns([{ k: "ask", label: "I'll approve them first", pri: true }, { k: "auto", label: "Save without asking" }])}`);
         const ask = m2.querySelector('[data-k="ask"]');
         const b = await arm(ask, 3600, { scope: m2.querySelector(".sk-btns") });
         S.settings.writeBack = b.dataset.k;
@@ -395,10 +395,10 @@ window.KA = window.KA || {};
           await hold(5000, "Sarah's notes logged in HubSpot.", [null, "Sarah's follow-up"]);
           return;
         }
-        const m = await say(`<p>Your notes from Sarah's meeting, ready for HubSpot:</p>` + preview + btns([{ k: "log", label: "Add to HubSpot", pri: true }, { k: "always", label: "Add, and don't ask me next time" }]), { reads: ["jump", "knomee", "hubspot"] });
+        const m = await say(`<p>Notes and next steps from Sarah's meeting, ready to save in HubSpot:</p>` + preview + btns([{ k: "log", label: "Approve and save", pri: true }, { k: "always", label: "Save, and don't ask next time" }]), { reads: ["jump", "knomee", "hubspot"] });
         const b = await arm(m.querySelector('[data-k="log"]'), 5800, { scope: m.querySelectorAll(".sk-btns")[0] });
         if (b.dataset.k === "always") { S.settings.writeBack = "auto"; W.settings(); KA.fb.send("settings", { change: "write-back from chat", writeBack: "auto" }); }
-        W.done(b, "Added to HubSpot");
+        W.done(b, "Saved to HubSpot");
         log();
         await sleep(2200);
       },

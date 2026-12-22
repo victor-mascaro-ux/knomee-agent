@@ -248,8 +248,8 @@ window.KA = window.KA || {};
       <div class="ag-row"><div><b>Ready to call at</b><small>Knomee Quotient</small></div><div><input type="range" min="50" max="95" step="1" value="${s.threshold}" data-th aria-label="Ready at KQ"> <output>${s.threshold}</output></div></div>
       <div class="ag-row"><div><b>Real-time alerts</b></div><label class="switch"><input type="checkbox" data-rt ${s.realtime ? "checked" : ""} aria-label="Real-time alerts"><span></span></label></div>
       <div class="ag-row"><div><b>Check-in invites</b></div>${seg("invite", [["text", "By text"], ["email", "By email"]])}</div>
-      <div class="ag-row"><div><b>Meeting notes and tasks to HubSpot</b></div>${seg("writeBack", [["ask", "Show me first"], ["auto", "Add right away"]])}</div>
-      <div class="ag-row"><div><b>New clients in Salesforce</b></div>${seg("handoff", [["ask", "Ask me first"], ["auto", "Set up right away"]])}</div>
+      <div class="ag-row"><div><b>Meeting notes from Jump to HubSpot</b></div>${seg("writeBack", [["ask", "I approve first"], ["auto", "Save without asking"]])}</div>
+      <div class="ag-row"><div><b>New clients in Salesforce</b></div>${seg("handoff", [["ask", "I approve first"], ["auto", "Set up without asking"]])}</div>
     </div>`;
     const save = (what) => { KA.fb.send("settings", { change: what, threshold: s.threshold, realtime: s.realtime, writeBack: s.writeBack, handoff: s.handoff, delivery: s.invite, priorities: s.priorities.filter((x) => !s.off.includes(x)).join(" > ") }); KA.toast("Saved"); };
     box.querySelectorAll("[data-mv]").forEach((b) => b.addEventListener("click", () => {
