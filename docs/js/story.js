@@ -258,10 +258,10 @@ window.KA = window.KA || {};
   /* Five ways into Sarah's follow-up, each from her own answers. The first
      matches her Top Action (lead with her Future You), so it's picked. */
   const ANGLES = [
-    { tab: "Her vision", src: "Future You", subject: "Your first adventure", body: "Hi Sarah,\n\nThank you for this morning. You said you've worked since you were 13 and you're ready for some adventures. I've been thinking about that line since you left.\n\nThe life you described, near the people you love, traveling, staying active, is closer than it might feel. Before we meet again, I'll map out a wind-down from 2028, year by year, so you can see when the adventures start, not just whether they can.\n\nWould Tuesday at 11:00 work to walk through it together?\n\nWarmly,\nAlex" },
+    { tab: "Her vision", src: "Future You", subject: "Your first adventure", body: "Hi Sarah,\n\nThank you for this morning. You said you've worked since you were 13 and you're ready for some adventures. I've been thinking about that line since you left.\n\nThe life you described, near the people you love, traveling, staying active, is closer than it might feel. Before we meet again, I'll map out a wind-down from 2027, year by year, so you can see when the adventures start, not just whether they can.\n\nWould Tuesday at 11:00 work to walk through it together?\n\nWarmly,\nAlex" },
     { tab: "Her worry", src: "Outlook", subject: "Protecting what matters first", body: "Hi Sarah,\n\nThank you for this morning. Something you shared before we met stayed with me: you want to be ready for whatever health brings, for you and for Vic.\n\nWe didn't get to it today, and it deserves its own time. On Tuesday I'll bring a simple view of what's already protected and what we'd put in place first, so it becomes one less thing to carry.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
-    { tab: "Her family", src: "Questions", subject: "The kids' school, and the years after", body: "Hi Sarah,\n\nThank you for this morning. You asked whether you can afford private school tuition. It's the right question, and I don't think the answer has to cost you the years you want back from 2028.\n\nOn Tuesday I'll show you how both fit, with the trade-offs in plain words, so you and Vic can decide together.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
-    { tab: "Her independence", src: "Core Values", subject: "A plan that stays yours", body: "Hi Sarah,\n\nThank you for this morning. You named security, independence and simplicity as what matters most, and you've built a business on exactly those.\n\nSo here is my promise: one page, in plain words, and every decision still yours. On Tuesday I'll bring the first draft of that page, built around working less from 2028.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
+    { tab: "Her family", src: "Questions", subject: "The kids' school, and the years after", body: "Hi Sarah,\n\nThank you for this morning. You asked whether you can afford private school tuition. It's the right question, and I don't think the answer has to cost you the years you want back from 2027.\n\nOn Tuesday I'll show you how both fit, with the trade-offs in plain words, so you and Vic can decide together.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
+    { tab: "Her independence", src: "Core Values", subject: "A plan that stays yours", body: "Hi Sarah,\n\nThank you for this morning. You named security, independence and simplicity as what matters most, and you've built a business on exactly those.\n\nSo here is my promise: one page, in plain words, and every decision still yours. On Tuesday I'll bring the first draft of that page, built around working less from 2027.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
     { tab: "Peace of mind", src: "Financial Joy", subject: "Time with Vic, and the theater", body: "Hi Sarah,\n\nThank you for this morning. You said your favorite moments are time with Vic and nights at the theater. After forty years of work, those deserve a place in the plan, not whatever is left over.\n\nOn Tuesday I'll show you what you can set aside for them every year, so you can enjoy them without second-guessing.\n\nWould 11:00 work?\n\nWarmly,\nAlex" },
   ];
 
@@ -397,7 +397,7 @@ window.KA = window.KA || {};
       async run() {
         await lapse(at(11, 3, 11, 52));
         C.meet("mitchell");
-        const note = "Wants to work less from 2028; the studio should run without her by then. College for both kids stays in the plan. Next: a work-optional plan, year by year.";
+        const note = "Wants to work less from 2027; the studio should run without her by then. College for both kids stays in the plan. Next: a work-optional plan, year by year.";
         const tasks = [{ t: "Work-optional plan, year by year", due: "Tue, Dec 8" }, { t: "Health and care review: Sarah and Vic", due: "Tue, Dec 8" }, { t: "Invite Vic to his own check-in", due: "Fri, Dec 4" }];
         const gap = "Her biggest concern, health for her and Vic, didn't come up. It's on Tuesday's list.";
         const log = () => {
@@ -541,7 +541,7 @@ window.KA = window.KA || {};
         const d = C.deal("mitchell"), days = Math.round((S.now - d.created) / 864e5);
         W.notify("Knomee", "Sarah Mitchell signed. " + E.money(d.amount) + ".");
         await sleep(1600);
-        const tasks = [{ t: "Work-optional plan: wind-down from 2028", from: "HubSpot task" }, { t: "Health and care review: Sarah and Vic", from: "HubSpot task" }, { t: "Invite Vic to his own check-in", from: "Knomee" }];
+        const tasks = [{ t: "Work-optional plan: wind-down from 2027", from: "HubSpot task" }, { t: "Health and care review: Sarah and Vic", from: "HubSpot task" }, { t: "Invite Vic to his own check-in", from: "Knomee" }];
         const head = `<p><b>Sarah Mitchell signed.</b> ${E.money(d.amount)}, ${days} days from first contact.</p>`;
         let m;
         if (S.settings.handoff === "auto") {

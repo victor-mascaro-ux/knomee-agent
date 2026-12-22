@@ -35,7 +35,7 @@ KA.DATA = {
         ],
         concern: "I've worked since I was 13. I'm ready for some adventures.",
         futureYou: "Near loved ones, traveling, and staying active with family",
-        lifeEvents: [{ e: "Targeting a wind-down from 2028", daysAgo: 0, money: true }],
+        lifeEvents: [{ e: "Targeting a wind-down from 2027", daysAgo: 0, money: true }],
         /* From knomee-demo's Prospect Playbook (readiness.ts), word for word */
         tier: "Ready Now", velocity: "High velocity",
         /* knomee-demo's Prospect Readiness (readiness.ts), word for word */
