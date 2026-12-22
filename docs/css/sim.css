@@ -17,7 +17,9 @@ body.sim { margin: 0; padding: 0; overflow: hidden; background: #1b1424; font-fa
 svg.i { flex: none; }
 
 /* 1. Desktop ------------------------------------------------------ */
-.os { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 30px minmax(0, 1fr); background: #241534; background-image: radial-gradient(circle at 80% 10%, rgba(118, 57, 161, .55), transparent 55%), radial-gradient(circle at 22% 8%, rgba(118, 57, 161, .5), transparent 50%), radial-gradient(circle at 10% 90%, rgba(8, 99, 117, .45), transparent 50%); }
+/* The bar reaches halfway down what used to be its gap, and one gap separates everything:
+   bar to windows, window to window, and windows to the edges */
+.os { --bar-h: 36px; --gap: 6px; position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--bar-h) minmax(0, 1fr); background: #241534; background-image: radial-gradient(circle at 80% 10%, rgba(118, 57, 161, .55), transparent 55%), radial-gradient(circle at 22% 8%, rgba(118, 57, 161, .5), transparent 50%), radial-gradient(circle at 10% 90%, rgba(8, 99, 117, .45), transparent 50%); }
 .os-bar { display: flex; align-items: center; gap: 14px; padding: 0 12px 0 14px; background: #240446; /* knomee-demo's top bar (--k-plum) */ color: #f1eaf7; font-size: 12.5px; font-weight: 500; z-index: 402; position: relative; }
 .os-bar .kmark { width: 15px; height: 15px; color: #fff; }
 .os-bar .os-name { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; letter-spacing: .1px; }
@@ -59,11 +61,11 @@ svg.i { flex: none; }
 .os-clock.ff { color: var(--k-lime, #affc41); }
 .os-clock.ff .t { animation: tick .12s steps(2) infinite; }
 @keyframes tick { 50% { opacity: .75; } }
-.os-prog { position: absolute; left: 0; right: 0; top: 30px; height: 2px; z-index: 401; background: rgba(255, 255, 255, .06); }
+.os-prog { position: absolute; left: 0; right: 0; top: var(--bar-h); height: 2px; z-index: 401; background: rgba(255, 255, 255, .06); }
 .os-prog span { display: block; width: 0; height: 100%; background: var(--k-lime, #affc41); transition: width .6s ease; }
 .os.lapse .desk .win { filter: saturate(.85) brightness(.97); }
 
-.desk { position: relative; min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 12px; padding: 12px; }
+.desk { position: relative; min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: var(--gap); padding: var(--gap); }
 .desk.max-crm { grid-template-columns: minmax(0, 1fr); }
 .desk.max-crm .win[data-app="chat"], .desk.max-chat .win[data-app="crm"] { display: none; }
 .desk.max-chat { grid-template-columns: minmax(0, 1fr); }
@@ -436,7 +438,7 @@ body.commenting .comment-banner { display: block; }
 .pop .who input.bad { border-color: #c4314b; box-shadow: 0 0 0 2px rgba(196, 49, 75, .15); }
 .pop input:focus, .pop textarea:focus { outline: 0; border-color: var(--k-plum, #240446); box-shadow: 0 0 0 2px rgba(36, 4, 70, .12); }
 .pop .row2 { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
-.drawer { position: fixed; top: 30px; right: 0; bottom: 0; z-index: 800; width: 380px; max-width: 100vw; display: flex; flex-direction: column; background: #fff; box-shadow: -20px 0 50px rgba(0, 0, 0, .3); transform: translateX(105%); transition: transform .25s ease; }
+.drawer { position: fixed; top: var(--bar-h, 36px); right: 0; bottom: 0; z-index: 800; width: 380px; max-width: 100vw; display: flex; flex-direction: column; background: #fff; box-shadow: -20px 0 50px rgba(0, 0, 0, .3); transform: translateX(105%); transition: transform .25s ease; }
 .drawer.open { transform: none; }
 .drawer header { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid #e8e8e8; }
 .drawer header h3 { flex: 1; margin: 0; font-size: 16px; color: var(--k-plum, #240446); }
