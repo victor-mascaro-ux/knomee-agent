@@ -188,7 +188,7 @@ window.KA = window.KA || {};
     { id: "play", re: /what (should|do|can) i send|what to send|which play|what play|toolkit|playbook|\bplays?\b/, run(t, who) {
         if (!who.length) return `<p>Who hasn't finished the check-in, and the play I'd send from the Acme toolkit:</p>${B.activation()}`;
         const p = who[0], tk = E.toolkitFor(p), d = KA.drafts.build(p.id);
-        return `<p>For <b>${esc(p.name)}</b>:</p>${B.play(tk)}<div class="mail-prev"><b>${esc(d.subject)}</b><span>${esc(d.body.split("\n\n")[1] || "")}</span></div>${U.actions([{ label: "Draft it", act: "draft", arg: p.id, primary: true }, { label: "Open in HubSpot", act: "open", arg: p.id }])}`; } },
+        return `<p>For <b>${esc(p.name)}</b>:</p>${B.play(tk)}${KA.crm.emailCard(p.name, d.subject, d.body)}${U.actions([{ label: "Draft it", act: "draft", arg: p.id, primary: true }, { label: "Open in HubSpot", act: "open", arg: p.id }])}`; } },
     { id: "their-questions", re: /what did (they|he|she|\w+) ask|questions (they|he|she) asked|asked in knomee|their questions/, run(t, who) {
         const hid = who[0] ? who[0].household : (E.meetingsToday()[0] || {}).id; const m = E.members(hid);
         const qs = m.flatMap((p) => p.knomee.questions.map((q) => `<li>${esc(p.first)}: “${esc(q)}”</li>`)).join("");

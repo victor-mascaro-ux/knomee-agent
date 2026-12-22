@@ -20,7 +20,16 @@ window.KA = window.KA || {};
   const dollars = (n) => "$" + Math.round(n).toLocaleString("en-US");
   const initials = (name) => name.split(" ").map((w) => w[0]).slice(0, 2).join("");
   const ADVISOR = () => KA.CONFIG.advisor.full.replace(/,.*$/, "");
-  const mailOf = (name) => name.toLowerCase().replace(/[^a-z ]/g, "").replace(/ /g, ".") + "@example.com";
+  const mailOf = (name) => name.toLowerCase().replace(/[^a-z ]/g, "").replace(/ /g, ".") + "@email.com"; // as in knomee-demo
+
+  /* An email the agent is about to send: the same card as a text, with a mail icon, her address,
+     the subject, the opening and the check-in button, and the advisor's address under it */
+  const emailCard = (name, subject, body) => {
+    const parts = body.split("\n\n").filter((x) => !/^\[/.test(x));
+    return `<div class="sms mail"><div class="sms-h">${G.mail}<span>To <b>${esc(name)}</b> · ${esc(mailOf(name))}</span></div>
+      <div class="em-b"><b class="em-s">${esc(subject)}</b><span>${esc(parts[0] || "")}</span><span>${esc(parts[1] || "")}</span>${/\[Start/.test(body) ? `<span class="em-cta">Start Your Check-In →</span>` : ""}</div>
+      <div class="sms-f">From ${esc(KA.CONFIG.advisor.email)}</div></div>`;
+  };
 
   /* Small inline glyphs for CRM chrome (generic, not vendor logos) */
   const G = {
@@ -600,7 +609,7 @@ window.KA = window.KA || {};
   const meet = (id) => { const d = deal(id); if (d) d.met++; };
 
   KA.crm = {
-    reset, meet, mount, board, open, addEvent, setKQ, moveDeal, compose, closeCompose, sfList, sfOpen, sfCreate, sfLog, sfAdd, setMember, stats,
+    reset, meet, emailCard, mailOf, mount, board, open, addEvent, setKQ, moveDeal, compose, closeCompose, sfList, sfOpen, sfCreate, sfLog, sfAdd, setMember, stats,
     deal, dealOf, view, KN, G, fTime, fShort, dollars,
     hasEvent: (pid, kind) => FEED[pid].some((e) => e.kind === kind),
     flipPending: () => view.page === "board" && flip(deals.filter((d) => d.shown !== d.stage)),

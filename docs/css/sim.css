@@ -141,6 +141,12 @@ svg.i { flex: none; }
 .sk-att .facts { display: grid; grid-template-columns: 130px 1fr; gap: 6px 14px; margin: 0; font-size: 14px; }
 .sk-att .facts dt { font-weight: 900; color: rgb(209, 210, 211); }
 .sk-att .facts dd { margin: 0; color: rgb(209, 210, 211); }
+.sk-m .sk-att .facts ul.blt { display: grid; gap: 3px; margin: 0; padding-left: 16px; font-size: inherit; line-height: 1.45; color: inherit; }
+.sk-m .sk-att .facts ul.blt li { margin: 0; }
+.sk-m .sk-att .facts ul.blt li::marker { color: #cfa1de; }
+.sk-m .sk-att .facts ul.blt b { color: #fff; }
+.sk.teams .sk-m .sk-att .facts ul.blt li::marker { color: #7639a1; }
+.sk.teams .sk-m .sk-att .facts ul.blt b { color: #242424; }
 
 /* Content blocks the agent writes */
 .src { display: inline-flex; align-items: center; gap: 4px; margin: 2px 4px 2px 0; padding: 0 7px; height: 20px; border-radius: 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap; vertical-align: middle; background: rgba(255, 255, 255, .08); color: rgb(209, 210, 211); }
@@ -1026,12 +1032,12 @@ body.commenting .comment-banner { display: block; }
 .sk.teams .sms-h, .sk.teams .sms-f { color: #616161; }
 .sk.teams .sms-h b { color: #242424; }
 
-.mail-prev { display: grid; gap: 3px; margin: 2px 0; padding: 9px 11px; border-left: 3px solid #9fb8e8; border-radius: 0 8px 8px 0; background: rgba(255, 255, 255, .04); font-size: 13.5px; line-height: 1.45; }
-.mail-prev b { color: #fff; }
-.mail-prev span { color: rgb(209, 210, 211); }
-.sk.teams .mail-prev { border-left-color: #1c3f6e; background: #f7f9fc; }
-.sk.teams .mail-prev b { color: #242424; }
-.sk.teams .mail-prev span { color: #424242; }
+/* An email about to go out: the text card, with the email itself as a white page */
+.sms.mail { max-width: 380px; }
+.em-b { display: grid; gap: 7px; padding: 11px 13px 13px; border-radius: 8px; background: #fff; color: #3b3b3b; font-size: 13px; line-height: 1.45; animation: sms-in .45s cubic-bezier(.2, .9, .3, 1.2) both .15s; transform-origin: 50% 100%; }
+.em-b .em-s { padding-bottom: 7px; border-bottom: 1px solid #ececec; color: #111; font-size: 13.5px; font-weight: 800; }
+.em-cta { justify-self: start; margin-top: 2px; padding: 6px 12px; border-radius: 6px; background: #1c3f6e; color: #fff; font-size: 12px; font-weight: 700; }
+.sk.teams .em-b { border: 1px solid #e6e6e6; }
 
 .mplay { padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
 .mplay:first-child { padding-top: 0; border-top: 0; }
@@ -1047,16 +1053,11 @@ body.commenting .comment-banner { display: block; }
 .angles button[aria-selected="true"] { border-color: #cfa1de; background: rgba(207, 161, 222, .16); color: #fff; }
 .angles button:disabled { cursor: default; }
 .angles .star { color: #f2c744; }
-.angle-prev { display: grid; gap: 4px; padding: 10px 12px; border-radius: 8px; background: rgba(255, 255, 255, .05); font-size: 13.5px; line-height: 1.45; }
+.angle-prev { display: grid; gap: 6px; }
 .angle-prev.swap { animation: msg-in .3s ease both; }
-.angle-prev b { color: #fff; }
-.angle-prev p { margin: 0; color: rgb(209, 210, 211); }
 .angle-prev small { display: inline-flex; align-items: center; gap: 4px; color: #cfa1de; font-size: 11.5px; font-weight: 700; }
 .sk.teams .angles button { border-color: #d1d1d1; color: #242424; font-family: "Segoe UI", -apple-system, sans-serif; }
 .sk.teams .angles button[aria-selected="true"] { border-color: #5b5fc7; background: #ebebf8; color: #242424; }
-.sk.teams .angle-prev { background: #f7f2fc; }
-.sk.teams .angle-prev b { color: #240446; }
-.sk.teams .angle-prev p { color: #424242; }
 .sk.teams .angle-prev small { color: #7639a1; }
 
 .sk-att p.gap { display: flex; align-items: flex-start; gap: 6px; margin: 9px 0 0; padding: 7px 10px; border-radius: 6px; background: rgba(207, 161, 222, .12); font-size: 13.5px; }
@@ -1103,7 +1104,25 @@ a.kn-from { font-weight: 500; }
 .sk.teams .kscores .main b, .sk.teams .kscores em, .sk.teams .kscores > .note { color: #7639a1; }
 .sk.teams .kscores > .note { background: none; }
 
-/* Conversation starters: one tab per technique, the line under it */
-.starters .angles { margin-bottom: 6px; }
-.starters .angles button { height: 24px; padding: 0 9px; font-size: 11.5px; }
-.starters .angle-prev[hidden] { display: none; }
+/* Conversation Starters, after knomee-demo's Prospect / Family Playbook cards */
+.kst { display: grid; gap: 8px; margin: 12px 0; }
+.kst h5 { display: flex; align-items: center; gap: 7px; margin: 0 0 2px; color: #fff; font-size: 14px; font-weight: 900; }
+.kst-ic { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: rgba(207, 161, 222, .18); color: #cfa1de; }
+.kst-ic svg { width: 13px; height: 13px; }
+.kst-card { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; padding: 11px 12px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 10px; background: rgba(255, 255, 255, .04); }
+.kst-q-ic { color: #cfa1de; line-height: 0; padding-top: 3px; }
+.kst-q-ic svg { width: 14px; height: 14px; }
+.sk-m .kst .kst-q { margin: 0; font-size: 13.5px; font-style: italic; line-height: 1.55; color: #fff; }
+.sk-m .kst .kst-why { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: rgb(171, 171, 173); }
+.kst-tags { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
+.kst-tag { padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.kst-tag.positive { background: #fef3c7; color: #b45309; }
+.kst-tag.curiosity { background: #e6f7f5; color: #0f4a3a; }
+.kst-tag.self { background: #e8f0fe; color: #2563eb; }
+.kst-tag.validate { background: #fdeaef; color: #d81e4a; }
+.sk.teams .kst h5 { color: #242424; }
+.sk.teams .kst-ic { background: #f3ebf9; color: #7639a1; }
+.sk.teams .kst-card { border-color: #e6e6e6; background: #fff; box-shadow: 0 1px 2px rgba(20, 10, 40, .04); }
+.sk.teams .kst-q-ic { color: #7639a1; }
+.sk.teams .sk-m .kst-q { color: #303030; }
+.sk.teams .sk-m .kst-why { color: #616161; }

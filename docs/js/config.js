@@ -16,7 +16,7 @@ KA.CONFIG = {
   liveAiEndpoint: "",
 
   // 3) DEMO PERSONA (fictional)
-  advisor: { first: "Alex", full: "Alex Advisor, CFP®" },
+  advisor: { first: "Alex", full: "Alex Advisor, CFP®", email: "alex.advisor@acmeadvisors.com" },
   firm: "Acme Advisors",
 
   // Shown in the top bar so nobody mistakes this for a real product.

@@ -40,10 +40,10 @@ KA.DATA = {
         tier: "Ready Now", velocity: "High velocity",
         topAction: "“Worked since 13, ready for adventures”; lead with Future You vision.",
         starters: [
-          { tag: "Positive Talk", quote: "You mentioned wanting to leave a lasting legacy for your child. I’d love to hear more about what that means to you — is it financial security, values you want to pass on, or something else entirely?", source: "From her Outlook · her hopes" },
-          { tag: "Demonstrate Curiosity", quote: "I noticed you said you sometimes feel guilty enjoying things, even though you know you’ve earned them. That tension is more common than you might think, and it tells me you care deeply about doing the right thing. What if we built a plan that gave you full permission to enjoy life — because you’d know the important things are covered?", source: "From her Outlook · her worries" },
-          { tag: "Self-Reinforcement", quote: "You mentioned that you want to be wise with your income and that working with an advisor improves your confidence. Can you tell me more about what that confidence would look like for you day-to-day? What would change?", source: "From her Confidence answers" },
-          { tag: "Acknowledge and Validate", quote: "You wrote that your greatest financial joy was seeing the smiles on your kids’ faces and how hard they worked. That’s a beautiful way to think about what money can do. What other moments like that do you want to create?", source: "From her Financial Joy" },
+          { tags: ["Positive Talk"], why: "Get Sarah talking positively about her future and what’s possible.", quote: "You mentioned wanting to leave a lasting legacy for your child. I’d love to hear more about what that means to you — is it financial security, values you want to pass on, or something else entirely?" },
+          { tags: ["Demonstrate Curiosity", "Acknowledge and Validate"], why: "Show genuine interest through follow-up questions. Curiosity is a predictor of likeability.", quote: "I noticed you said you sometimes feel guilty enjoying things, even though you know you’ve earned them. That tension is more common than you might think, and it tells me you care deeply about doing the right thing. What if we built a plan that gave you full permission to enjoy life — because you’d know the important things are covered?" },
+          { tags: ["Self-Reinforcement", "Positive Talk"], why: "Get Sarah to convince herself that financial planning and a long-term advisor relationship matter.", quote: "You mentioned that you want to be wise with your income and that working with an advisor improves your confidence. Can you tell me more about what that confidence would look like for you day-to-day? What would change?" },
+          { tags: ["Acknowledge and Validate"], why: "Use what Sarah shared to make her feel heard, and help her see the value of advice.", quote: "You wrote that your greatest financial joy was seeing the smiles on your kids’ faces and how hard they worked. That’s a beautiful way to think about what money can do. What other moments like that do you want to create?" },
         ],
         questions: [
           "Can you show me how I can realistically work less in the next 1–5 years?",
@@ -162,9 +162,9 @@ KA.DATA = {
       /* From knomee-demo's Family Playbook (familyInsights.ts), word for word */
       top: "Anchor them in their shared family-centered future, then help them sequence college, retirement, lifestyle-property goals, and time freedom into one coordinated household plan.",
       starters: [
-        { tag: "Finding Common Ground", quote: "You both paint a future that is less about status and more about time together — family, nature, travel, and a place that helps everyone slow down. What part of that shared picture feels most important to protect first?", source: "From their Future You" },
-        { tag: "Clarify Shared Priorities", quote: "You both care deeply about creating options for your kids, and you each have a strong picture of the life you want later. How should we think about balancing college, retirement and a future home in a way that feels responsible to both of you?", source: "From their Key Highlights" },
-        { tag: "Addressing Differences", quote: "Emily, your future vision feels coastal, restorative and open-ended; Sebastian, yours feels outdoorsy, rooted and tradition-oriented. What does the shared version of that life look like when you put the two pictures together?", source: "From their Future You" },
+        { tags: ["Finding Common Ground", "Clarify Shared Priorities"], why: "Start with the emotional overlap in their visions, so the conversation begins from shared meaning rather than from tradeoffs.", quote: "You both paint a future that is less about status and more about time together — family, nature, travel, and a place that helps everyone slow down. What part of that shared picture feels most important to protect first?" },
+        { tags: ["Clarify Shared Priorities", "Aligning Tradeoffs"], why: "Frame the planning conversation around sequencing and tradeoffs, not either/or choices.", quote: "You both care deeply about creating options for your kids, and you each have a strong picture of the life you want later. How should we think about balancing college, retirement and a future home in a way that feels responsible to both of you?" },
+        { tags: ["Addressing Differences", "Finding Common Ground"], why: "Use the difference in their lifestyle imagery to help them articulate a joint vision rather than leaving it implied.", quote: "Emily, your future vision feels coastal, restorative and open-ended; Sebastian, yours feels outdoorsy, rooted and tradition-oriented. What does the shared version of that life look like when you put the two pictures together?" },
       ],
       goals: [
         { t: "Kids' college, fully funded", who: ["Emily Watson", "Sebastian Watson"], stage: 3 },
@@ -172,9 +172,15 @@ KA.DATA = {
         { t: "Buy a house by the beach", who: ["Sebastian Watson"], stage: 3 },
         { t: "Build a year of living expenses in cash", who: ["Emily Watson"], stage: 5 },
       ],
-      similar: ["Both are strongly family-centered, and both use money as a way to create security, choice and meaningful experiences together.", "Both hold a vivid future lifestyle vision: more time with family, less stress, and a home base near nature or water."],
+      similar: ["Both are strongly family-centered, and both use money as a way to create security, choice and meaningful experiences together.", "Both hold a vivid future lifestyle vision: more time with family, less stress, and a home base near nature or water.", "Both seem motivated more by quality of life than by wealth for its own sake."],
       differ: ["Emily appears to be in an active phase of reinvention: a career change, wellness, freedom, and possibly a new venture.", "Sebastian appears more focused on structure, stability, family provision, and preserving time with the kids while managing college and retirement.", "Her future picture leans coastal, restorative and flexible; his leans mountains, lakes, fishing and a rooted family retreat."],
       sensitive: ["College vs. retirement vs. lifestyle goals", "Frame it as sequencing rather than sacrifice. Show what can happen now, what can happen later, and what changes under different scenarios."],
+      // knomee-demo's sensitive topics for the brief, topic and how to handle it, word for word
+      sensitiveTopics: [
+        ["College vs. retirement vs. lifestyle goals", "Frame it as sequencing rather than sacrifice. Show what can happen now, what can happen later, and what changes under different scenarios."],
+        ["Different future-life imagery", "Work from the shared values underneath the images first: family, nature, peace, and time together."],
+        ["Time, work and presence", "Help them define what a better-balanced household life means in practical terms over the next one to three years."],
+      ],
       acts: [
         { d: "Nov 12", title: "Email · Your Q3 summary", by: "Alex Advisor" },
         { d: "Jun 18", title: "Meeting · Mid-year review", by: "Alex Advisor" },
